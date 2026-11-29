@@ -1,37 +1,41 @@
 :root {
   color-scheme: dark;
   font-family: Georgia, "Times New Roman", serif;
-  background: #123c31;
+  background: #000;
   color: #fff8e9;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   display: grid;
-  min-width: 1280px;
   min-height: 100vh;
-  place-items: center;
+  place-content: center;
   margin: 0;
+  background: #000;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  width: 1280px;
+  height: 720px;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(35, 91, 67, 0.8), transparent 58%),
     #123c31;
 }
 
-.welcome {
-  display: grid;
-  width: 1280px;
-  height: 720px;
-  align-content: center;
-  justify-items: center;
-  padding: 2rem;
-  text-align: center;
-}
-
 .eyebrow {
-  margin: 0 0 1rem;
+  margin: 0 0 8px;
   color: #e7c982;
   font-family: Arial, sans-serif;
   font-size: 0.8rem;
@@ -41,19 +45,83 @@ body {
 
 h1 {
   margin: 0;
-  font-size: 7rem;
+  font-size: 3rem;
   font-weight: 400;
   letter-spacing: -0.06em;
 }
 
-.intro {
-  margin: 1rem 0 0;
-  color: #e8e2d2;
-  font-size: 1.5rem;
+.wheel {
+  position: relative;
+  width: 500px;
+  height: 500px;
+  flex-shrink: 0;
 }
 
-.ornament {
-  margin-top: 3rem;
-  color: #c94c43;
-  font-size: 2rem;
+canvas {
+  display: block;
+  width: 500px;
+  height: 500px;
+  border: 8px solid #e7c982;
+  border-radius: 50%;
+  box-shadow: 0 12px 32px #0006;
+}
+
+.pointer {
+  position: absolute;
+  top: -20px;
+  left: 244px;
+  width: 12px;
+  height: 48px;
+  background: linear-gradient(90deg, #d6ccae, #fff8e9 45%, #e8ddbd);
+  clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+  transform-origin: 50% 5px;
+  filter: drop-shadow(0 3px 2px #0006);
+}
+
+.wheel::after {
+  content: '';
+  position: absolute;
+  top: -26px;
+  left: 239px;
+  width: 22px;
+  height: 22px;
+  border: 4px solid #e7c982;
+  border-radius: 50%;
+  background: #655538;
+  box-shadow: 0 2px 4px #0006;
+  pointer-events: none;
+}
+
+#spin {
+  position: absolute;
+  inset: 0;
+  width: 112px;
+  height: 112px;
+  margin: auto;
+  border: 5px solid #e7c982;
+  border-radius: 50%;
+  background: #fff8e9;
+  color: #123c31;
+  font: bold 16px Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 16px #0006;
+}
+
+#spin:hover:enabled {
+  background: #e7c982;
+}
+
+#spin:focus-visible {
+  outline: 4px solid white;
+  outline-offset: 5px;
+}
+
+#spin:disabled {
+  cursor: wait;
+}
+
+#result {
+  margin: 0;
+  color: #e8e2d2;
+  font: 20px Arial, sans-serif;
 }

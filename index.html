@@ -7,13 +7,21 @@
     <meta name="description" content="Julhjulet – ett julspel för familjen Medin / Eriksson.">
     <title>Julhjulet – Medin / Eriksson</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="wheel.js" defer></script>
   </head>
   <body>
     <main class="welcome">
-      <p class="eyebrow">Familjen Medin / Eriksson</p>
-      <h1>Julhjulet</h1>
-      <p class="intro">Ett julspel för hela familjen.</p>
-      <span class="ornament" aria-hidden="true">✳</span>
+      <header>
+        <p class="eyebrow">Familjen Medin / Eriksson</p>
+        <h1>Julhjulet</h1>
+      </header>
+      <div class="wheel">
+        <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
+        <span class="pointer" aria-hidden="true"></span>
+        <button id="spin" type="button" aria-label="Snurra lottohjulet">SNURRA</button>
+      </div>
+      <p id="result" role="status">Klicka i mitten för att snurra.</p>
+      <noscript>Aktivera JavaScript för att snurra hjulet.</noscript>
     </main>
   </body>
 </html>
