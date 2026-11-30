@@ -128,7 +128,8 @@ canvas {
 .game-panel { width: 590px; }
 h2 { margin: 0 0 10px; font-size: 42px; font-weight: normal; }
 .next-player { margin: 0 0 6px; color: #d5dfd4; font: 16px/1.5 Arial, sans-serif; }
-#package-status { margin: 0 0 20px; color: #e7c982; font: 18px/1.4 Arial, sans-serif; }
+#package-status { margin: 0 0 6px; color: #e7c982; font: 18px/1.4 Arial, sans-serif; }
+#spin-progress { margin: 0 0 20px; color: #d5dfd4; font: 16px/1.4 Arial, sans-serif; }
 #player { display: flex; align-items: center; gap: 12px; overflow: hidden; white-space: nowrap; }
 #player-name-display { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #player-packages { flex-shrink: 0; max-width: 320px; overflow-x: auto; font: 30px/1.4 "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
@@ -137,7 +138,12 @@ h2 { margin: 0 0 10px; font-size: 42px; font-weight: normal; }
 .event-card[data-category="bad"] { border-color: #ef7777; }
 .event-card[data-category="secret"] { border-color: #fff; background: #080808; }
 #category { margin: 0 0 12px; color: #e7c982; font: bold 17px Arial, sans-serif; }
-#next { margin-top: 18px; padding: 13px 22px; border: 0; border-radius: 6px; background: #e7c982; color: #123c31; font: bold 18px Arial, sans-serif; cursor: pointer; }
+.turn-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.turn-actions #next { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#next, #skip-player { padding: 13px 22px; border: 0; border-radius: 6px; background: #e7c982; color: #123c31; font: bold 18px Arial, sans-serif; cursor: pointer; }
+#skip-player { flex-shrink: 0; padding: 12px 16px; border: 1px solid #e7c982; background: transparent; color: #e7c982; }
+#skip-player:disabled { opacity: .35; cursor: default; }
+#skip-player:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 #next:disabled { opacity: .35; cursor: default; }
 #next:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .legend { display: flex; gap: 20px; font: 16px Arial, sans-serif; }

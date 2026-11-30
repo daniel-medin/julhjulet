@@ -29,11 +29,15 @@
         <h2 id="player"><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
         <p id="next-player" class="next-player"></p>
         <p id="package-status"></p>
+        <p id="spin-progress">Spelsnurr: 0 / 100</p>
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
           <p id="category">Dags för julklappsspel</p>
           <p id="result" role="status">Klicka på SNURRA för att ange antalet paket och börja.</p>
         </div>
-        <button id="next" type="button" disabled>Klart – nästa tur</button>
+        <div class="turn-actions">
+          <button id="next" type="button" disabled>Klart – nästa tur</button>
+          <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
+        </div>
         <p class="legend"><span>🎁 Neutralt</span><span>👍 Bra</span><span>☠ Dåligt</span><span>🕵 Hemligt</span></p>
       </section>
       <div class="wheel">
@@ -46,6 +50,14 @@
       <dialog id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Inställningar</h2>
         <p>Spelet sparas automatiskt i den här webbläsaren. Du kan uppdatera sidan och fortsätta där ni var.</p>
+        <form id="spin-settings">
+          <label for="spin-limit">Hur många spelsnurr vill ni köra?</label>
+          <div class="add-player-row">
+            <input id="spin-limit" type="number" min="1" max="10000" step="1" value="100" required>
+            <button type="submit">Spara</button>
+          </div>
+          <p>Belöningssnurr och manuella överhoppningar räknas inte. Vid gränsen bedöms kvarvarande hemliga uppdrag och sedan avslutas spelet.</p>
+        </form>
         <button id="reset-game" type="button">Återställ spelet</button>
         <div id="reset-confirmation" hidden>
           <p>Återställ alla spelare, paket, turstraff och uppdrag och börja om från början?</p>

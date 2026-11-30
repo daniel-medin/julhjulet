@@ -3,7 +3,8 @@
 function createGame(names = defaultPlayers) {
   return { players: [...names], counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
-    middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null };
+    middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
+    spinLimit: 100, spinsPlayed: 0, finished: false };
 }
 
 function initializePackages(state, count) {

@@ -12,6 +12,7 @@ const playerName = document.querySelector('#player-name');
 const secretDialog = document.querySelector('#secret-dialog');
 const secretAssessment = document.querySelector('#secret-assessment');
 const settingsDialog = document.querySelector('#settings-dialog');
+const skipPlayer = document.querySelector('#skip-player');
 let secretCountdownTimer;
 let secretRevealDeadline = 0;
 let secretToReveal = null;
@@ -42,10 +43,13 @@ function renderPlayers() {
   document.querySelector('#player').setAttribute('aria-label', `${displayPlayer}, ${count} paket`);
   document.querySelector('#next-player').textContent = game.secretReward
     ? 'Belöningssnurr · hjulet väljer givaren'
+    : game.finished ? 'Spelet är slut'
     : `Näst på tur: ${nextName ?? 'avgörs av händelsen'}`;
   document.querySelector('#package-status').textContent = game.initialized
     ? `I mitten: ${game.middle} paket`
     : 'Börja med att ange antalet paket under Paket.';
+  document.querySelector('#spin-progress').textContent = `Spelsnurr: ${game.spinsPlayed} / ${game.spinLimit}`;
+  updateSkipButton();
 }
 
 function renderCounts(container, state) {
@@ -260,7 +264,8 @@ next.addEventListener('click', () => {
   advanceNormalTurn();
 });
 
-function advanceNormalTurn() {
+function advanceNormalTurn(manuallySkipped = null) {
+  if (maybeFinishGame()) return;
   completeSecretRoundProgress(game, nextStart);
   const skipped = startTurn(game, nextStart);
   skipped.forEach(name => completeSecretTurn(game, name));
@@ -277,7 +282,7 @@ function advanceNormalTurn() {
   document.querySelector('#category').textContent = 'Dags att snurra';
   const skippedText = skipped.length === 1 ? `${skipped[0]} står över. `
     : skipped.length > 1 ? `${skipped.length} turer hoppas över. ` : '';
-  result.textContent = `${skippedText}${game.current}, klicka i mitten för att snurra.`;
+  result.textContent = `${manuallySkipped ? manuallySkipped + ' hoppades över. ' : ''}${skippedText}${game.current}, klicka i mitten för att snurra.`;
   showReadySecret();
   saveSession();
 }
@@ -305,7 +310,7 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
   next.textContent = `Klart – ${nextName} snurrar`;
   eventDialog.close();
   completeSecretTurn(game, game.current);
-  showReadySecret();
+  if (!maybeFinishGame()) showReadySecret();
   saveSession();
 });
 document.querySelector('#close-event').addEventListener('click', () => {
@@ -335,7 +340,7 @@ function finishSecretTurn(message) {
   next.textContent = `Klart – ${nextName} snurrar`;
   renderPlayers();
   completeSecretTurn(game, game.current);
-  showReadySecret();
+  if (!maybeFinishGame()) showReadySecret();
   saveSession();
 }
 
@@ -420,6 +425,7 @@ function showReadySecret() {
 }
 
 function resumeNormalTurn(message) {
+  if (maybeFinishGame()) return;
   AudioManager.play('gameResumed');
   wheelMode = 'normal';
   setWheelFields(normalWheelFields());
@@ -489,6 +495,7 @@ function updateStorageWarning() {
 }
 
 function saveSession() {
+  updateSkipButton();
   if (restoringSession) return;
   GameStorage.save({
     version: 1, game, pendingEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
@@ -535,7 +542,7 @@ function initializeSession() {
     if (pendingEvent.waiting?.options.includes(ui.eventChoice)) choice.value = ui.eventChoice;
     eventDialog.showModal();
   } else if (!savedSession.wheel.motion && !pendingEvent && !resumePending) {
-    showReadySecret();
+    if (!maybeFinishGame()) showReadySecret();
   }
   restoringSession = false;
   if (savedSession.wheel.motion) spinWheel(savedSession.wheel.motion);
@@ -551,6 +558,8 @@ function rewardWheelFields(reward) {
 
 document.querySelector('#manage-settings').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = true;
+  document.querySelector('#spin-limit').value = game.spinLimit;
+  document.querySelector('#spin-limit').setCustomValidity('');
   settingsDialog.showModal();
   AudioManager.play('modalOpen');
 });
@@ -596,3 +605,67 @@ document.querySelector('#confirm-reset').addEventListener('click', () => {
 
 window.addEventListener('pagehide', () => saveSession());
 window.addEventListener('beforeunload', () => saveSession());
+
+function canSkipPlayer() {
+  return wheelMode === 'normal' && !game.finished && !spin.disabled && !pendingEvent
+    && !turnCompleted && !resumePending && !secretToReveal && !game.secretReward && !secretAssessment.open;
+}
+
+function updateSkipButton() {
+  skipPlayer.disabled = !canSkipPlayer();
+  skipPlayer.setAttribute('aria-label', `Hoppa över ${game.current}`);
+}
+
+skipPlayer.addEventListener('click', () => {
+  if (!canSkipPlayer()) return;
+  const name = game.current;
+  AudioManager.play('manualSkip');
+  nextStart = followingPlayer(game);
+  nextName = nextTurn(game, nextStart).player;
+  turnCompleted = true;
+  advanceNormalTurn(name);
+});
+
+function maybeFinishGame() {
+  if (!game.initialized || game.spinsPlayed < game.spinLimit || getWheelSnapshot().motion
+    || pendingEvent || secretToReveal || game.secretReward || resumePending) return false;
+  game.secretMissions.forEach(mission => { mission.remaining = []; });
+  if (showReadySecret()) return true;
+  if (!game.finished) AudioManager.play('gameEnded');
+  game.finished = true;
+  spin.disabled = true;
+  managePlayers.disabled = true;
+  next.disabled = true;
+  next.textContent = 'Spelet är slut';
+  document.querySelector('#event-card').dataset.category = 'neutral';
+  document.querySelector('#category').textContent = 'Spelet är slut';
+  result.textContent = `${game.spinsPlayed} spelsnurr är spelade! Se paketen under Paket, eller höj gränsen i Inställningar för att fortsätta.`;
+  renderPlayers();
+  saveSession();
+  return true;
+}
+
+document.querySelector('#spin-limit').addEventListener('input', event => event.target.setCustomValidity(''));
+document.querySelector('#spin-settings').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = document.querySelector('#spin-limit');
+  const limit = Number(input.value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 10000) {
+    AudioManager.play('invalidInput');
+    input.setCustomValidity('Ange ett heltal mellan 1 och 10000.');
+    input.reportValidity();
+    return;
+  }
+  const wasFinished = game.finished;
+  game.spinLimit = limit;
+  game.finished = false;
+  if (pendingEvent) {
+    pendingEvent.state.spinLimit = limit;
+    pendingEvent.state.finished = false;
+  }
+  AudioManager.play('spinLimitChanged');
+  settingsDialog.close();
+  if (!maybeFinishGame() && wasFinished) resumeNormalTurn();
+  renderPlayers();
+  saveSession();
+});

@@ -2,7 +2,7 @@
 const path = require('node:path');
 const vm = require('node:vm');
 
-function page({ storage = new Map(), storageBlocked = false, reducedMotion = true } = {}) {
+function page({ storage = new Map(), storageBlocked = false, reducedMotion = true, random = Math.random } = {}) {
   const elements = new Map();
   const frames = [];
   const clock = { value: 0 };
@@ -36,6 +36,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
   };
   const checkStorage = () => { if (storageBlocked) throw new Error('Storage unavailable'); };
   const sandbox = {
+    Math: Object.assign(Object.create(Math), { random }),
     document: {
       addEventListener() {}, createElement: element, querySelector: get,
       querySelectorAll(selector) { return dialogs.map(id => get('#' + id)).filter(item => selector === 'dialog' || item.open); },

@@ -200,12 +200,18 @@ spin.addEventListener('click', () => {
     openPackages(true);
     return;
   }
+  if (wheelMode === 'normal' && game.spinsPlayed >= game.spinLimit) {
+    maybeFinishGame();
+    return;
+  }
   spinWheel();
 });
 
 function spinWheel(resumed = null) {
   spin.disabled = true;
   managePlayers.disabled = true;
+  if (!resumed && wheelMode === 'normal') game.spinsPlayed++;
+  renderPlayers();
   AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
   result.textContent = 'Hjulet snurrar…';
   let soundReady = false;

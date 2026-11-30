@@ -17,6 +17,12 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 4. Tryck på **Utför händelsen**. Välj spelare eller ja/nej om instruktionen kräver ett val. Appen visar vad som ska göras och de nya antalen. Gör instruktionen runt bordet och tryck på **Bekräfta händelsen**. Först då registreras ändringarna.
 5. Tryck på **Klart** för att lämna över snurren. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
+**Hoppa över spelare** lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket och framtida turstraff ändras inte och ingen spelsnurr förbrukas. Personen är med som vanligt nästa gång. Befintliga turstraff och hemliga uppdrags rundor hanteras även vid manuell överhoppning.
+
+Under **Inställningar → Hur många spelsnurr vill ni köra?** väljer ni 1–10000 snurr, med **100** som standard. Räknaren **Spelsnurr: spelade / gräns** visas på spelytan. Varje vanlig start, även extrasnurr, räknas en gång. Belöningssnurr, manuella överhoppningar och återupptagna snurr efter refresh räknas inte som nya spelsnurr.
+
+Efter sista snurrens uppdrag bedöms alla kvarvarande hemliga uppdrag, även om deras rundor inte hunnit gå klart. Eventuella belöningssnurr genomförs innan **Spelet är slut** visas. Paketantal kan fortfarande ses under Paket. Höj gränsen i Inställningar för att fortsätta samma spel, eller återställ för att börja om. Gränsen kan ändras under spelet; en pågående snurr eller ett obekräftat uppdrag får alltid slutföras först.
+
 **Paket** visar alltid antalet i mitten och hos varje deltagare. Appen räknar bara antal: den registrerar inga enskilda paket och skiljer inte på öppnade och inslagna. Öppningsuppdrag kräver att personen har minst ett paket, och beskrivningen säger att öppning gäller om paketet är inslaget. Att öppna ett paket ändrar inte antalet. Ni avgör runt bordet om det finns något inslaget att öppna. Storlek och val av fysiskt paket avgör ni själva.
 
 Uppdrag att ge bort paket kräver eget innehav. Att ta från mitten kräver paket där; ”ta två” kräver minst två. Hela uppdraget måste gå att genomföra, även när det innehåller flera flyttar. Uppdrag som uttryckligen säger ”upp till” eller ”så länge du har några kvar” kan använda färre paket. Vid val av spelare visas bara alternativ som gör resten av uppdraget möjligt. Vid byte av ett paket var måste båda ha minst ett paket. När alla ska skicka ett paket behöver alla ha ett; givarnas innehav räknas före den samtidiga flytten. När alla samlar in och delar ut ett paket används bara de insamlade paketen; övriga paket i mitten ligger kvar.
@@ -30,6 +36,8 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 **Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
 
 Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** och fortsätter efter omladdning i samma webbläsare på samma adress. Sparningen omfattar deltagare, sittordning, paket, turstraff, hemliga uppdrag och rundprogression, pågående uppdragsval och belöningar. Ett uppdrag som väntar på bekräftelse återställs med sina val; paketöverföringar registreras inte dubbelt.
+
+Även snurrgräns, snurrräknare och avslutat spel sparas. Äldre sparningar från innan räknaren infördes behåller allt spelinnehåll men börjar räkna från 0 med gränsen 100. Återställning återgår till dessa standardvärden.
 
 Under snurren sparas fart och vinkel var 250:e millisekund samt när sidan lämnas. En omladdning återupptar samma fysikläge, även på belöningshjulet, utan att slumpa en ny startfart eller välja resultat i förväg. En omladdning under läsning av ett hemligt uppdrag visar samma uppdrag efter en ny nedräkning på 10 sekunder, så texten inte avslöjas direkt för andra.
 
@@ -82,6 +90,16 @@ Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skap
 Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är fast **1280 × 720** för en Samsung HD-tv i liggande läge, centrerad utan skalning. Mobilanpassning och Tizen-integration ingår inte.
 
 Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/secret-flow.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
+
+`node tests/turn-settings.test.cjs` kontrollerar även manuell överhoppning, snurrräkning, ändrad gräns, avslut med hemliga uppdrag/belöningar och uppgradering av äldre sparningar.
+
+### Automatisk lokal testspelare
+
+Kör `node tests/autoplay.cjs` för 100 vanliga snurr med nio spelare och 36 paket. Belöningssnurr tillkommer. Testspelaren använder sidans riktiga JavaScript, klickhanterare och fysik med ett simulerat gränssnitt och en snabbare klocka. Resultatet läses av från vilovinkeln; vinnare, snurrtid och antal varv väljs inte i förväg. Den hanterar uppdragsval, läsning av hemliga uppdrag, växlande JA/NEJ-bedömningar och belöningar. Den öppnar ingen webbläsare och rör inte er riktiga sparning.
+
+Testet kontrollerar paketens totalsumma, negativa antal, rimliga gröna/röda uppdrag, turstraff, namngivna givare, hemliga uppdrags rundor och att spelet inte låser sig. En separat kontrollräkning av spionrundorna jämförs med spelets tillstånd efter varje steg. Återkommande omladdningar sker både under snurr och vid väntande uppdrag. Layout, verklig ljuduppspelning och Samsung-tv ingår inte i denna körning.
+
+`node tests/autoplay.cjs 100 20261130` anger antal snurr och slumpfrö. Samma frö återskapar samma snurr och val. Sammanfattning och körlogg skrivs till `tests/autoplay-report.json`; vid fel innehåller rapporten även senaste sparningen så att felet kan undersökas. Testverktyget och rapporten publiceras inte till GitHub Pages.
 
 ## Publicering
 

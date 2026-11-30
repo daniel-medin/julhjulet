@@ -43,6 +43,9 @@
     gameResumed: '',
     gameRestored: '',
     gameReset: '',
+    manualSkip: '',
+    spinLimitChanged: '',
+    gameEnded: '',
     'mission.neutral.1': '', // Skicka ett valfritt paket åt höger.
     'mission.neutral.2': '', // Skicka ett valfritt paket åt vänster.
     'mission.neutral.3': '', // Alla skickar ett paket åt höger samtidigt.

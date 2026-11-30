@@ -11,6 +11,9 @@ const GameStorage = {
       || (state.initialized ? state.total === 0 : state.total !== 0)
       || !Number.isInteger(state.middle) || state.middle < 0 || state.middle > state.total
       || !state.counts || !state.skips) return false;
+    if (!Number.isInteger(state.spinLimit) || state.spinLimit < 1 || state.spinLimit > 10000
+      || !Number.isInteger(state.spinsPlayed) || state.spinsPlayed < 0 || state.spinsPlayed > 10000
+      || typeof state.finished !== 'boolean' || (state.finished && state.spinsPlayed < state.spinLimit)) return false;
     if (!state.players.every(name => Object.hasOwn(state.counts, name) && Object.hasOwn(state.skips, name)
       && Number.isInteger(state.counts[name]) && state.counts[name] >= 0
       && Number.isInteger(state.skips[name]) && state.skips[name] >= 0 && state.skips[name] <= 999)) return false;
@@ -67,6 +70,14 @@ const GameStorage = {
       const raw = localStorage.getItem(this.key);
       if (!raw) return null;
       const session = JSON.parse(raw);
+      // Äldre sparningar saknar snurrräknare; behåll spelet och börja räkna från noll.
+      for (const state of [session?.game, session?.pendingEvent?.state]) {
+        if (state && typeof state === 'object') {
+          if (!Object.hasOwn(state, 'spinLimit')) state.spinLimit = 100;
+          if (!Object.hasOwn(state, 'spinsPlayed')) state.spinsPlayed = 0;
+          if (!Object.hasOwn(state, 'finished')) state.finished = false;
+        }
+      }
       if (!this.validSession(session)) throw new Error('Invalid save');
       return session;
     } catch (error) {
