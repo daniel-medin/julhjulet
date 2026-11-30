@@ -9,6 +9,25 @@ function selectField(angle) {
 let wheelFields = normalWheelFields();
 let count = wheelFields.length;
 let rotation = 0;
+let activeSpin = null;
+let spinGeneration = 0;
+
+function getWheelSnapshot() {
+  return { rotation: activeSpin?.angle ?? rotation, motion: activeSpin ? { ...activeSpin } : null };
+}
+
+function restoreWheel(snapshot) {
+  rotation = snapshot.rotation;
+  wheel.style.transform = `rotate(${rotation}deg)`;
+  pointer.style.transform = 'rotate(0deg)';
+}
+
+function resetWheel() {
+  spinGeneration++;
+  activeSpin = null;
+  restoreWheel({ rotation: 0 });
+  setWheelFields(normalWheelFields());
+}
 
 function normalWheelFields() {
   return Array.from({ length: 12 }, (_, index) => index === 11
@@ -181,6 +200,10 @@ spin.addEventListener('click', () => {
     openPackages(true);
     return;
   }
+  spinWheel();
+});
+
+function spinWheel(resumed = null) {
   spin.disabled = true;
   managePlayers.disabled = true;
   AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
@@ -207,13 +230,18 @@ spin.addEventListener('click', () => {
   );
   const releaseAngle = releasePhase * 180 / Math.PI;
   const releaseBend = flapperContact(releasePhase - 0.000001, geometry);
-  const state = { angle: rotation, velocity: 360 + Math.random() * 240, resting: false };
+  const state = resumed ? { ...resumed } : { angle: rotation, velocity: 360 + Math.random() * 240, resting: false };
+  activeSpin = state;
+  const generation = ++spinGeneration;
+  saveSession();
   const step = 1 / 240;
   let previousTime = performance.now();
   let accumulator = 0;
   let lastRelease = -Infinity;
+  let lastSaveTime = previousTime;
 
   function frame(now) {
+    if (generation !== spinGeneration) return;
     accumulator += Math.min((now - previousTime) / 1000, 0.1);
     previousTime = now;
     // Fasta fysiksteg ger samma rörelse oberoende av skärmens uppdateringsfrekvens.
@@ -237,10 +265,17 @@ spin.addEventListener('click', () => {
     pointer.style.transform = `rotate(${reducedMotion ? 0 : contact ?? spring}deg)`;
 
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
+      if (now - lastSaveTime >= 250) {
+        saveSession();
+        lastSaveTime = now;
+      }
       requestAnimationFrame(frame);
     } else {
+      activeSpin = null;
       handleWheelResult(wheelFields[selectField(rotation)]);
     }
   }
   requestAnimationFrame(frame);
-});
+}
+
+initializeSession();

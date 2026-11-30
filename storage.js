@@ -1,0 +1,100 @@
+const GameStorage = {
+  key: 'julhjulet.session.v1',
+  error: null,
+
+  validGame(state) {
+    if (!state || !Array.isArray(state.players) || state.players.length < 2
+      || !state.players.every(name => typeof name === 'string' && name.trim() && name.length <= 30)
+      || new Set(state.players.map(name => name.toLocaleLowerCase('sv'))).size !== state.players.length
+      || !state.players.includes(state.current) || typeof state.initialized !== 'boolean'
+      || !Number.isInteger(state.total) || state.total < 0 || state.total > 999
+      || (state.initialized ? state.total === 0 : state.total !== 0)
+      || !Number.isInteger(state.middle) || state.middle < 0 || state.middle > state.total
+      || !state.counts || !state.skips) return false;
+    if (!state.players.every(name => Object.hasOwn(state.counts, name) && Object.hasOwn(state.skips, name)
+      && Number.isInteger(state.counts[name]) && state.counts[name] >= 0
+      && Number.isInteger(state.skips[name]) && state.skips[name] >= 0 && state.skips[name] <= 999)) return false;
+    if (state.middle + state.players.reduce((sum, name) => sum + state.counts[name], 0) !== state.total) return false;
+    if (!Array.isArray(state.secretMissions) || state.secretMissions.length > state.players.length
+      || new Set(state.secretMissions.map(mission => mission?.owner)).size !== state.secretMissions.length
+      || !state.secretMissions.every(mission => mission && state.players.includes(mission.owner)
+        && typeof mission.text === 'string' && mission.text.length > 0 && mission.text.length <= 2000
+        && Array.isArray(mission.remaining) && new Set(mission.remaining).size === mission.remaining.length
+        && mission.remaining.every(name => name !== mission.owner && state.players.includes(name)))) return false;
+    const reward = state.secretReward;
+    return reward === null || (reward && state.players.includes(reward.owner) && Array.isArray(reward.donors)
+      && reward.donors.length > 0 && new Set(reward.donors).size === reward.donors.length
+      && reward.donors.every(name => name !== reward.owner && state.players.includes(name) && state.counts[name] > 0));
+  },
+
+  validSession(session) {
+    if (!session || session.version !== 1 || !this.validGame(session.game)) return false;
+    const { game, pendingEvent, wheel, ui } = session;
+    if (!game.players.includes(session.nextStart)
+      || !(session.nextName === null || game.players.includes(session.nextName))
+      || typeof session.turnCompleted !== 'boolean' || typeof session.resumePending !== 'boolean'
+      || !['normal', 'reward'].includes(session.wheelMode)
+      || (session.wheelMode === 'reward') !== Boolean(game.secretReward)
+      || !wheel || !Number.isFinite(wheel.rotation)
+      || !ui || !['neutral', 'good', 'bad', 'secret'].includes(ui.categoryId)
+      || !['category', 'result', 'nextLabel'].every(key => typeof ui[key] === 'string' && ui[key].length <= 5000)
+      || !['eventOpen', 'spinDisabled', 'nextDisabled', 'playersDisabled'].every(key => typeof ui[key] === 'boolean')) return false;
+    if (wheel.motion && (!game.initialized || !Number.isFinite(wheel.motion.angle)
+      || !Number.isFinite(wheel.motion.velocity) || Math.abs(wheel.motion.velocity) > 2000
+      || typeof wheel.motion.resting !== 'boolean')) return false;
+    if (session.readingSecret !== null && !game.secretMissions.some(mission => mission.owner === session.readingSecret)) return false;
+    if (pendingEvent) {
+      if (!this.validGame(pendingEvent.state) || pendingEvent.state.total !== game.total
+        || pendingEvent.state.players.length !== game.players.length
+        || !pendingEvent.state.players.every(name => game.players.includes(name))
+        || pendingEvent.actor !== game.current || !game.players.includes(pendingEvent.other)
+        || typeof pendingEvent.text !== 'string' || pendingEvent.text.length > 5000
+        || !pendingEvent.event || !Array.isArray(pendingEvent.event.actions)
+        || !Array.isArray(pendingEvent.queue) || pendingEvent.queue.length > 20
+        || !Array.isArray(pendingEvent.log) || !pendingEvent.log.every(line => typeof line === 'string')
+        || !pendingEvent.refs || typeof pendingEvent.done !== 'boolean') return false;
+      if (pendingEvent.done) {
+        if (pendingEvent.waiting || pendingEvent.queue.length
+          || !game.players.includes(pendingEvent.nextStart) || !game.players.includes(pendingEvent.next)) return false;
+      } else if (!canFinishPlan(pendingEvent, pendingEvent.waiting?.options?.[0])) return false;
+    }
+    return true;
+  },
+
+  load() {
+    this.error = null;
+    try {
+      const raw = localStorage.getItem(this.key);
+      if (!raw) return null;
+      const session = JSON.parse(raw);
+      if (!this.validSession(session)) throw new Error('Invalid save');
+      return session;
+    } catch (error) {
+      this.error = error instanceof SyntaxError || error.message === 'Invalid save' ? 'invalid' : 'unavailable';
+      return null;
+    }
+  },
+
+  save(session) {
+    if (this.error === 'invalid') return false;
+    try {
+      localStorage.setItem(this.key, JSON.stringify(session));
+      this.error = null;
+      return true;
+    } catch {
+      this.error = 'unavailable';
+      return false;
+    }
+  },
+
+  clear() {
+    try {
+      localStorage.removeItem(this.key);
+      this.error = null;
+      return true;
+    } catch {
+      this.error = 'unavailable';
+      return false;
+    }
+  },
+};

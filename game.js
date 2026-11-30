@@ -1,4 +1,6 @@
 ﻿const game = createGame();
+const savedSession = GameStorage.load();
+let restoringSession = false;
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');
 const next = document.querySelector('#next');
@@ -9,6 +11,7 @@ const eventDialog = document.querySelector('#event-dialog');
 const playerName = document.querySelector('#player-name');
 const secretDialog = document.querySelector('#secret-dialog');
 const secretAssessment = document.querySelector('#secret-assessment');
+const settingsDialog = document.querySelector('#settings-dialog');
 let secretCountdownTimer;
 let secretRevealDeadline = 0;
 let secretToReveal = null;
@@ -137,6 +140,7 @@ document.querySelector('#save-players').addEventListener('click', () => {
   result.textContent = `${game.current}, klicka i mitten för att snurra.`;
   playersDialog.close();
   showReadySecret();
+  saveSession();
 });
 
 function openPackages(startSpin = false) {
@@ -170,6 +174,7 @@ document.querySelector('#package-setup').addEventListener('submit', event => {
   packagesDialog.close();
   result.textContent = `${game.current}, klicka i mitten för att snurra.`;
   if (shouldSpin) spin.click();
+  saveSession();
 });
 document.querySelector('#package-count').addEventListener('input', event => event.target.setCustomValidity(''));
 packagesDialog.addEventListener('cancel', () => { spinAfterSetup = false; });
@@ -201,6 +206,7 @@ function showEvent(category) {
   next.textContent = 'Utför händelsen';
   next.disabled = false;
   renderPlayers();
+  saveSession();
 }
 
 function renderEvent() {
@@ -246,6 +252,7 @@ next.addEventListener('click', () => {
     renderEvent();
     eventDialog.showModal();
     AudioManager.play('modalOpen');
+    saveSession();
     return;
   }
   if (!turnCompleted) return;
@@ -267,6 +274,7 @@ next.addEventListener('click', () => {
     : skipped.length > 1 ? `${skipped.length} turer hoppas över. ` : '';
   result.textContent = `${skippedText}${game.current}, klicka i mitten för att snurra.`;
   showReadySecret();
+  saveSession();
 });
 document.querySelector('#event-confirm').addEventListener('click', () => {
   if (!pendingEvent) return;
@@ -274,6 +282,7 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
     advancePlayablePlan(pendingEvent, document.querySelector('#event-choice').value);
     renderEvent();
     (document.querySelector('#event-choice') ?? document.querySelector('#event-confirm')).focus();
+    saveSession();
     return;
   }
   if (!pendingEvent.done) return;
@@ -290,8 +299,14 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
   renderPlayers();
   next.textContent = `Klart – ${nextName} snurrar`;
   eventDialog.close();
+  saveSession();
 });
-document.querySelector('#close-event').addEventListener('click', () => eventDialog.close());
+document.querySelector('#close-event').addEventListener('click', () => {
+  eventDialog.close();
+  saveSession();
+});
+eventDialog.addEventListener('close', () => saveSession());
+document.querySelector('#event-content').addEventListener('change', () => saveSession());
 
 function handleWheelResult(field) {
   if (wheelMode === 'reward') finishSecretReward(field.name);
@@ -312,6 +327,7 @@ function finishSecretTurn(message) {
   next.disabled = false;
   next.textContent = `Klart – ${nextName} snurrar`;
   renderPlayers();
+  saveSession();
 }
 
 function beginSecretMission() {
@@ -328,7 +344,15 @@ function beginSecretMission() {
     finishSecretTurn('Du har redan ett hemligt uppdrag. Fortsätt med det tills rundan är klar.');
     return;
   }
-  document.querySelector('#secret-prompt').textContent = `${game.current} ska läsa. Alla andra tittar bort!`;
+  openSecretReading(secretToReveal);
+}
+
+function openSecretReading(mission) {
+  secretToReveal = mission;
+  spin.disabled = true;
+  managePlayers.disabled = true;
+  next.disabled = true;
+  document.querySelector('#secret-prompt').textContent = `${mission.owner} ska läsa. Alla andra tittar bort!`;
   document.querySelector('#secret-description').textContent = '';
   document.querySelector('#secret-description').hidden = true;
   document.querySelector('#secret-read').hidden = true;
@@ -339,6 +363,7 @@ function beginSecretMission() {
   secretDialog.showModal();
   AudioManager.play('secretCountdown');
   secretCountdownTimer = setInterval(updateSecretCountdown, 100);
+  saveSession();
 }
 
 function updateSecretCountdown() {
@@ -381,6 +406,7 @@ function showReadySecret() {
   document.querySelector('#secret-question').textContent = `Klarade ${mission.owner} sitt hemliga uppdrag?`;
   secretAssessment.showModal();
   AudioManager.play('secretAssessment');
+  saveSession();
   return true;
 }
 
@@ -398,6 +424,7 @@ function resumeNormalTurn(message) {
   document.querySelector('#category').textContent = 'Dags att snurra';
   result.textContent = message ?? `${game.current}, klicka i mitten för att snurra.`;
   showReadySecret();
+  saveSession();
 }
 
 function assessSecret(success) {
@@ -415,12 +442,12 @@ function assessSecret(success) {
   }
   wheelMode = 'reward';
   AudioManager.play('rewardStart');
-  const colors = ['#216149', '#36578a', '#874953', '#78602b'];
-  setWheelFields(reward.donors.map((name, index) => ({ id: 'reward', name, color: colors[index % colors.length] })));
+  setWheelFields(rewardWheelFields(reward));
   renderPlayers();
   document.querySelector('#category').textContent = 'Belöningssnurr';
   result.textContent = `Snurra! Den som hjulet stannar på ger ett paket till ${reward.owner}.`;
   spin.disabled = false;
+  saveSession();
 }
 
 function finishSecretReward(donor) {
@@ -435,9 +462,125 @@ function finishSecretReward(donor) {
   resumePending = true;
   next.disabled = false;
   next.textContent = 'Fortsätt spelet';
+  saveSession();
 }
 
 document.querySelector('#secret-yes').addEventListener('click', () => assessSecret(true));
 document.querySelector('#secret-no').addEventListener('click', () => assessSecret(false));
 spin.disabled = false;
 renderPlayers();
+
+function updateStorageWarning() {
+  const warning = document.querySelector('#storage-warning');
+  warning.hidden = !GameStorage.error;
+  warning.textContent = GameStorage.error === 'invalid'
+    ? 'Det sparade spelet kunde inte läsas. Sparningen finns kvar. Återställ via Inställningar för att börja om.'
+    : GameStorage.error ? 'Spelet kan inte sparas i den här webbläsaren just nu.' : '';
+}
+
+function saveSession() {
+  if (restoringSession) return;
+  GameStorage.save({
+    version: 1, game, pendingEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
+    readingSecret: secretToReveal?.owner ?? null,
+    wheel: getWheelSnapshot(),
+    ui: {
+      categoryId: document.querySelector('#event-card').dataset.category ?? 'neutral',
+      category: document.querySelector('#category').textContent ?? '',
+      result: result.textContent ?? '', nextLabel: next.textContent ?? '',
+      spinDisabled: spin.disabled, nextDisabled: next.disabled, playersDisabled: managePlayers.disabled,
+      eventOpen: eventDialog.open, eventChoice: document.querySelector('#event-choice')?.value ?? null,
+    },
+  });
+  updateStorageWarning();
+}
+
+function initializeSession() {
+  if (!savedSession) { updateStorageWarning(); return; }
+  restoringSession = true;
+  Object.assign(game, savedSession.game);
+  pendingEvent = savedSession.pendingEvent;
+  nextStart = savedSession.nextStart;
+  nextName = savedSession.nextName;
+  turnCompleted = savedSession.turnCompleted;
+  wheelMode = savedSession.wheelMode;
+  resumePending = savedSession.resumePending;
+  setWheelFields(game.secretReward ? rewardWheelFields(game.secretReward) : normalWheelFields());
+  restoreWheel(savedSession.wheel);
+  renderPlayers();
+  const ui = savedSession.ui;
+  document.querySelector('#event-card').dataset.category = ui.categoryId;
+  document.querySelector('#category').textContent = ui.category;
+  result.textContent = ui.result;
+  next.textContent = ui.nextLabel;
+  spin.disabled = ui.spinDisabled;
+  next.disabled = ui.nextDisabled;
+  managePlayers.disabled = ui.playersDisabled;
+  if (savedSession.readingSecret) {
+    openSecretReading(game.secretMissions.find(mission => mission.owner === savedSession.readingSecret));
+  } else if (pendingEvent && ui.eventOpen) {
+    renderEvent();
+    const choice = document.querySelector('#event-choice');
+    if (pendingEvent.waiting?.options.includes(ui.eventChoice)) choice.value = ui.eventChoice;
+    eventDialog.showModal();
+  } else if (!savedSession.wheel.motion && !pendingEvent && !turnCompleted && !resumePending) {
+    showReadySecret();
+  }
+  restoringSession = false;
+  if (savedSession.wheel.motion) spinWheel(savedSession.wheel.motion);
+  AudioManager.play('gameRestored');
+  updateStorageWarning();
+}
+
+function rewardWheelFields(reward) {
+  const colors = ['#216149', '#36578a', '#874953', '#78602b'];
+  return reward.donors.map((name, index) => ({ id: 'reward', name, color: colors[index % colors.length] }));
+}
+
+document.querySelector('#manage-settings').addEventListener('click', () => {
+  document.querySelector('#reset-confirmation').hidden = true;
+  settingsDialog.showModal();
+  AudioManager.play('modalOpen');
+});
+document.querySelector('#close-settings').addEventListener('click', () => settingsDialog.close());
+document.querySelector('#reset-game').addEventListener('click', () => {
+  document.querySelector('#reset-confirmation').hidden = false;
+});
+document.querySelector('#cancel-reset').addEventListener('click', () => {
+  document.querySelector('#reset-confirmation').hidden = true;
+});
+document.querySelector('#confirm-reset').addEventListener('click', () => {
+  restoringSession = true;
+  clearInterval(secretCountdownTimer);
+  AudioManager.stopAll();
+  AudioManager.play('gameReset');
+  resetWheel();
+  Object.assign(game, createGame());
+  pendingEvent = null;
+  secretToReveal = null;
+  wheelMode = 'normal';
+  resumePending = false;
+  turnCompleted = false;
+  spinAfterSetup = false;
+  draftPlayers = [];
+  nextStart = followingPlayer(game);
+  nextName = nextTurn(game, nextStart).player;
+  document.querySelector('#secret-description').textContent = '';
+  document.querySelector('#secret-description').hidden = true;
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+  document.querySelector('#reset-confirmation').hidden = true;
+  GameStorage.clear();
+  spin.disabled = false;
+  managePlayers.disabled = false;
+  next.disabled = true;
+  next.textContent = 'Klart – nästa tur';
+  document.querySelector('#event-card').dataset.category = 'neutral';
+  document.querySelector('#category').textContent = 'Dags för julklappsspel';
+  result.textContent = 'Klicka på SNURRA för att ange antalet paket och börja.';
+  renderPlayers();
+  restoringSession = false;
+  saveSession();
+});
+
+window.addEventListener('pagehide', () => saveSession());
+window.addEventListener('beforeunload', () => saveSession());

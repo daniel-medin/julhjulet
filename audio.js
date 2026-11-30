@@ -41,6 +41,8 @@
     rewardUnavailable: '',
     packageTransfer: '',
     gameResumed: '',
+    gameRestored: '',
+    gameReset: '',
     'mission.neutral.1': '', // Skicka ett valfritt paket åt höger.
     'mission.neutral.2': '', // Skicka ett valfritt paket åt vänster.
     'mission.neutral.3': '', // Alla skickar ett paket åt höger samtidigt.

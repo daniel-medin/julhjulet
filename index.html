@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="styles.css">
     <script src="events.js" defer></script>
     <script src="game-state.js" defer></script>
+    <script src="storage.js" defer></script>
     <script src="audio.js" defer></script>
     <script src="game.js" defer></script>
     <script src="wheel.js" defer></script>
@@ -20,6 +21,7 @@
         <div class="header-actions">
           <button id="manage-players" type="button">Spelare</button>
           <button id="manage-packages" type="button">Paket</button>
+          <button id="manage-settings" type="button">Inställningar</button>
         </div>
       </header>
       <section class="game-panel" aria-label="Julklappsspelet">
@@ -41,6 +43,20 @@
         <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
       </div>
       <noscript>Aktivera JavaScript för att snurra hjulet.</noscript>
+      <p id="storage-warning" role="status" hidden></p>
+      <dialog id="settings-dialog" aria-labelledby="settings-title">
+        <h2 id="settings-title">Inställningar</h2>
+        <p>Spelet sparas automatiskt i den här webbläsaren. Du kan uppdatera sidan och fortsätta där ni var.</p>
+        <button id="reset-game" type="button">Återställ spelet</button>
+        <div id="reset-confirmation" hidden>
+          <p>Återställ alla spelare, paket, turstraff och uppdrag och börja om från början?</p>
+          <div class="dialog-actions">
+            <button id="cancel-reset" type="button">Avbryt</button>
+            <button id="confirm-reset" type="button">Ja, återställ</button>
+          </div>
+        </div>
+        <div class="dialog-actions"><button id="close-settings" type="button">Stäng</button></div>
+      </dialog>
       <dialog id="players-dialog" aria-labelledby="players-title">
         <h2 id="players-title">Spelare</h2>
         <p>Upp och Ned ändrar sittordningen; paketen följer personen. Minst två spelare behövs. Tas någon bort går dennes paket till mitten.</p>

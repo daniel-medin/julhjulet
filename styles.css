@@ -175,3 +175,6 @@ dialog select { display: block; width: 100%; margin-top: 12px; padding: 12px; ba
 #secret-countdown { margin: 20px; font: bold 96px Arial, sans-serif; }
 #secret-dialog #secret-description { margin: 36px 0; font: 30px/1.4 Arial, sans-serif; }
 #secret-assessment { width: 680px; }
+#settings-dialog { width: 680px; }
+#reset-confirmation { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e7c982; }
+#storage-warning { position: absolute; bottom: 8px; left: 48px; right: 48px; margin: 0; color: #ffd4a3; font: 16px Arial, sans-serif; }

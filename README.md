@@ -29,7 +29,13 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 
 **Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
 
-Ni bestämmer när spelet slutar. **Omladdning återställer spelare, paketantal och turordning**; inget sparas mellan sidladdningar.
+Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** och fortsätter efter omladdning i samma webbläsare på samma adress. Sparningen omfattar deltagare, sittordning, paket, turstraff, hemliga uppdrag och rundprogression, pågående uppdragsval och belöningar. Ett uppdrag som väntar på bekräftelse återställs med sina val; paketöverföringar registreras inte dubbelt.
+
+Under snurren sparas fart och vinkel var 250:e millisekund samt när sidan lämnas. En omladdning återupptar samma fysikläge, även på belöningshjulet, utan att slumpa en ny startfart eller välja resultat i förväg. En omladdning under läsning av ett hemligt uppdrag visar samma uppdrag efter en ny nedräkning på 10 sekunder, så texten inte avslöjas direkt för andra.
+
+Den tredje knappen **Inställningar** innehåller **Återställ spelet**. Bekräfta **Ja, återställ** för att rensa spelets sparning, avbryta eventuell snurr och börja om med de förvalda spelarna och utan registrerade paket. Avbryt behåller spelet. Andra webbplatsers localStorage rörs inte. Osparade utkast i spelarmodalen tillämpas först när ni trycker Spara spelare.
+
+Sparningen gäller lokalt för enheten, webbläsaren och webbplatsens ursprung; den synkas inte mellan enheter. Blockerad eller full localStorage visas som ett meddelande i spelet. En skadad eller okänd sparning skrivs inte över automatiskt; Inställningar låter er återställa den uttryckligen.
 
 ## Hemliga uppdrag och belöningar
 
@@ -53,7 +59,7 @@ Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med 
 
 ## Teknik och kontroller
 
-`events.js` innehåller händelser och deras regler. `game-state.js` räknar paket och sittordning. `game.js` sköter spelgränssnittet. `wheel.js` ritar hjulet och beräknar fysiken. All ljudhantering finns i `audio.js`.
+`events.js` innehåller händelser och deras regler. `game-state.js` räknar paket och sittordning. `storage.js` läser, validerar och sparar sessionen i localStorage. `game.js` sköter spelgränssnittet och återställer sessionens läge. `wheel.js` ritar hjulet och beräknar fysiken. All ljudhantering finns i `audio.js`.
 
 **`AudioManager` i `audio.js`** hanterar hela spelets ljud, inklusive bakgrundsmusik. Alla platser för ljudfiler börjar tomma. Fyll i relativa sökvägar i `events`, exempelvis `spinStart: 'sounds/spin.mp3'`. Ljudfiler som läggs i `sounds/` följer automatiskt med vid publicering.
 
@@ -75,7 +81,7 @@ Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skap
 
 Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är fast **1280 × 720** för en Samsung HD-tv i liggande läge, centrerad utan skalning. Mobilanpassning och Tizen-integration ingår inte.
 
-Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/audio.test.cjs` och `node tests/start.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud och startflödet när ljud saknas. Node.js behövs inte för att spela eller publicera.
+Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
 
 ## Publicering
 
@@ -87,4 +93,4 @@ GitHub Actions publicerar automatiskt till GitHub Pages vid push till `main`. Ma
 
 Förväntad adress: [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
 
-`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `game.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.
+`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `storage.js`, `game.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.
