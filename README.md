@@ -1,39 +1,90 @@
-# Julhjulet
+﻿# Julhjulet
 
-Ett julspel för familjen Medin / Eriksson.
+Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält: fyra gula, fyra gröna, tre röda och ett svart med en vit spionikon.
 
-Julhjulet är ett lottohjul med 12 numrerade fält. Klicka på **SNURRA** i mitten för att snurra hjulet. Det bromsar in och visar numret vid pilen. Du kan också använda Tab och Enter för att aktivera knappen.
+- **Gult – neutralt 🎁:** flytta paket, öppna dem eller byt plats.
+- **Grönt – bra 👍:** ta paket, få ett fördelaktigt platsbyte eller andra fördelar som passar spelets läge.
+- **Rött – dåligt ☠:** ge bort paket, lägg tillbaka dem i mitten eller stå över kommande turer.
+- **Svart – hemligt uppdrag 🕵:** genomför ett hemligt uppdrag inom en runda för chans till en belöningssnurr.
 
-Spikar mellan fälten böjer en smal flärp vid hjulets överkant. Varje passage ger ett kort tickljud som glesnar när hjulet bromsar in. Ljudet skapas i webbläsaren efter klicket, utan ljudfiler. Vid inställningen för minskad rörelse stannar hjulet snabbt utan flärprörelse eller tickljud.
+Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 hemliga uppdrag**, totalt 150, i `events.js`. När hjulet stannat väljs vanliga händelser som går att utföra med aktuella paketantal och deltagare. Samma händelse kan återkomma. En namngiven annan spelare väljs bland de andra deltagare som uppdraget fungerar med.
 
-Kontakten beräknas mot spikarnas synliga radie och flärpens avsmalnande kant och spets. Tickljudet kommer när spiken släpper spetsen.
+## Starta och spela
 
-Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd bestämmer hur länge hjulet snurrar och var det stannar. Det finns inget förvalt slutnummer, bestämt antal varv eller fast snurrtid. Om den sista spiken inte orkar förbi flärpen kan hjulet gunga tillbaka. Numret läses av först när hjulet står stilla.
+1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
+2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
+3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Daniel 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
+4. Tryck på **Utför händelsen**. Välj spelare eller ja/nej om instruktionen kräver ett val. Appen visar vad som ska göras och de nya antalen. Gör instruktionen runt bordet och tryck på **Bekräfta händelsen**. Först då registreras ändringarna.
+5. Tryck på **Klart** för att lämna över snurren. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
-Projektet använder vanilla HTML, CSS och JavaScript, utan ramverk, pakethanterare eller byggsteg.
+**Paket** visar alltid antalet i mitten och hos varje deltagare. Appen räknar bara antal: den registrerar inga enskilda paket och skiljer inte på öppnade och inslagna. Öppningsuppdrag kräver att personen har minst ett paket, och beskrivningen säger att öppning gäller om paketet är inslaget. Att öppna ett paket ändrar inte antalet. Ni avgör runt bordet om det finns något inslaget att öppna. Storlek och val av fysiskt paket avgör ni själva.
 
-Layouten är fast i HD-formatet **1280 × 720** och avsedd för en Samsung-tv i liggande läge. Vi ska inte ha responsiv layout, mobilanpassning eller text som skalar med webbläsarfönstret. Spelytan centreras i webbläsaren utan att skalas, med svart bakgrund utanför.
+Uppdrag att ge bort paket kräver eget innehav. Att ta från mitten kräver paket där; ”ta två” kräver minst två. Hela uppdraget måste gå att genomföra, även när det innehåller flera flyttar. Uppdrag som uttryckligen säger ”upp till” eller ”så länge du har några kvar” kan använda färre paket. Vid val av spelare visas bara alternativ som gör resten av uppdraget möjligt. Vid byte av ett paket var måste båda ha minst ett paket. När alla ska skicka ett paket behöver alla ha ett; givarnas innehav räknas före den samtidiga flytten. När alla samlar in och delar ut ett paket används bara de insamlade paketen; övriga paket i mitten ligger kvar.
 
-## Kom igång
+Reglerna skiljer på **utdelning** (paket kvar i mitten) och **byte** (mitten tom). Under utdelning väljer grönt bara uppdrag där du tar paket från mitten eller byter plats utan att få färre paket. När mitten är tom kan grönt också ge stöld från andra, paketbyten, öppning och extrasnurr. En tomhänt spelare får gröna uppdrag som kan ge paket eller ett platsbyte, och röda uppdrag som ger turer att stå över. Grönt kan inte ge ett hel-/platsbyte med någon som har färre paket, och rött kan inte ge ett helbyte med någon som har fler. Neutrala byten kan gå åt båda hållen. Om paket återkommer till mitten gäller utdelningsreglerna igen.
 
-Öppna `index.html` i en webbläsare. Projektet är en statisk webbplats utan byggsteg eller externa beroenden.
+Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av paket från mitten och platsbyten, medan rött ger turer att stå över. Gult innehåller också ”Ta ett paket från mitten”. Om en kategori saknar ett möjligt speluppdrag slumpas istället ett av 30 enkla **Juluppdrag**: exempelvis berätta en rolig historia, hitta på ett tomtenamn åt någon eller göra reklam för pepparkakor. De kan göras sittande, kräver inga paket eller andra saker och ändrar inga paketantal eller turstraff. Godisuppdraget har ett alternativ om ingen godisbit finns inom räckhåll. En namngiven deltagare är alltid någon annan än den som snurrar. Uppdraget bekräftas som vanligt, sedan fortsätter turordningen.
 
-Fysikens kontroller kan köras med `node tests/wheel.test.cjs` om Node.js finns installerat. Node.js behövs inte för att använda eller publicera sidan.
+**Stå över nästa tur** och **stå över två turer** registreras på personen när händelsen bekräftas. När personens tur kommer räknar appen ned straffet och går vidare automatiskt. Förhandsvisning av nästa tur förbrukar inget straff. Det fungerar även om flera eller alla spelare ska stå över. Straff följer personen vid manuell omordning och platsbyten; tas personen bort försvinner också dennes straff. En namngiven nästa spelare väljs inte bland dem som ska stå över. Väntande straff visas under Paket och Spelare.
+
+**Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
+
+Ni bestämmer när spelet slutar. **Omladdning återställer spelare, paketantal och turordning**; inget sparas mellan sidladdningar.
+
+## Hemliga uppdrag och belöningar
+
+Det svarta spionfältet öppnar en mörk modal med **HEMLIGT UPPDRAG**, spelarens namn och instruktionen att alla andra tittar bort. En nedräkning på **10 sekunder** börjar direkt. Uppdragstexten finns inte i modalens innehåll förrän tiden gått ut. Spelaren läser och trycker **Jag har läst – dölj uppdraget**. Texten tas då bort innan andra tittar igen. Escape kan inte stänga nedräkningen eller visa uppdraget i förtid.
+
+Uppdragen kan exempelvis vara att få någon att sjunga, trumma på bordet eller säga ho ho ho, eller att själv kackla och få en reaktion. Appen mäter inte om beteendet lyckas; ni bedömer det tillsammans efter rundan.
+
+En runda innebär att alla andra deltagare vid tilldelningen har spelat eller passerats i turordningen en gång. Extrasnurr förkortar inte tiden. Spelare som står över och personer som passeras av en turöverlämning räknas som passerade. Platsbyten ändrar inte vem som äger uppdraget. Nya deltagare får ingå i rundan; borttagna deltagare kan inte blockera den. Flera personer kan ha varsitt uppdrag. Landar samma person på spionfältet igen behålls det befintliga uppdraget.
+
+När rundan är klar pausas spelet före nästa vanliga snurr med frågan **Klarade [namn] sitt hemliga uppdrag? JA / NEJ**. NEJ avslutar uppdraget utan belöning. JA byter hjulet till ett namnfält per annan spelare som har minst ett paket. Uppdragsägaren kan inte bli sin egen givare. Den vanliga fysiken avgör namnet vid pilen; inget namn väljs i förväg. Givaren lämnar ett paket och appen uppdaterar antalen exakt en gång.
+
+Efter belöningen återgår hjulet till sina vanliga tolv fält. **Fortsätt spelet** återupptar den tur som pausades; belöningssnurren förbrukar ingen vanlig tur och förkortar inga andra hemliga uppdrag. Flera färdiga uppdrag bedöms i tur och ordning. Om ingen annan har paket visas det och spelet fortsätter utan belöningssnurr.
+
+## Spelare och sittordning
+
+I **Spelare** kan ni lägga till, ta bort och flytta deltagare **Upp/Ned**. Minst två spelare behövs. Namn ska vara unika och får ha högst 30 tecken. Spara använder ändringarna; Avbryt eller Escape kastar dem.
+
+Vid manuella ändringar följer paketantalet personen. En ny spelare börjar med noll paket. Tas en spelare bort går dennes paket tillbaka till mitten. Den aktuella spelaren behåller sin tur om den finns kvar, annars väljs nästa kvarvarande spelare i den tidigare ordningen. Spelarlistan kan ändras mellan turerna, efter att ni tryckt på Klart.
+
+Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med höger granne, vänster granne eller en namngiven annan spelare och **lämnar paketen på platserna**. När händelsen bekräftas byter appen både personernas platser i turordningen och deras paketantal. Nästa tur följer den som snurrade från den nya platsen, med hänsyn till turer som ska stås över.
+
+## Teknik och kontroller
+
+`events.js` innehåller händelser och deras regler. `game-state.js` räknar paket och sittordning. `game.js` sköter spelgränssnittet. `wheel.js` ritar hjulet och beräknar fysiken. All ljudhantering finns i `audio.js`.
+
+**`AudioManager` i `audio.js`** hanterar hela spelets ljud, inklusive bakgrundsmusik. Alla platser för ljudfiler börjar tomma. Fyll i relativa sökvägar i `events`, exempelvis `spinStart: 'sounds/spin.mp3'`. Ljudfiler som läggs i `sounds/` följer automatiskt med vid publicering.
+
+- `volume`: 0 för tyst, 0.5 för halv volym, 1 för full volym. `AudioManager.setVolume(0.5)` ändrar även volymen på ljud som redan spelas.
+- `newPlayer`, `nextPlayer`, `playerRemoved`, `playerOrderChanged` och `playersSaved`: spelarhantering och turbyten.
+- `spinStart`, `stopNeutral`, `stopGood`, `stopBad` och `stopSecret`: vanlig snurr och respektive hjulstopp.
+- `secretCountdown`, `secretCountdownTick`, `secretReveal`, `secretAccepted`, `secretAssessment`, `secretSuccess` och `secretFailure`: de hemliga uppdragens flöde.
+- `secretRoundMusic`: loopas så länge minst ett hemligt uppdrag är aktivt. Den startar inte om när skärmen uppdateras och stoppas när det sista uppdraget avslutas eller dess ägare tas bort.
+- `rewardStart`, `rewardSpin`, `rewardStop`, `rewardUnavailable` och `packageTransfer`: belöningshjulet.
+- Övriga ljudplatser täcker knappar, modaler, felaktig inmatning, paketstart, paketförändringar, platsbyten, reservuppdrag, bekräftelse och återgång till spelet.
+- `mission.neutral.1`–`mission.neutral.30`, motsvarande `good`/`bad`, samt `mission.fallback.1`–`30` och `mission.secret.1`–`30`: en separat tom ljudplats för vart och ett av alla 150 uppdrag. Varje plats har uppdragstexten som kommentar. Vanliga uppdrag spelas när de visas, hemliga först efter nedräkningen.
+- `wheelTick`: egen ljudfil för flärpens tick. Tomt värde använder det tidigare skapade standardljudet. `tickDuration`, `tickFrequency` och `tickResonance` ändrar detta ljuds längd och klang.
+
+Tomma ljudplatser, saknade filer och blockerad uppspelning stoppar inte spelet. Hjulet väntar aldrig på att ljud ska bli klart. Endast det skapade tickljudet finns med från början; övriga ljud och musiken spelas när ljudfiler har lagts in och kopplats till sina platser.
+
+Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd bestämmer snurrens längd och viloläge. Ingen kategori, snurrtid eller antal varv väljs i förväg. Hjulet kan gunga tillbaka om den sista spiken inte orkar förbi flärpen. Först när det står stilla läses kategorin av och en händelse slumpas ur den kategorin.
+
+Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skapas i webbläsaren efter klicket. Vid minskad rörelse beräknas samma fysik direkt utan animerad snurr, flärprörelse eller ljud. Tab och Enter fungerar för knapparna. Modalerna har tangentbordsfokus och kan stängas med Escape.
+
+Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är fast **1280 × 720** för en Samsung HD-tv i liggande läge, centrerad utan skalning. Mobilanpassning och Tizen-integration ingår inte.
+
+Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/audio.test.cjs` och `node tests/start.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud och startflödet när ljud saknas. Node.js behövs inte för att spela eller publicera.
 
 ## Publicering
 
-GitHub Actions publicerar webbplatsen till GitHub Pages när en ändring pushas till `main`. Arbetsflödet kan också startas manuellt under fliken **Actions**.
+GitHub Actions publicerar automatiskt till GitHub Pages vid push till `main`. Manuell publicering finns via **Actions → Deploy to GitHub Pages → Run workflow** (`workflow_dispatch`).
 
-Aktivera GitHub Pages för repot med **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+1. Välj **Settings → Pages → Build and deployment → Source: GitHub Actions** (en gång).
+2. Committa och pusha till `main`, eller merga en pull request dit.
+3. Följ körningen under **Actions**. Länken visas i miljön **github-pages**.
 
-1. Välj **GitHub Actions** som källa enligt ovan (behövs bara en gång).
-2. Committa filerna och pusha till `main`, eller merga en pull request till `main`.
-3. Följ körningen **Deploy to GitHub Pages** under **Actions**. När den är klar finns länken i miljön **github-pages**.
+Förväntad adress: [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
 
-Webbplatsens förväntade adress är [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
-
-Arbetsflödet finns i `.github/workflows/deploy.yml` och publicerar endast `index.html`, `styles.css` och `wheel.js` via mappen `_site`. Om fler webbplatsfiler tillkommer behöver kopieringssteget uppdateras. Inga egna secrets behövs; publiceringen använder GitHubs automatiska `GITHUB_TOKEN`.
-
-## Nästa steg
-
-Fler spelfunktioner och eventuella Samsung Tizen-anpassningar kommer senare.
+`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `game.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.

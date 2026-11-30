@@ -4,11 +4,25 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const drawing = new Proxy({}, { get: () => () => {}, set: () => true });
+const elements = new Map();
+function element() {
+  return {
+    getContext: () => drawing, dataset: {}, listeners: {},
+    addEventListener(type, listener) { this.listeners[type] = listener; },
+    replaceChildren() {}, append() {}, close() {},
+  };
+}
 const browser = {
   document: {
-    querySelector: () => ({ getContext: () => drawing, addEventListener: () => {} }),
+    createElement: element,
+    querySelector: (selector) => {
+      if (!elements.has(selector)) elements.set(selector, element());
+      return elements.get(selector);
+    },
   },
 };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../events.js'), 'utf8'), browser);
+vm.runInNewContext("const spin = document.querySelector('#spin'); const managePlayers = document.querySelector('#manage-players'); const result = document.querySelector('#result'); function showEvent() {}", browser);
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../wheel.js'), 'utf8'), browser);
 
 const geometry = {
@@ -60,3 +74,26 @@ assert.equal(results.size, 12, 'Physics must allow every numbered field');
 assert(rebounds > 0 && rebounds < 101, 'Rebound must depend on the final contact');
 assert.equal(browser.wheelPhase(-361), -1);
 console.log('OK: 101 spins settle without added energy; all 12 fields, variable durations and turn counts, optional rebound, stable resting positions.');
+for (let field = 0; field < 12; field++) {
+  assert.equal(browser.selectField(-(field + 0.5) * 30), field);
+  assert.equal(browser.selectField(-(field + 0.5) * 30 + 360 * 5), field);
+}
+assert.equal(vm.runInNewContext("normalWheelFields().filter(field => field.id === 'secret').length", browser), 1);
+assert.equal(vm.runInNewContext("normalWheelFields().filter(field => field.id === 'bad').length", browser), 3);
+for (const donors of [1, 2, 3, 5, 9]) {
+  vm.runInNewContext(`setWheelFields(Array.from({length: ${donors}}, (_, index) => ({name: 'Spelare ' + index, color: '#216149'})))`, browser);
+  for (let sample = 0; sample < 11; sample++) {
+    const state = { angle: sample * 33.7, velocity: 360 + sample * 24, resting: false };
+    let steps = 0;
+    while (!state.resting) {
+      const previousEnergy = energy(state);
+      browser.stepWheel(state, 1 / 240, geometry);
+      assert(energy(state) <= previousEnergy + 1e-7);
+      assert(++steps < 240 * 40, 'Reward wheel must settle physically');
+    }
+    const index = browser.selectField(state.angle);
+    assert(index >= 0 && index < donors, 'Resting angle must select an eligible donor');
+  }
+}
+vm.runInNewContext('setWheelFields(normalWheelFields())', browser);
+console.log('OK: One black spy field and reward physics with 1, 2, 3, 5 and 9 named fields.');

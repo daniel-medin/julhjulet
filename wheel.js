@@ -1,90 +1,109 @@
 const wheel = document.querySelector('#wheel');
-const spin = document.querySelector('#spin');
-const result = document.querySelector('#result');
 const pointer = document.querySelector('.pointer');
 const context = wheel.getContext('2d');
-const count = 12;
-const slice = (2 * Math.PI) / count;
-const colors = ['#b83c3c', '#216149', '#f1d69b'];
+
+function selectField(angle) {
+  return Math.floor(((360 - angle % 360) % 360) / (360 / count));
+}
+
+let wheelFields = normalWheelFields();
+let count = wheelFields.length;
 let rotation = 0;
-let audio;
-let tickBuffer;
 
-context.translate(400, 400);
-for (let index = 0; index < count; index++) {
-  const start = -Math.PI / 2 + index * slice;
+function normalWheelFields() {
+  return Array.from({ length: 12 }, (_, index) => index === 11
+    ? { id: 'secret', label: 'Hemligt uppdrag', color: '#080808', icon: 'spy' }
+    : categories[index % categories.length]);
+}
+
+function setWheelFields(fields) {
+  if (!fields.length) throw new Error('Hjulet behöver minst ett fält.');
+  wheelFields = [...fields];
+  count = fields.length;
+  drawWheel();
+}
+
+function drawSpyIcon() {
+  context.fillStyle = '#fff';
   context.beginPath();
-  context.moveTo(0, 0);
-  context.arc(0, 0, 400, start, start + slice);
+  context.moveTo(-29, -22);
+  context.lineTo(-20, -49);
+  context.lineTo(0, -42);
+  context.lineTo(20, -49);
+  context.lineTo(29, -22);
   context.closePath();
-  context.fillStyle = colors[index % colors.length];
   context.fill();
-  context.strokeStyle = '#fff8e955';
-  context.lineWidth = 2;
-  context.stroke();
-
-  context.save();
-  context.rotate(start + slice / 2);
-  context.translate(300, 0);
-  context.rotate(Math.PI / 2);
-  context.fillStyle = index % colors.length === 2 ? '#123c31' : '#fff8e9';
-  context.font = 'bold 48px Georgia';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText(index + 1, 0, 0);
-  context.restore();
+  context.fillRect(-40, -23, 80, 9);
+  context.beginPath();
+  context.arc(0, 4, 23, 0, Math.PI);
+  context.fill();
+  context.fillRect(-24, -6, 48, 10);
+  context.beginPath();
+  context.moveTo(-17, 23);
+  context.lineTo(-40, 40);
+  context.lineTo(-40, 51);
+  context.lineTo(40, 51);
+  context.lineTo(40, 40);
+  context.lineTo(17, 23);
+  context.lineTo(0, 36);
+  context.closePath();
+  context.fill();
+  context.fillStyle = '#080808';
+  context.fillRect(-17, -3, 12, 7);
+  context.fillRect(5, -3, 12, 7);
 }
 
-// Spikarna sitter på gränserna mellan fälten och roterar med hjulet.
-for (let index = 0; index < count; index++) {
-  const angle = -Math.PI / 2 + index * slice;
-  const x = Math.cos(angle) * 386;
-  const y = Math.sin(angle) * 386;
-  context.beginPath();
-  context.arc(x, y, 9, 0, 2 * Math.PI);
-  context.fillStyle = '#53432d';
-  context.fill();
-  context.beginPath();
-  context.arc(x - 2, y - 2, 6, 0, 2 * Math.PI);
-  context.fillStyle = '#fff0bf';
-  context.fill();
-}
+function drawWheel() {
+  const slice = (2 * Math.PI) / count;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, 800, 800);
+  context.translate(400, 400);
+  for (let index = 0; index < count; index++) {
+    const start = -Math.PI / 2 + index * slice;
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.arc(0, 0, 400, start, start + slice);
+    context.closePath();
+    const category = wheelFields[index];
+    context.fillStyle = category.color;
+    context.fill();
+    context.strokeStyle = '#fff8e955';
+    context.lineWidth = 2;
+    context.stroke();
 
-async function prepareSound() {
-  try {
-    if (!audio) {
-      audio = new AudioContext();
-      tickBuffer = audio.createBuffer(1, audio.sampleRate * 0.018, audio.sampleRate);
-      const samples = tickBuffer.getChannelData(0);
-      for (let index = 0; index < samples.length; index++) {
-        samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length) ** 4;
-      }
-    }
-    await audio.resume();
-    return audio.state === 'running';
-  } catch {
-    // Hjulet fungerar även om webbläsaren inte kan spela ljud.
-    return false;
+    context.save();
+    context.rotate(start + slice / 2);
+    context.translate(category.name ? 245 : 300, 0);
+    if (!category.name) context.rotate(Math.PI / 2);
+    context.fillStyle = category.id === 'neutral' ? '#123c31' : '#fff8e9';
+    context.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    if (category.icon === 'spy') drawSpyIcon();
+    else if (category.name) {
+      context.font = 'bold 30px Arial, sans-serif';
+      context.fillText(category.name, 0, 0, 255);
+    } else context.fillText(category.icon, 0, 0);
+    context.restore();
+  }
+
+  // Spikarna sitter på gränserna mellan fälten och roterar med hjulet.
+  for (let index = 0; index < count; index++) {
+    const angle = -Math.PI / 2 + index * slice;
+    const x = Math.cos(angle) * 386;
+    const y = Math.sin(angle) * 386;
+    context.beginPath();
+    context.arc(x, y, 9, 0, 2 * Math.PI);
+    context.fillStyle = '#53432d';
+    context.fill();
+    context.beginPath();
+    context.arc(x - 2, y - 2, 6, 0, 2 * Math.PI);
+    context.fillStyle = '#fff0bf';
+    context.fill();
   }
 }
 
-function tick(time, strength = 0.35) {
-  const source = audio.createBufferSource();
-  const volume = audio.createGain();
-  const filter = audio.createBiquadFilter();
-  source.buffer = tickBuffer;
-  filter.type = 'bandpass';
-  filter.frequency.value = 1800;
-  filter.Q.value = 0.8;
-  volume.gain.value = strength;
-  source.connect(filter).connect(volume).connect(audio.destination);
-  source.start(time);
-  source.onended = () => {
-    source.disconnect();
-    filter.disconnect();
-    volume.disconnect();
-  };
-}
+drawWheel();
 
 function flapperContact(phase, geometry) {
   const { orbit, pivotDistance, pegRadius, tipX, tipY, slope, intercept } = geometry;
@@ -156,11 +175,18 @@ function stepWheel(state, seconds, geometry) {
   state.resting = !blocked && state.velocity === 0 && Math.abs(torque) <= friction;
 }
 
-spin.addEventListener('click', async () => {
+spin.addEventListener('click', () => {
   if (spin.disabled) return;
+  if (!game.initialized) {
+    openPackages(true);
+    return;
+  }
   spin.disabled = true;
+  managePlayers.disabled = true;
+  AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
   result.textContent = 'Hjulet snurrar…';
-  const soundReady = await prepareSound();
+  let soundReady = false;
+  AudioManager.prepare().then(ready => { soundReady = ready; });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spacing = 360 / count;
   const [pivotX, pivotY] = getComputedStyle(pointer).transformOrigin.split(' ').map(parseFloat);
@@ -199,7 +225,7 @@ spin.addEventListener('click', async () => {
         > Math.floor((previousAngle - releaseAngle) / spacing)) {
         lastRelease = now;
         if (soundReady && !reducedMotion) {
-          tick(audio.currentTime + 0.005, Math.min(0.35, 0.08 + Math.abs(state.velocity) / 1800));
+          AudioManager.tick(Math.min(0.35, 0.08 + Math.abs(state.velocity) / 1800));
         }
       }
     }
@@ -213,9 +239,7 @@ spin.addEventListener('click', async () => {
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
       requestAnimationFrame(frame);
     } else {
-      const selected = Math.floor(((360 - rotation % 360) % 360) / spacing) + 1;
-      result.textContent = `Det blev nummer ${selected}!`;
-      spin.disabled = false;
+      handleWheelResult(wheelFields[selectField(rotation)]);
     }
   }
   requestAnimationFrame(frame);

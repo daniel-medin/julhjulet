@@ -4,24 +4,96 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123c31">
-    <meta name="description" content="Julhjulet – ett julspel för familjen Medin / Eriksson.">
-    <title>Julhjulet – Medin / Eriksson</title>
+    <meta name="description" content="Julhjulet – ett julklappsspel med lotterihjul.">
+    <title>Julhjulet</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="events.js" defer></script>
+    <script src="game-state.js" defer></script>
+    <script src="audio.js" defer></script>
+    <script src="game.js" defer></script>
     <script src="wheel.js" defer></script>
   </head>
   <body>
     <main class="welcome">
       <header>
-        <p class="eyebrow">Familjen Medin / Eriksson</p>
         <h1>Julhjulet</h1>
+        <div class="header-actions">
+          <button id="manage-players" type="button">Spelare</button>
+          <button id="manage-packages" type="button">Paket</button>
+        </div>
       </header>
+      <section class="game-panel" aria-label="Julklappsspelet">
+        <p class="eyebrow">Nu är det din tur</p>
+        <h2 id="player"><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
+        <p id="next-player" class="next-player"></p>
+        <p id="package-status"></p>
+        <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
+          <p id="category">Dags för julklappsspel</p>
+          <p id="result" role="status">Klicka på SNURRA för att ange antalet paket och börja.</p>
+        </div>
+        <button id="next" type="button" disabled>Klart – nästa tur</button>
+        <p class="rules">Paket kvar i mitten? Grönt ger paket därifrån eller platsbyte. Rött kan ge paketförlust eller en tur att stå över. Appen sköter antalen och turordningen. Öppna bara inslagna paket.</p>
+        <p class="legend"><span>🎁 Neutralt</span><span>👍 Bra</span><span>☠ Dåligt</span><span>🕵 Hemligt</span></p>
+      </section>
       <div class="wheel">
         <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
         <span class="pointer" aria-hidden="true"></span>
-        <button id="spin" type="button" aria-label="Snurra lottohjulet">SNURRA</button>
+        <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
       </div>
-      <p id="result" role="status">Klicka i mitten för att snurra.</p>
       <noscript>Aktivera JavaScript för att snurra hjulet.</noscript>
+      <dialog id="players-dialog" aria-labelledby="players-title">
+        <h2 id="players-title">Spelare</h2>
+        <p>Upp och Ned ändrar sittordningen; paketen följer personen. Minst två spelare behövs. Tas någon bort går dennes paket till mitten.</p>
+        <ul id="edit-players"></ul>
+        <form id="add-player">
+          <label for="player-name">Namn</label>
+          <div class="add-player-row">
+            <input id="player-name" name="name" maxlength="30" required autocomplete="off">
+            <button type="submit">Lägg till</button>
+          </div>
+        </form>
+        <div class="dialog-actions">
+          <button id="cancel-players" type="button">Avbryt</button>
+          <button id="save-players" type="button">Spara spelare</button>
+        </div>
+      </dialog>
+      <dialog id="packages-dialog" aria-labelledby="packages-title">
+        <h2 id="packages-title">Paket</h2>
+        <p id="package-start-note"></p>
+        <form id="package-setup">
+          <label for="package-count">Antal paket i mitten vid start</label>
+          <div class="add-player-row">
+            <input id="package-count" type="number" min="1" max="999" step="1" required>
+            <button type="submit">Starta med dessa paket</button>
+          </div>
+        </form>
+        <div id="package-counts" class="dialog-scroll"></div>
+        <div class="dialog-actions"><button id="close-packages" type="button">Stäng</button></div>
+      </dialog>
+      <dialog id="event-dialog" aria-labelledby="event-title">
+        <h2 id="event-title">Utför händelsen</h2>
+        <p id="event-instruction"></p>
+        <div id="event-content" class="dialog-scroll"></div>
+        <div class="dialog-actions">
+          <button id="close-event" type="button">Fortsätt senare</button>
+          <button id="event-confirm" type="button">Bekräfta händelsen</button>
+        </div>
+      </dialog>
+      <dialog id="secret-dialog" aria-labelledby="secret-title">
+        <h2 id="secret-title">HEMLIGT UPPDRAG</h2>
+        <p id="secret-prompt">Alla andra tittar bort!</p>
+        <p id="secret-countdown" aria-live="off">10</p>
+        <p id="secret-description" hidden></p>
+        <button id="secret-read" type="button" hidden>Jag har läst – dölj uppdraget</button>
+      </dialog>
+      <dialog id="secret-assessment" aria-labelledby="secret-question">
+        <h2 id="secret-question"></h2>
+        <p>Nu har en runda gått. Dags att avslöja om uppdraget lyckades!</p>
+        <div class="dialog-actions">
+          <button id="secret-no" type="button">NEJ</button>
+          <button id="secret-yes" type="button">JA</button>
+        </div>
+      </dialog>
     </main>
   </body>
 </html>
