@@ -24,6 +24,7 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
     choices: 0, categories: {}, trace: [] };
   const models = new Map();
   const checkpoints = new Set();
+  const missedSinceSpin = new Set();
   let p;
   let lastSpinCategory;
   let framesThisSpin = 0;
@@ -48,6 +49,7 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
       const expected = Math.floor(((360 - before.rotation % 360) % 360) / (360 / before.fields.length));
       assert.equal(info.field, before.fields[expected], 'Outcome must match the resting angle');
       lastSpinCategory = info.mode === 'normal' ? info.field : null;
+      if (info.mode === 'normal') missedSinceSpin.delete(before.game.current);
       report.categories[info.mode === 'reward' ? 'reward' : info.field] =
         (report.categories[info.mode === 'reward' ? 'reward' : info.field] ?? 0) + 1;
       if (info.field === 'secret') report.secretLandings++;
@@ -89,21 +91,25 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
     if (!before.completed) return;
     const { game, nextStart } = before;
     noteCompleted(game.current);
-    let index = (game.players.indexOf(game.current) + 1) % game.players.length;
-    if (nextStart !== game.current) {
-      while (game.players[index] !== nextStart) {
-        noteCompleted(game.players[index]);
-        index = (index + 1) % game.players.length;
-      }
-    }
+    game.turnSkipped.forEach(name => {
+      assert(!missedSinceSpin.has(name), name + ' cannot be skipped twice before spinning');
+      missedSinceSpin.add(name);
+      noteCompleted(name);
+    });
     const expectedSkips = { ...game.skips };
-    index = game.players.indexOf(nextStart);
-    while (expectedSkips[game.players[index]] > 0) {
+    const expectedProtection = { ...game.skipProtected };
+    game.turnSkipped.forEach(name => { expectedSkips[name]=0;expectedProtection[name]=true; });
+    let index = game.players.indexOf(nextStart);
+    while (expectedSkips[game.players[index]] > 0 && !expectedProtection[game.players[index]]) {
       const name = game.players[index];
-      expectedSkips[name]--;
+      expectedSkips[name]=0;
+      expectedProtection[name]=true;
+      assert(!missedSinceSpin.has(name), name + ' cannot serve consecutive turn penalties');
+      missedSinceSpin.add(name);
       noteCompleted(name);
       index = (index + 1) % game.players.length;
     }
+    expectedSkips[game.players[index]]=0;
     p.get('#next').click();
     const after = state();
     assert.equal(after.game.current, game.players[index], 'Wrong participant after turn transition');

@@ -211,6 +211,7 @@ function spinWheel(resumed = null) {
   spin.disabled = true;
   managePlayers.disabled = true;
   if (!resumed && wheelMode === 'normal') {
+    recordPlayedTurn(game);
     game.spinsPlayed++;
     countStat(game, game.current, 'spins');
   }

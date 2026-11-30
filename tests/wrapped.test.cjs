@@ -61,7 +61,7 @@ completeSecretTurn(game,'B');completeSecretTurn(game,'C');
 resolveSecretMission(game,'A',false);
 assert.equal(playerStats(game,'A').secretFailure,1);
 game.skips.B=2;startTurn(game,'B');startTurn(game,'B');
-assert.equal(playerStats(game,'B').penalties,2);
+assert.equal(playerStats(game,'B').penalties,1);
 const a=playerStats(game,'A'), b=playerStats(game,'B');
 a.good=2;a.bad=2;b.good=1;b.bad=0;
 const awards=buildWrapped(game);

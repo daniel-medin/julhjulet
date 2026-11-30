@@ -15,7 +15,9 @@ const GameStorage = {
       || !Number.isInteger(state.total) || state.total < 0 || state.total > 999
       || (state.initialized ? state.total === 0 : state.total !== 0)
       || !Number.isInteger(state.middle) || state.middle < 0 || state.middle > state.total
-      || !state.counts || !state.skips) return false;
+      || !state.counts || !state.skips || !state.skipProtected
+      || !Array.isArray(state.turnSkipped) || new Set(state.turnSkipped).size !== state.turnSkipped.length
+      || !state.turnSkipped.every(name => state.players.includes(name))) return false;
     if (!Array.isArray(state.consolation) || new Set(state.consolation.map(prize => prize?.name)).size !== state.consolation.length
       || !state.consolation.every(prize => prize && typeof prize.name === 'string' && prize.name.length > 0 && prize.name.length <= 30
         && Number.isInteger(prize.count) && prize.count > 0 && prize.count <= state.total)
@@ -25,7 +27,8 @@ const GameStorage = {
       || typeof state.finished !== 'boolean' || (state.finished && state.spinsPlayed < state.spinLimit)) return false;
     if (!state.players.every(name => Object.hasOwn(state.counts, name) && Object.hasOwn(state.skips, name)
       && Number.isInteger(state.counts[name]) && state.counts[name] >= 0
-      && Number.isInteger(state.skips[name]) && state.skips[name] >= 0 && state.skips[name] <= 999)) return false;
+      && Number.isInteger(state.skips[name]) && state.skips[name] >= 0 && state.skips[name] <= 1
+      && Object.hasOwn(state.skipProtected, name) && typeof state.skipProtected[name] === 'boolean')) return false;
     if (state.middle + state.players.reduce((sum, name) => sum + state.counts[name], 0) !== state.total) return false;
     if (!Array.isArray(state.secretMissions) || state.secretMissions.length > state.players.length
       || new Set(state.secretMissions.map(mission => mission?.owner)).size !== state.secretMissions.length
@@ -79,6 +82,9 @@ const GameStorage = {
         || !Array.isArray(pendingEvent.queue) || pendingEvent.queue.length > 20
         || !Array.isArray(pendingEvent.log) || !pendingEvent.log.every(line => typeof line === 'string')
         || !pendingEvent.refs || typeof pendingEvent.done !== 'boolean') return false;
+      if (!game.players.includes(pendingEvent.normalNext) || !Array.isArray(pendingEvent.normalSkipped)
+        || new Set(pendingEvent.normalSkipped).size !== pendingEvent.normalSkipped.length
+        || !pendingEvent.normalSkipped.every(name => game.players.includes(name))) return false;
       if (pendingEvent.done) {
         if (pendingEvent.waiting || pendingEvent.queue.length
           || !game.players.includes(pendingEvent.nextStart) || !game.players.includes(pendingEvent.next)) return false;
@@ -93,6 +99,7 @@ const GameStorage = {
       const raw = localStorage.getItem(this.key);
       if (!raw) return null;
       const session = JSON.parse(raw);
+      const legacyPlan = session?.pendingEvent && !session.pendingEvent.state?.skipProtected;
       // Äldre sparningar saknar snurrräknare; behåll spelet och börja räkna från noll.
       for (const state of [session?.game, session?.pendingEvent?.state]) {
         if (state && typeof state === 'object') {
@@ -101,8 +108,31 @@ const GameStorage = {
           if (!Object.hasOwn(state, 'finished')) state.finished = false;
           if (!Object.hasOwn(state, 'stats')) state.stats = { sinceSpin: state.spinsPlayed, rows: [] };
           if (!Object.hasOwn(state, 'consolation')) state.consolation = [];
+          if (!Object.hasOwn(state, 'skipProtected') && Array.isArray(state.players)) {
+            state.skipProtected = Object.fromEntries(state.players.map(name => [name, false]));
+            for (const name of state.players) {
+              if (Number.isInteger(state.skips?.[name]) && state.skips[name] > 1) state.skips[name] = 1;
+            }
+          }
+          if (!Object.hasOwn(state, 'turnSkipped')) state.turnSkipped = [];
         }
       }
+      const plan = session?.pendingEvent;
+      if (!this.validGame(session?.game) || (plan && (!this.validGame(plan.state) || !plan.event || !Array.isArray(plan.event.actions)))) throw new Error('Invalid save');
+      if (plan && (legacyPlan || !Object.hasOwn(plan, 'normalNext'))) plan.normalNext = nextTurn(session.game).player;
+      if (plan && (legacyPlan || !Object.hasOwn(plan, 'normalSkipped'))) plan.normalSkipped = nextTurn(session.game).skipped;
+      if (legacyPlan && plan.event.effect === 'target' && plan.event.actions.length > 0) {
+        delete plan.event.effect;
+        plan.text = plan.event.actions.some(action => action.type === 'move')
+          ? `Ge ett paket till ${plan.other}. Sedan fortsätter turen som vanligt.`
+          : 'Stå över din nästa tur. Turen fortsätter som vanligt.';
+      }
+      if (legacyPlan && plan.done) {
+        plan.state.turnSkipped = plan.event.effect ? eventBypassed(plan) : [...plan.normalSkipped];
+        plan.nextStart = eventNextStart(plan);
+        plan.next = nextTurn(plan.state, plan.nextStart).player;
+      }
+      if (plan?.text === 'Stå över dina två nästa turer.') plan.text = 'Stå över din nästa tur.';
       if (!this.validSession(session)) throw new Error('Invalid save');
       return session;
     } catch (error) {

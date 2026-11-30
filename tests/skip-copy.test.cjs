@@ -45,6 +45,6 @@ assert.equal(JSON.stringify(game.skips),previous,'Copy must not consume penaltie
 nextStart='B';nextName='A';turnCompleted=true;
 advanceNormalTurn();
 assert.match(result.textContent,/B, C står över/);
-assert.equal(game.skips.B,1,'Only one penalty per player is consumed on this pass');
+assert.equal(game.skips.B,0,'Old multiple-turn penalties are capped to one missed turn');
 `);
 console.log('OK: Skip notices include direction, count, actual names and next player; wraparound, target jumps, prior penalties, confirmation and reload stay clear.');

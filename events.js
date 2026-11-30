@@ -73,8 +73,8 @@ const categories = [
     { text: "Ge ditt största paket till {other}.", actions: [{"type":"move","from":"self","to":"other"}] },
     { text: "Ge ditt minsta paket till {other}.", actions: [{"type":"move","from":"self","to":"other"}] },
     { text: "Stå över din nästa tur.", actions: [{"type":"skipTurn","who":"self"}] },
-    { text: "Stå över dina två nästa turer.", actions: [{"type":"skipTurn","who":"self","count":2}] },
-    { text: "Stå över din nästa tur. {other} får nästa snurr, sedan fortsätter turen därifrån.", actions: [{"type":"skipTurn","who":"self"}], effect: "target" },
+    { text: "Ge ett paket till personen till höger och stå över din nästa tur.", actions: [{"type":"move","from":"self","to":"right"},{"type":"skipTurn","who":"self"}] },
+    { text: "Stå över din nästa tur och önska nästa spelare lycka till.", actions: [{"type":"skipTurn","who":"self"}] },
     { text: "Ge två paket till personen till höger.", actions: [{"type":"move","from":"self","to":"right","count":2}] },
     { text: "Ge två paket till personen till vänster.", actions: [{"type":"move","from":"self","to":"left","count":2}] },
     { text: "Ge upp till tre paket till {other}.", actions: [{"type":"move","from":"self","to":"other","count":3,"upTo":true}] },
@@ -93,7 +93,7 @@ const categories = [
     { text: "Personen till höger väljer om ni ska byta alla era paket.", actions: [{"type":"optional","actions":[{"type":"swap","with":"right"}]}] },
     { text: "Personen till vänster väljer om ni ska byta alla era paket.", actions: [{"type":"optional","actions":[{"type":"swap","with":"left"}]}] },
     { text: "Alla andra får i turordning ta ett paket från dig, med början till höger, så länge du har några kvar.", actions: [{"type":"giveEach"}] },
-    { text: "Ge ett paket till {other}, som också får nästa snurr. Sedan fortsätter turen därifrån.", actions: [{"type":"move","from":"self","to":"other"}], effect: "target" },
+    { text: "Ge ett paket till {other}. Sedan fortsätter turen som vanligt.", actions: [{"type":"move","from":"self","to":"other"}] },
   ] },
 ];
 

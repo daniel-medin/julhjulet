@@ -122,8 +122,8 @@
     'mission.bad.7': '', // Ge ditt största paket till {other}.
     'mission.bad.8': '', // Ge ditt minsta paket till {other}.
     'mission.bad.9': '', // Stå över din nästa tur.
-    'mission.bad.10': '', // Stå över dina två nästa turer.
-    'mission.bad.11': '', // Stå över din nästa tur. {other} får nästa snurr, sedan fortsätter turen därifrån.
+    'mission.bad.10': '', // Ge ett paket till personen till höger och stå över din nästa tur.
+    'mission.bad.11': '', // Stå över din nästa tur och önska nästa spelare lycka till.
     'mission.bad.12': '', // Ge två paket till personen till höger.
     'mission.bad.13': '', // Ge två paket till personen till vänster.
     'mission.bad.14': '', // Ge upp till tre paket till {other}.
@@ -142,7 +142,7 @@
     'mission.bad.27': '', // Personen till höger väljer om ni ska byta alla era paket.
     'mission.bad.28': '', // Personen till vänster väljer om ni ska byta alla era paket.
     'mission.bad.29': '', // Alla andra får i turordning ta ett paket från dig, med början till höger, så länge du har några kvar.
-    'mission.bad.30': '', // Ge ett paket till {other}, som också får nästa snurr. Sedan fortsätter turen därifrån.
+    'mission.bad.30': '', // Ge ett paket till {other}. Sedan fortsätter turen som vanligt.
     'mission.fallback.1': '', // Bjud {other} på en godisbit om det finns någon inom räckhåll. Annars får personen en påhittad godissort uppkallad efter sig!
     'mission.fallback.2': '', // Berätta en kort, rolig historia – sann eller påhittad.
     'mission.fallback.3': '', // Dra ditt sämsta julskämt. Ju torrare, desto bättre!

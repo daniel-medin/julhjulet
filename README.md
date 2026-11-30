@@ -23,7 +23,7 @@ Välj **Inställningar → Nytt spel** för en guide: välkomstskärm, spelare i
 4. Tryck på **Utför händelsen**. Välj spelare eller ja/nej om instruktionen kräver ett val. Appen visar vad som ska göras och de nya antalen. Gör instruktionen runt bordet och tryck på **Bekräfta händelsen**. Först då registreras ändringarna.
 5. Tryck på **Klart** för att lämna över snurren. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
-**Hoppa över spelare** lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket och framtida turstraff ändras inte och ingen spelsnurr förbrukas. Personen är med som vanligt nästa gång. Befintliga turstraff och hemliga uppdrags rundor hanteras även vid manuell överhoppning.
+**Hoppa över spelare** lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket ändras inte och ingen spelsnurr förbrukas. Personen skyddas mot ytterligare automatisk överhoppning tills den har snurrat. Den manuella knappen kan fortfarande användas av sällskapet om personen är fortsatt frånvarande. Hemliga uppdrags rundor hanteras även vid manuell överhoppning.
 
 Längst ned visas alla deltagare i sittordning med aktuella paketantal. En guldkant glider till den aktiva spelaren vid turbyte, även vid överhoppningar, platsbyten och belöningssnurr. Vid många spelare går raden att rulla i sidled och aktuell spelare rullas fram automatiskt. Vid minskad rörelse flyttas markeringen direkt.
 
@@ -45,9 +45,9 @@ Inom den valda gruppen prioriteras öppningsuppdrag om både sådana och andra u
 
 Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av paket från mitten och platsbyten, medan rött ger turer att stå över. Gult innehåller också ”Ta ett paket från mitten”. Om en kategori saknar ett möjligt speluppdrag slumpas istället ett av 30 enkla **Juluppdrag**: exempelvis berätta en rolig historia, hitta på ett tomtenamn åt någon eller göra reklam för pepparkakor. De kan göras sittande, kräver inga paket eller andra saker och ändrar inga paketantal eller turstraff. Godisuppdraget har ett alternativ om ingen godisbit finns inom räckhåll. En namngiven deltagare är alltid någon annan än den som snurrar. Uppdraget bekräftas som vanligt, sedan fortsätter turordningen.
 
-**Stå över nästa tur** och **stå över två turer** registreras på personen när händelsen bekräftas. När personens tur kommer räknar appen ned straffet och går vidare automatiskt. Förhandsvisning av nästa tur förbrukar inget straff. Det fungerar även om flera eller alla spelare ska stå över. Straff följer personen vid manuell omordning och platsbyten; tas personen bort försvinner också dennes straff. En namngiven nästa spelare väljs inte bland dem som ska stå över. Väntande straff visas under Paket och Spelare.
+**Stå över nästa tur** registreras på personen när händelsen bekräftas. Straff kan inte staplas och ”stå över två turer” finns inte längre. Efter en automatisk överhoppning skyddas spelaren tills den faktiskt påbörjat ett vanligt spelsnurr. Även uttryckliga hoppuppdrag och namngivna turöverlämningar måste respektera skyddet; annars väljs ett annat spelbart uppdrag. Belöningssnurr och att bara bli näst på tur tar inte bort skyddet. Förhandsvisningar ändrar inga straff. Om ett hopp passerar någon med ett väntande straff räknas det som samma överhoppning, inte en extra senare. Straff och skydd följer personen vid ändrad sittordning och sparas vid refresh. Äldre sparningar uppgraderas och gamla flertursstraff begränsas till en tur. Väntande straff visas under Paket och Spelare.
 
-Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Även namngivna turöverlämningar listar dem som passeras. När tidigare turstraff verkställs visas berörda namn i stället för bara antalet; flera överhoppade turer för samma person anges tillsammans. Uppdraget att hoppa över två andra kräver minst tre spelare. Spelreglerna för turordning och turstraff är desamma.
+Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Endast uttryckliga turordningsuppdrag får hoppa i ordningen; paketuppdrag lämnar turen vidare som vanligt. När tidigare turstraff verkställs visas berörda namn. Uppdraget att hoppa över två andra kräver minst tre spelare och att båda kan hoppas över. Passerade spelare räknas rätt i spionrundan även när hoppet går ett helt varv tillbaka till samma spelare.
 
 **Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
 
@@ -79,7 +79,7 @@ I **Spelare** kan ni lägga till, ta bort och flytta deltagare **Upp/Ned**. Mins
 
 Vid manuella ändringar följer paketantalet personen. En ny spelare börjar med noll paket. Tas en spelare bort går dennes paket tillbaka till mitten. Den aktuella spelaren behåller sin tur om den finns kvar, annars väljs nästa kvarvarande spelare i den tidigare ordningen. Spelarlistan kan ändras mellan turerna, efter att ni tryckt på Klart.
 
-Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med höger granne, vänster granne eller en namngiven annan spelare och **lämnar paketen på platserna**. När händelsen bekräftas byter appen både personernas platser i turordningen och deras paketantal. Nästa tur följer den som snurrade från den nya platsen, med hänsyn till turer som ska stås över.
+Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med höger granne, vänster granne eller en namngiven annan spelare och **lämnar paketen på platserna**. När händelsen bekräftas byter appen både personernas platser i turordningen och deras paketantal. Den person som stod näst på tur före platsbytet behåller nästa tur, även när befintliga turstraff redan påverkat den förhandsvisade nästa spelaren. Därefter fortsätter spelet enligt den nya sittordningen.
 
 ## Teknik och kontroller
 
@@ -110,6 +110,8 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 `node tests/turn-settings.test.cjs` kontrollerar även manuell överhoppning, snurrräkning, ändrad gräns, avslut med hemliga uppdrag/belöningar och uppgradering av äldre sparningar.
 
 `node tests/skip-copy.test.cjs` kontrollerar tydliga hopptexter med riktning, namn och nästa spelare, även runt bordets slut, vid turöverlämning, tidigare turstraff och refresh.
+
+`node tests/turn-fairness.test.cjs` kontrollerar högst en automatisk överhoppning mellan egna vanliga snurr, skydd mot turhopp, skydd vid refresh och belöningssnurr, bevarad nästa person vid alla platsbyten, vanlig tur efter paketgivning, spionrundor och äldre sparningar. Den automatiska testspelaren håller också en separat kontroll av att ingen hoppas över två gånger innan den får snurra.
 
 `node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`. Tomma ljudplatser `newGameSetup`, `setupStep` och `newGameStarted` finns i `audio.js`.
 

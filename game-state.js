@@ -3,6 +3,7 @@
 function createGame(names = defaultPlayers) {
   return { players: [...names], counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
+    skipProtected: Object.fromEntries(names.map(name => [name, false])), turnSkipped: [],
     middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
     spinLimit: 100, spinsPlayed: 0, finished: false, consolation: [], stats: { sinceSpin: 0, rows: [] } };
 }
@@ -87,6 +88,9 @@ function updatePlayers(state, names) {
     Object.hasOwn(state.counts, name) ? state.counts[name] : 0]));
   state.skips = Object.fromEntries(names.map(name => [name,
     Object.hasOwn(state.skips, name) ? state.skips[name] : 0]));
+  state.skipProtected = Object.fromEntries(names.map(name => [name,
+    Object.hasOwn(state.skipProtected, name) ? state.skipProtected[name] : false]));
+  state.turnSkipped = state.turnSkipped.filter(name => names.includes(name));
   const added = names.filter(name => !state.players.includes(name));
   state.secretMissions = state.secretMissions.filter(mission => names.includes(mission.owner)).map(mission => ({
     ...mission, remaining: [...mission.remaining.filter(name => names.includes(name)), ...added.filter(name => name !== mission.owner)],
@@ -113,24 +117,40 @@ function summarizeGame(state) {
 
 function nextTurn(state, start = followingPlayer(state)) {
   const skips = { ...state.skips };
+  const skipProtected = { ...state.skipProtected };
   const skipped = [];
   let index = state.players.indexOf(start);
   if (index < 0) throw new Error('Nästa spelare finns inte kvar.');
-  while (skips[state.players[index]] > 0) {
+  while (skips[state.players[index]] > 0 && !skipProtected[state.players[index]]) {
     const name = state.players[index];
-    skips[name]--;
+    skips[name] = 0;
+    skipProtected[name] = true;
     skipped.push(name);
     index = (index + 1) % state.players.length;
   }
-  return { player: state.players[index], skips, skipped };
+  skips[state.players[index]] = 0;
+  return { player: state.players[index], skips, skipProtected, skipped };
+}
+
+function recordPlayedTurn(state) {
+  state.skipProtected[state.current] = false;
 }
 
 function startTurn(state, start) {
+  const pendingPenalties = [];
+  state.turnSkipped.forEach(name => {
+    if (state.skips[name] > 0) pendingPenalties.push(name);
+    state.skips[name] = 0;
+    state.skipProtected[name] = true;
+  });
   const turn = nextTurn(state, start);
   state.current = turn.player;
   state.skips = turn.skips;
-  turn.skipped.forEach(name => countStat(state, name, 'penalties'));
-  return turn.skipped;
+  state.skipProtected = turn.skipProtected;
+  state.turnSkipped = [];
+  const skipped = [...pendingPenalties, ...turn.skipped];
+  skipped.forEach(name => countStat(state, name, 'penalties'));
+  return skipped;
 }
 
 function gamePhase(state) {
@@ -140,7 +160,20 @@ function gamePhase(state) {
 function eventNextStart(plan) {
   return plan.event.effect === 'repeat' ? plan.actor
     : plan.event.effect === 'target' ? plan.other
-      : followingPlayer(plan.state, plan.event.effect === 'skip' ? 3 : 1);
+      : plan.event.effect === 'skip' ? followingPlayer(plan.state, 3)
+        : plan.normalNext ?? followingPlayer(plan.state);
+}
+
+function eventBypassed(plan) {
+  if (plan.event.effect === 'skip') return [followingPlayer(plan.state), followingPlayer(plan.state, 2)];
+  if (plan.event.effect !== 'target') return [];
+  const names = [];
+  for (let offset = 1; offset < plan.state.players.length; offset++) {
+    const name = followingPlayer(plan.state, offset);
+    if (name === plan.other) break;
+    names.push(name);
+  }
+  return names;
 }
 
 function skippedTurnsText(skipped) {
@@ -158,19 +191,10 @@ function eventDescription(plan) {
   const state = plan.state;
   const start = eventNextStart(plan);
   const turn = nextTurn(state, start);
-  const bypassed = [];
-  if (effect === 'skip') {
-    for (let offset = 1; offset <= 2; offset++) bypassed.push(followingPlayer(state, offset));
-  } else if (effect === 'target') {
-    for (let offset = 1; offset < state.players.length; offset++) {
-      const name = followingPlayer(state, offset);
-      if (name === start) break;
-      bypassed.push(name);
-    }
-  }
+  const bypassed = eventBypassed(plan);
   let notice = bypassed.length
     ? `${bypassed.length} spelare till höger om dig hoppas över: ${bypassed.join(', ')}. ` : '';
-  notice += skippedTurnsText(turn.skipped);
+  notice += skippedTurnsText([...(effect ? [] : plan.normalSkipped ?? []), ...turn.skipped]);
   if (!notice) return plan.text;
   notice += `Nästa snurr: ${turn.player}${turn.player === plan.actor ? ' (du igen)' : ''}.`;
   return effect === 'skip' ? notice : `${plan.text} ${notice}`;
@@ -179,9 +203,10 @@ function eventDescription(plan) {
 function createEventPlan(state, event, other) {
   const index = state.players.indexOf(state.current);
   const seat = offset => state.players[(index + offset + state.players.length * 2) % state.players.length];
+  const normalTurn = nextTurn(state);
   return {
     state: cloneGame(state), event,
-    actor: state.current, other,
+    actor: state.current, other, normalNext: normalTurn.player, normalSkipped: normalTurn.skipped,
     refs: { self: state.current, other, right: seat(1), left: seat(-1), right2: seat(2),
       left2: seat(-2), secondOther: state.players.length > 2 ? seat(2) : undefined },
     queue: [...event.actions], waiting: null, done: false, log: [],
@@ -231,8 +256,9 @@ function advanceEventPlan(plan, answer) {
         const who = ref(action.who);
         const count = action.count ?? 1;
         if (!state.players.includes(who) || !Number.isSafeInteger(count) || count < 1) throw new Error('Ogiltig tur att stå över.');
-        state.skips[who] += count;
-        plan.log.push(`${who} står över ${count} kommande ${count === 1 ? 'tur' : 'turer'}.`);
+        if (state.skipProtected[who] || state.skips[who] > 0) throw new Error('Spelaren måste få spela innan en ny tur får hoppas över.');
+        state.skips[who] = 1;
+        plan.log.push(`${who} står över sin nästa tur, sedan är spelaren skyddad tills den har snurrat.`);
         break;
       }
       case 'move':
@@ -348,6 +374,9 @@ function advanceEventPlan(plan, answer) {
     }
   }
   if (!plan.log.length) plan.log.push('Antalet paket ändras inte. Gör instruktionen runt bordet.');
+  const bypassed = eventBypassed(plan);
+  if (bypassed.some(name => state.skipProtected[name])) throw new Error('Hoppet skulle hoppa över en spelare två gånger i följd.');
+  state.turnSkipped = plan.event.effect ? bypassed : [...(plan.normalSkipped ?? [])];
   plan.nextStart = eventNextStart(plan);
   plan.next = nextTurn(state, plan.nextStart).player;
   plan.done = true;
@@ -382,7 +411,7 @@ function advancePlayablePlan(plan, answer) {
 }
 
 function eventFitsSituation(state, category, event, other) {
-  if (event.effect === 'target' && state.skips[other] > 0) return false;
+  if (event.effect === 'target' && state.skips[other] > 0 && !state.skipProtected[other]) return false;
   const own = state.counts[state.current];
   const actions = event.actions.flatMap(action => action.type === 'optional' ? action.actions : [action]);
   const draws = actions.some(action => action.type === 'move' && action.from === null && action.to === 'self');
@@ -423,6 +452,7 @@ function createFallbackPlan(state, random = Math.random) {
 
 function cloneGame(state) {
   return { ...state, players: [...state.players], counts: { ...state.counts }, skips: { ...state.skips },
+    skipProtected: { ...state.skipProtected }, turnSkipped: [...state.turnSkipped],
     stats: { ...state.stats, rows: state.stats.rows.map(row => ({ ...row })) },
     consolation: state.consolation.map(prize => ({ ...prize })),
     secretMissions: state.secretMissions.map(mission => ({ ...mission, remaining: [...mission.remaining] })),
@@ -442,9 +472,13 @@ function completeSecretTurn(state, name) {
   state.secretMissions.forEach(mission => { mission.remaining = mission.remaining.filter(player => player !== name); });
 }
 
-function completeSecretRoundProgress(state, start) {
+function completeSecretRoundProgress(state, start, bypassed) {
   if (!state.players.includes(start)) throw new Error('Nästa spelare finns inte kvar.');
   completeSecretTurn(state, state.current);
+  if (Array.isArray(bypassed)) {
+    bypassed.forEach(name => completeSecretTurn(state, name));
+    return;
+  }
   if (start === state.current) return;
   let index = (state.players.indexOf(state.current) + 1) % state.players.length;
   while (state.players[index] !== start) {

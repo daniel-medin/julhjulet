@@ -322,7 +322,7 @@ next.addEventListener('click', () => {
 
 function advanceNormalTurn(manuallySkipped = null) {
   if (maybeFinishGame()) return;
-  completeSecretRoundProgress(game, nextStart);
+  completeSecretRoundProgress(game, nextStart, game.turnSkipped);
   const skipped = startTurn(game, nextStart);
   skipped.forEach(name => completeSecretTurn(game, name));
   if (skipped.length) AudioManager.play('skippedTurn');
@@ -709,6 +709,7 @@ function updateSkipButton() {
 skipPlayer.addEventListener('click', () => {
   if (!canSkipPlayer()) return;
   const name = game.current;
+  game.skipProtected[name] = true;
   countStat(game, name, 'manualSkips');
   AudioManager.play('manualSkip');
   nextStart = followingPlayer(game);
