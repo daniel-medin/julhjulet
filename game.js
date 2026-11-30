@@ -301,6 +301,13 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
     AudioManager.play('packagesChanged');
   }
   if (game.players.some((name, index) => name !== pendingEvent.state.players[index])) AudioManager.play('seatsChanged');
+  trackInventory(game, pendingEvent.state);
+  countStat(pendingEvent.state, pendingEvent.actor, 'missions');
+  if (pendingEvent.isFallback) countStat(pendingEvent.state, pendingEvent.actor, 'fallback');
+  if (pendingEvent.event.effect === 'repeat') countStat(pendingEvent.state, pendingEvent.actor, 'repeats');
+  const actorCount = pendingEvent.state.counts[pendingEvent.actor];
+  if (actorCount === 0) countStat(pendingEvent.state, pendingEvent.actor, 'emptyEnds');
+  if (actorCount === Math.max(...Object.values(pendingEvent.state.counts)) && actorCount > 0) countStat(pendingEvent.state, pendingEvent.actor, 'richEnds');
   Object.assign(game, pendingEvent.state);
   nextStart = pendingEvent.nextStart;
   nextName = pendingEvent.next;
@@ -323,6 +330,7 @@ document.querySelector('#event-content').addEventListener('change', () => saveSe
 function handleWheelResult(field) {
   if (wheelMode === 'reward') finishSecretReward(field.name);
   else {
+    countStat(game, game.current, field.id === 'secret' ? 'secretHits' : field.id);
     const cue = { neutral: 'stopNeutral', good: 'stopGood', bad: 'stopBad', secret: 'stopSecret' }[field.id];
     if (cue) AudioManager.play(cue);
     if (field.id === 'secret') beginSecretMission();
@@ -426,6 +434,7 @@ function showReadySecret() {
 
 function resumeNormalTurn(message) {
   if (maybeFinishGame()) return;
+  showPlayScreen();
   AudioManager.play('gameResumed');
   wheelMode = 'normal';
   setWheelFields(normalWheelFields());
@@ -496,24 +505,38 @@ function updateStorageWarning() {
 
 function saveSession() {
   updateSkipButton();
+  if (RoomManager.enabled && !RoomManager.code) return;
   if (restoringSession) return;
   GameStorage.save({
     version: 1, game, pendingEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
     readingSecret: secretToReveal?.owner ?? null,
-    wheel: getWheelSnapshot(),
+    wheel: getWheelSnapshot(), setup: setupDraft,
     ui: {
       categoryId: document.querySelector('#event-card').dataset.category ?? 'neutral',
       category: document.querySelector('#category').textContent ?? '',
       result: result.textContent ?? '', nextLabel: next.textContent ?? '',
       spinDisabled: spin.disabled, nextDisabled: next.disabled, playersDisabled: managePlayers.disabled,
       eventOpen: eventDialog.open, eventChoice: document.querySelector('#event-choice')?.value ?? null,
+      wrappedPage,
     },
   });
   updateStorageWarning();
 }
 
 function initializeSession() {
-  if (!savedSession) { updateStorageWarning(); return; }
+  if (RoomManager.enabled && !RoomManager.code) { showRoomLanding(); return; }
+  document.querySelector('#room-screen').hidden = true;
+  document.querySelector('#play-screen').hidden = false;
+  if (RoomManager.code) {
+    document.querySelector('#room-badge').hidden = false;
+    document.querySelector('#room-badge').textContent = `Rum: ${RoomManager.code}`;
+    document.querySelector('#leave-room').hidden = false;
+  }
+  if (!savedSession) {
+    updateStorageWarning();
+    if (RoomManager.code && GameStorage.error !== 'invalid') startNewGameWizard();
+    return;
+  }
   restoringSession = true;
   Object.assign(game, savedSession.game);
   pendingEvent = savedSession.pendingEvent;
@@ -547,6 +570,8 @@ function initializeSession() {
   restoringSession = false;
   if (savedSession.wheel.motion) spinWheel(savedSession.wheel.motion);
   AudioManager.play('gameRestored');
+  if (savedSession.setup) restoreSetup(savedSession.setup);
+  else if (game.finished && Number.isInteger(ui.wrappedPage)) showWrapped(ui.wrappedPage);
   saveSession();
   updateStorageWarning();
 }
@@ -556,13 +581,17 @@ function rewardWheelFields(reward) {
   return reward.donors.map((name, index) => ({ id: 'reward', name, color: colors[index % colors.length] }));
 }
 
-document.querySelector('#manage-settings').addEventListener('click', () => {
+function openSettings() {
+  document.querySelector('#settings-room').hidden = !RoomManager.code;
+  document.querySelector('#settings-room').textContent = `Rumskod: ${RoomManager.code} · sparas i den här webbläsaren.`;
   document.querySelector('#reset-confirmation').hidden = true;
   document.querySelector('#spin-limit').value = game.spinLimit;
   document.querySelector('#spin-limit').setCustomValidity('');
   settingsDialog.showModal();
   AudioManager.play('modalOpen');
-});
+  document.querySelector('#new-game').disabled = Boolean(getWheelSnapshot().motion);
+}
+document.querySelector('#manage-settings').addEventListener('click', openSettings);
 document.querySelector('#close-settings').addEventListener('click', () => settingsDialog.close());
 document.querySelector('#reset-game').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = false;
@@ -570,13 +599,17 @@ document.querySelector('#reset-game').addEventListener('click', () => {
 document.querySelector('#cancel-reset').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = true;
 });
-document.querySelector('#confirm-reset').addEventListener('click', () => {
+function resetGameSession(names, packages, limit = 100) {
   restoringSession = true;
   clearInterval(secretCountdownTimer);
   AudioManager.stopAll();
   AudioManager.play('gameReset');
   resetWheel();
-  Object.assign(game, createGame());
+  Object.assign(game, createGame(names));
+  game.spinLimit = limit;
+  if (packages !== undefined) initializePackages(game, packages);
+  setupDraft = null;
+  showPlayScreen();
   pendingEvent = null;
   secretToReveal = null;
   wheelMode = 'normal';
@@ -597,11 +630,12 @@ document.querySelector('#confirm-reset').addEventListener('click', () => {
   next.textContent = 'Klart – nästa tur';
   document.querySelector('#event-card').dataset.category = 'neutral';
   document.querySelector('#category').textContent = 'Dags för julklappsspel';
-  result.textContent = 'Klicka på SNURRA för att ange antalet paket och börja.';
+  result.textContent = game.initialized ? 'Allt är klart! Första spelaren kan snurra.' : 'Klicka på SNURRA för att ange antalet paket och börja.';
   renderPlayers();
   restoringSession = false;
   saveSession();
-});
+}
+document.querySelector('#confirm-reset').addEventListener('click', () => resetGameSession());
 
 window.addEventListener('pagehide', () => saveSession());
 window.addEventListener('beforeunload', () => saveSession());
@@ -619,6 +653,7 @@ function updateSkipButton() {
 skipPlayer.addEventListener('click', () => {
   if (!canSkipPlayer()) return;
   const name = game.current;
+  countStat(game, name, 'manualSkips');
   AudioManager.play('manualSkip');
   nextStart = followingPlayer(game);
   nextName = nextTurn(game, nextStart).player;
@@ -641,6 +676,7 @@ function maybeFinishGame() {
   document.querySelector('#category').textContent = 'Spelet är slut';
   result.textContent = `${game.spinsPlayed} spelsnurr är spelade! Se paketen under Paket, eller höj gränsen i Inställningar för att fortsätta.`;
   renderPlayers();
+  showGameResults();
   saveSession();
   return true;
 }

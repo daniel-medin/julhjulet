@@ -2,7 +2,7 @@
 const path = require('node:path');
 const vm = require('node:vm');
 
-function page({ storage = new Map(), storageBlocked = false, reducedMotion = true, random = Math.random } = {}) {
+function page({ storage = new Map(), storageBlocked = false, reducedMotion = true, random = Math.random, rooms = false, hash = '' } = {}) {
   const elements = new Map();
   const frames = [];
   const clock = { value: 0 };
@@ -36,6 +36,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
   };
   const checkStorage = () => { if (storageBlocked) throw new Error('Storage unavailable'); };
   const sandbox = {
+    crypto: require('node:crypto').webcrypto,
     Math: Object.assign(Object.create(Math), { random }),
     document: {
       addEventListener() {}, createElement: element, querySelector: get,
@@ -53,8 +54,9 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
     requestAnimationFrame: frame => frames.push(frame),
     setInterval: () => 1, clearInterval() {},
   };
+  if (rooms) sandbox.window.location = { hash, reload() { this.reloaded = true; } };
   const run = source => vm.runInNewContext(source, sandbox);
-  for (const file of ['events.js', 'game-state.js', 'storage.js', 'audio.js', 'game.js', 'wheel.js']) {
+  for (const file of ['events.js', 'game-state.js', 'storage.js', 'rooms.js', 'audio.js', 'game.js', 'experience.js', 'wrapped.js', 'wheel.js']) {
     run(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
   }
   return { elements, frames, sandbox, get, run, storage, clock,

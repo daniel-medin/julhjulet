@@ -1,4 +1,4 @@
-﻿# Julhjulet
+# Julhjulet
 
 Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält: fyra gula, fyra gröna, tre röda och ett svart med en vit spionikon.
 
@@ -11,6 +11,12 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 
 ## Starta och spela
 
+Startskärmen presenterar Julhjulet och låter er **Skapa rum** eller **Gå in** med en kod. En skapad kod består av sex tecken med stora och små bokstäver samt siffror. Stora/små bokstäver måste stämma. Ange koden för att öppna rummet; ett nytt rum börjar med spelguiden. Koden visas även överst på spelytan och i Inställningar. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum direkt vid refresh.
+
+Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Startskärmen erbjuder **Ge mitt tidigare spel en rumskod** när den tidigare gemensamma sparningen finns. Det kopierar spelet till ett rum och bevarar originalet. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`; `roomCreated` och `roomJoined` är tomma ljudplatser i `audio.js`.
+
+Välj **Inställningar → Nytt spel** för en guide: välkomstskärm, spelare i sittordning, antal paket i mitten och en sammanfattning med **STARTA SPELET!**. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Även guidens utkast sparas vid refresh. Den inställda snurrgränsen följer med till det nya spelet.
+
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
 3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Daniel 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
@@ -21,7 +27,7 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 
 Under **Inställningar → Hur många spelsnurr vill ni köra?** väljer ni 1–10000 snurr, med **100** som standard. Räknaren **Spelsnurr: spelade / gräns** visas på spelytan. Varje vanlig start, även extrasnurr, räknas en gång. Belöningssnurr, manuella överhoppningar och återupptagna snurr efter refresh räknas inte som nya spelsnurr.
 
-Efter sista snurrens uppdrag bedöms alla kvarvarande hemliga uppdrag, även om deras rundor inte hunnit gå klart. Eventuella belöningssnurr genomförs innan **Spelet är slut** visas. Paketantal kan fortfarande ses under Paket. Höj gränsen i Inställningar för att fortsätta samma spel, eller återställ för att börja om. Gränsen kan ändras under spelet; en pågående snurr eller ett obekräftat uppdrag får alltid slutföras först.
+Efter sista snurrens uppdrag bedöms alla kvarvarande hemliga uppdrag, även om deras rundor inte hunnit gå klart. Eventuella belöningssnurr genomförs innan slutsidan visas med paketligan, gratulation till den eller dem som har flest paket och en tröstkram till den eller dem som har minst. Lika antal delar placering; om alla har lika många firas hela gänget. Paket kvar i mitten redovisas separat. Slutsidan återkommer efter refresh. **Spela igen** öppnar guiden; höj gränsen i Inställningar för att fortsätta samma spel. Gränsen kan ändras under spelet; en pågående snurr eller ett obekräftat uppdrag får alltid slutföras först.
 
 **Paket** visar alltid antalet i mitten och hos varje deltagare. Appen räknar bara antal: den registrerar inga enskilda paket och skiljer inte på öppnade och inslagna. Öppningsuppdrag kräver att personen har minst ett paket, och beskrivningen säger att öppning gäller om paketet är inslaget. Att öppna ett paket ändrar inte antalet. Ni avgör runt bordet om det finns något inslaget att öppna. Storlek och val av fysiskt paket avgör ni själva.
 
@@ -93,6 +99,22 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 
 `node tests/turn-settings.test.cjs` kontrollerar även manuell överhoppning, snurrräkning, ändrad gräns, avslut med hemliga uppdrag/belöningar och uppgradering av äldre sparningar.
 
+`node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`. Tomma ljudplatser `newGameSetup`, `setupStep` och `newGameStarted` finns i `audio.js`.
+
+`node tests/rooms.test.cjs` kontrollerar startskärm, koder, skiftlägeskänslighet, kollisioner, separata rum, refresh, återställning, import av det tidigare spelet samt blockerad/skadad lagring.
+
+### Julhjulet Wrapped
+
+Efter slutsidan öppnar **Julhjulet Wrapped →** fem stora kort följt av en kompakt textlista med de övriga 25 utmärkelserna: utmärkelse, namn och resultat. Textlistan visas i två kolumner på samma sida. Rulla ned i statistikytan för att se resten; den går även att fokusera med Tab och rulla med tangentbordet. **Till paketligan** återgår till resultatet. Wrapped öppnas igen vid refresh, även från äldre sparningar med sexsidig Wrapped. Layouten behåller sin fasta yta på 1280 × 720. `wrapped.js` innehåller presentationen och definitionerna; räknarna finns i speltillståndet. `wrappedPage` i `audio.js` är en tom ljudplats när Wrapped öppnas.
+
+Utmärkelserna täcker snurr per färg, givna/mottagna paket, mitten, paketbyten, platsbyten, faktiska turstraff, manuell överhoppning, klarade/missade spionuppdrag, belöningar, vanliga uppdrag, reservuppdrag, extrasnurrar, nettoökningar/minskningar, största innehav och uppdrag avslutade tomhänt eller i ledning. **Mest flax** och **Minst tur** jämför andelen gröna respektive röda av avslutade vanliga snurr; **Den skickliga spionen** jämför andelen klarade av bedömda hemliga uppdrag. Procent visas med högst en decimal, men delad placering beräknas före avrundning.
+
+Paketgivning och mottagande räknas brutto: ett byte av ett paket var ger båda en givning och ett mottagande, även om innehavet är oförändrat. Platsbyten räknar även paketen som byter ägare. Omfördelning räknar vägen via mitten. Nettoökning/minskning och största innehav mäts efter bekräftade uppdrag och belöningar. Manuell ändring av spelare räknas inte som paketflytt eller platsbytesuppdrag. Borttagna deltagares registrerade statistik finns kvar. Ett uppdrag räknas först när det bekräftas; förhandsvisningar och omladdningar dubblerar inget.
+
+Lika resultat delar utmärkelsen. Utmärkelser utan någon registrerad händelse visar **Ingen den här gången**. Nytt spel nollställer statistiken. Äldre sparningar behåller spelet och får statistik från införandet; Wrapped visar efter vilken spelsnurr mätningen började. Händelser före det kan inte återskapas.
+
+`node tests/wrapped.test.cjs` kontrollerar alla 30 utmärkelser, paketflyttar även vid oförändrade antal, provberäkningar, bekräftelse/refresh, spionutfall, turstraff, procentsatser, sidbyte, äldre sparningar och nytt spel.
+
 ### Automatisk lokal testspelare
 
 Kör `node tests/autoplay.cjs` för 100 vanliga snurr med nio spelare och 36 paket. Belöningssnurr tillkommer. Testspelaren använder sidans riktiga JavaScript, klickhanterare och fysik med ett simulerat gränssnitt och en snabbare klocka. Resultatet läses av från vilovinkeln; vinnare, snurrtid och antal varv väljs inte i förväg. Den hanterar uppdragsval, läsning av hemliga uppdrag, växlande JA/NEJ-bedömningar och belöningar. Den öppnar ingen webbläsare och rör inte er riktiga sparning.
@@ -113,4 +135,4 @@ Varje körningsförsök får ett eget namn på publiceringspaketet. Flödet vän
 
 Förväntad adress: [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
 
-`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `storage.js`, `game.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.
+`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `storage.js`, `rooms.js`, `game.js`, `experience.js`, `wrapped.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.

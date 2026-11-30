@@ -4,7 +4,46 @@ function createGame(names = defaultPlayers) {
   return { players: [...names], counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
     middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
-    spinLimit: 100, spinsPlayed: 0, finished: false };
+    spinLimit: 100, spinsPlayed: 0, finished: false, stats: { sinceSpin: 0, rows: [] } };
+}
+
+const statKeys = ['spins', 'good', 'bad', 'neutral', 'secretHits', 'given', 'received', 'middleTaken',
+  'returned', 'swaps', 'seats', 'penalties', 'manualSkips', 'secretSuccess', 'secretFailure', 'rewards',
+  'rewardGiven', 'missions', 'fallback', 'repeats', 'gained', 'lost', 'peak', 'emptyEnds', 'richEnds', 'secretAssigned'];
+
+function playerStats(state, name) {
+  let row = state.stats.rows.find(entry => entry.name === name);
+  if (!row) {
+    row = { name, ...Object.fromEntries(statKeys.map(key => [key, 0])) };
+    state.stats.rows.push(row);
+  }
+  return row;
+}
+
+function countStat(state, name, key, count = 1) {
+  playerStats(state, name)[key] += count;
+}
+
+function trackTransfer(state, from, to, count) {
+  if (from !== null) countStat(state, from, 'given', count);
+  if (to !== null) countStat(state, to, 'received', count);
+  if (from === null) countStat(state, to, 'middleTaken', count);
+  if (to === null) countStat(state, from, 'returned', count);
+}
+
+function trackExchange(state, a, b, countA, countB) {
+  trackTransfer(state, a, b, countA);
+  trackTransfer(state, b, a, countB);
+}
+
+function trackInventory(before, after) {
+  after.players.forEach(name => {
+    const row = playerStats(after, name);
+    const difference = after.counts[name] - before.counts[name];
+    row.gained += Math.max(0, difference);
+    row.lost += Math.max(0, -difference);
+    row.peak = Math.max(row.peak, after.counts[name]);
+  });
 }
 
 function initializePackages(state, count) {
@@ -42,6 +81,19 @@ function followingPlayer(state, offset = 1) {
   return state.players[(state.players.indexOf(state.current) + offset) % state.players.length];
 }
 
+function summarizeGame(state) {
+  const ranking = state.players.map((name, index) => ({ name, count: state.counts[name], seat: index }))
+    .sort((a, b) => b.count - a.count || a.seat - b.seat);
+  ranking.forEach((entry, index) => {
+    entry.rank = index > 0 && entry.count === ranking[index - 1].count ? ranking[index - 1].rank : index + 1;
+  });
+  const highest = ranking[0].count;
+  const lowest = ranking[ranking.length - 1].count;
+  return { ranking, highest, lowest, tied: highest === lowest,
+    winners: ranking.filter(entry => entry.count === highest).map(entry => entry.name),
+    last: ranking.filter(entry => entry.count === lowest).map(entry => entry.name) };
+}
+
 function nextTurn(state, start = followingPlayer(state)) {
   const skips = { ...state.skips };
   const skipped = [];
@@ -60,6 +112,7 @@ function startTurn(state, start) {
   const turn = nextTurn(state, start);
   state.current = turn.player;
   state.skips = turn.skips;
+  turn.skipped.forEach(name => countStat(state, name, 'penalties'));
   return turn.skipped;
 }
 
@@ -96,6 +149,7 @@ function transferPackages(plan, from, to, requested = 1, upTo = false) {
   else state.counts[from] -= count;
   if (to === null) state.middle += count;
   else state.counts[to] += count;
+  trackTransfer(state, from, to, count);
   plan.log.push(`${from ?? 'Mitten'} → ${to ?? 'mitten'}: ${count} paket.`);
 }
 
@@ -167,12 +221,16 @@ function advanceEventPlan(plan, answer) {
         if (a === undefined || b === undefined || a === b) throw new Error('Två olika spelare behövs.');
         if (action.count) {
           const count = requiredCount(Math.min(state.counts[a], state.counts[b]), action.count);
+          trackExchange(state, a, b, count, count);
           plan.log.push(`${a} och ${b} byter ${count} paket var. Antalen ändras inte.`);
         } else {
           if (state.counts[a] + state.counts[b] === 0) throw new Error('Det finns inga paket att byta.');
+          trackExchange(state, a, b, state.counts[a], state.counts[b]);
           [state.counts[a], state.counts[b]] = [state.counts[b], state.counts[a]];
           plan.log.push(`${a} och ${b} byter alla sina paket.`);
         }
+        countStat(state, a, 'swaps');
+        countStat(state, b, 'swaps');
         break;
       }
       case 'seats': {
@@ -180,6 +238,9 @@ function advanceEventPlan(plan, answer) {
         const b = ref(action.with);
         const ai = state.players.indexOf(a);
         const bi = state.players.indexOf(b);
+        trackExchange(state, a, b, state.counts[a], state.counts[b]);
+        countStat(state, a, 'seats');
+        countStat(state, b, 'seats');
         [state.players[ai], state.players[bi]] = [state.players[bi], state.players[ai]];
         [state.counts[a], state.counts[b]] = [state.counts[b], state.counts[a]];
         plan.log.push(`${a} och ${b} byter plats. Paketen ligger kvar och tillhör nu den som sitter där.`);
@@ -196,6 +257,7 @@ function advanceEventPlan(plan, answer) {
           const to = state.players[(index + action.direction + state.players.length) % state.players.length];
           state.counts[name]--;
           state.counts[to]++;
+          trackTransfer(state, name, to, 1);
           plan.log.push(`${name} → ${to}: 1 paket.`);
         });
         break;
@@ -215,9 +277,13 @@ function advanceEventPlan(plan, answer) {
       }
       case 'redistribute': {
         if (state.players.some(name => state.counts[name] < 1)) throw new Error('Alla behöver ett paket.');
-        state.players.forEach(name => { state.counts[name]--; });
+        state.players.forEach(name => { state.counts[name]--; trackTransfer(state, name, null, 1); });
         const start = state.players.indexOf(plan.actor);
-        for (let i = 0; i < state.players.length; i++) state.counts[state.players[(start + i) % state.players.length]]++;
+        for (let i = 0; i < state.players.length; i++) {
+          const name = state.players[(start + i) % state.players.length];
+          state.counts[name]++;
+          trackTransfer(state, null, name, 1);
+        }
         plan.log.push(`${state.players.length} paket samlas in och delas ut medurs från ${plan.actor}. Befintliga paket i mitten ligger kvar.`);
         break;
       }
@@ -301,6 +367,7 @@ function createFallbackPlan(state, random = Math.random) {
 
 function cloneGame(state) {
   return { ...state, players: [...state.players], counts: { ...state.counts }, skips: { ...state.skips },
+    stats: { ...state.stats, rows: state.stats.rows.map(row => ({ ...row })) },
     secretMissions: state.secretMissions.map(mission => ({ ...mission, remaining: [...mission.remaining] })),
     secretReward: state.secretReward ? { ...state.secretReward, donors: [...state.secretReward.donors] } : null };
 }
@@ -310,6 +377,7 @@ function assignSecretMission(state, random = Math.random) {
   const mission = { owner: state.current, text: secretEvents[Math.floor(random() * secretEvents.length)],
     remaining: state.players.filter(name => name !== state.current) };
   state.secretMissions.push(mission);
+  countStat(state, state.current, 'secretAssigned');
   return mission;
 }
 
@@ -340,6 +408,7 @@ function resolveSecretMission(state, owner, success) {
   const index = state.secretMissions.findIndex(mission => mission.owner === owner && mission.remaining.length === 0);
   if (index < 0 || state.secretReward) throw new Error('Uppdraget är inte redo att bedömas.');
   state.secretMissions.splice(index, 1);
+  countStat(state, owner, success ? 'secretSuccess' : 'secretFailure');
   const donors = success ? secretRewardDonors(state, owner) : [];
   state.secretReward = donors.length ? { owner, donors } : null;
   return state.secretReward;
@@ -352,6 +421,14 @@ function awardSecretReward(state, donor) {
   }
   state.counts[donor]--;
   state.counts[reward.owner]++;
+  trackTransfer(state, donor, reward.owner, 1);
+  countStat(state, donor, 'rewardGiven');
+  countStat(state, reward.owner, 'rewards');
+  const donorStats = playerStats(state, donor);
+  const ownerStats = playerStats(state, reward.owner);
+  donorStats.lost++;
+  ownerStats.gained++;
+  ownerStats.peak = Math.max(ownerStats.peak, state.counts[reward.owner]);
   state.secretReward = null;
   return reward.owner;
 }

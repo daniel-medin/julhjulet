@@ -3,6 +3,11 @@ const GameStorage = {
   error: null,
 
   validGame(state) {
+    if (!state?.stats || !Number.isInteger(state.stats.sinceSpin) || state.stats.sinceSpin < 0
+      || !Array.isArray(state.stats.rows) || state.stats.rows.length > 1000
+      || new Set(state.stats.rows.map(row => row?.name)).size !== state.stats.rows.length
+      || !state.stats.rows.every(row => row && typeof row.name === 'string' && row.name.length > 0 && row.name.length <= 30
+        && statKeys.every(key => Number.isSafeInteger(row[key]) && row[key] >= 0))) return false;
     if (!state || !Array.isArray(state.players) || state.players.length < 2
       || !state.players.every(name => typeof name === 'string' && name.trim() && name.length <= 30)
       || new Set(state.players.map(name => name.toLocaleLowerCase('sv'))).size !== state.players.length
@@ -33,6 +38,20 @@ const GameStorage = {
   validSession(session) {
     if (!session || session.version !== 1 || !this.validGame(session.game)) return false;
     const { game, pendingEvent, wheel, ui } = session;
+    if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
+    const setup = session.setup;
+    if (setup != null && (!Number.isInteger(setup.step) || setup.step < 0 || setup.step > 3
+      || typeof setup.names !== 'string' || setup.names.length > 5000
+      || typeof setup.packageCount !== 'string' || setup.packageCount.length > 20
+      || !Number.isInteger(setup.spinLimit) || setup.spinLimit < 1 || setup.spinLimit > 10000
+      || wheel?.motion || session.readingSecret || ui?.eventOpen)) return false;
+    if (setup?.step >= 2) {
+      const names = setup.names.split(/[\n,;]+/).map(name => name.trim()).filter(Boolean);
+      if (names.length < 2 || names.some(name => name.length > 30)
+        || new Set(names.map(name => name.toLocaleLowerCase('sv'))).size !== names.length) return false;
+    }
+    if (setup?.step === 3 && (!Number.isInteger(Number(setup.packageCount))
+      || Number(setup.packageCount) < 1 || Number(setup.packageCount) > 999)) return false;
     if (!game.players.includes(session.nextStart)
       || !(session.nextName === null || game.players.includes(session.nextName))
       || typeof session.turnCompleted !== 'boolean' || typeof session.resumePending !== 'boolean'
@@ -76,6 +95,7 @@ const GameStorage = {
           if (!Object.hasOwn(state, 'spinLimit')) state.spinLimit = 100;
           if (!Object.hasOwn(state, 'spinsPlayed')) state.spinsPlayed = 0;
           if (!Object.hasOwn(state, 'finished')) state.finished = false;
+          if (!Object.hasOwn(state, 'stats')) state.stats = { sinceSpin: state.spinsPlayed, rows: [] };
         }
       }
       if (!this.validSession(session)) throw new Error('Invalid save');

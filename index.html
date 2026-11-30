@@ -10,15 +10,44 @@
     <script src="events.js" defer></script>
     <script src="game-state.js" defer></script>
     <script src="storage.js" defer></script>
+    <script src="rooms.js" defer></script>
     <script src="audio.js" defer></script>
     <script src="game.js" defer></script>
+    <script src="experience.js" defer></script>
+    <script src="wrapped.js" defer></script>
     <script src="wheel.js" defer></script>
   </head>
   <body>
     <main class="welcome">
+      <section id="room-screen" class="experience-screen room-screen" aria-labelledby="room-title">
+        <div class="room-pitch">
+          <p class="eyebrow">Traditionen lever. Spelet har uppgraderat.</p>
+          <h1 id="room-title" tabindex="-1">Länge leve<br>julklappsspelet.<br><span>Nu regerar<br>JULHJULET.</span></h1>
+          <p class="room-manifesto">Vi tar julklappsspelet in i nästa era. Mer spänning. Mer paketkaos. Fler episka vändningar. Ett hjul som gör julens mest prestigefyllda kamp till kvällens stora show.</p>
+          <p class="room-features">Hemliga uppdrag. Oväntade platsbyten. Legendariska vinnare. Och en Wrapped som avslöjar vem som egentligen hade mest flax.</p>
+          <p class="room-tagline">Samma älskade jul. En helt ny nivå av spel.</p>
+        </div>
+        <div class="room-controls">
+          <p class="eyebrow">Er kväll. Ert rum. Er julhistoria.</p>
+          <h2>Samla gänget.</h2>
+          <p>Skapa ert julhjulsrum, få en kod och gör er redo att snurra igång julens huvudnummer.</p>
+          <button id="create-room" type="button" class="primary-action">Skapa rum ✨</button>
+          <div id="created-room" role="status" hidden><p>Rummet är klart! Er rumskod:</p><strong id="created-room-code"></strong><p>Skriv koden nedan för att gå in. Spara den till nästa gång!</p></div>
+          <form id="join-room">
+            <label for="room-code">Har ni redan en kod?</label>
+            <div class="room-code-row"><input id="room-code" type="text" minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ab3xY7" required aria-describedby="room-code-help"><button type="submit" class="primary-action">Gå in →</button></div>
+            <p id="room-code-help">6 tecken. Skilj på stora och små bokstäver.</p>
+          </form>
+          <p id="room-error" role="alert"></p>
+          <button id="recover-legacy" type="button" class="quiet-room-action" hidden>Ge mitt tidigare spel en rumskod</button>
+          <p class="room-local-note">Rummen sparas på den här enheten, i den här webbläsaren. Koden fungerar här – den ansluter inte andra enheter.</p>
+        </div>
+      </section>
+      <div id="play-screen" hidden>
       <header>
         <h1>Julhjulet</h1>
         <div class="header-actions">
+          <button id="room-badge" type="button" hidden></button>
           <button id="manage-players" type="button">Spelare</button>
           <button id="manage-packages" type="button">Paket</button>
           <button id="manage-settings" type="button">Inställningar</button>
@@ -45,10 +74,69 @@
         <span class="pointer" aria-hidden="true"></span>
         <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
       </div>
+      </div>
+      <section id="setup-screen" class="experience-screen setup-screen" aria-labelledby="setup-title" hidden>
+        <p class="eyebrow">Julklappar · familj · lite juligt kaos</p>
+        <p id="setup-step" class="step-label"></p>
+        <h2 id="setup-title" tabindex="-1">Välkommen till Julhjulet!</h2>
+        <p id="setup-intro" class="screen-intro"></p>
+        <div id="setup-welcome">
+          <div class="welcome-gifts" aria-hidden="true">🎁 ✨ 🎁</div>
+          <p>Samla gänget, lägg julklapparna på bordet och gör er redo för en jul med oväntade vändningar.</p>
+          <button id="setup-welcome-next" type="button" class="primary-action">OK, nu kör vi!</button>
+        </div>
+        <form id="setup-players" hidden>
+          <label for="setup-names">Vilka spelare blir ni?</label>
+          <textarea id="setup-names" rows="6" maxlength="5000" required></textarea>
+          <p class="field-help">Ett namn per rad, i sittordning medurs. Minst två spelare.</p>
+          <div class="screen-actions"><button id="setup-players-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, vidare</button></div>
+        </form>
+        <form id="setup-packages" hidden>
+          <label for="setup-package-count">Hur många paket har ni i mitten av bordet?</label>
+          <input id="setup-package-count" type="number" min="1" max="999" step="1" required>
+          <p class="field-help">Alla paket börjar i mitten. Spelarna börjar med noll paket.</p>
+          <div class="screen-actions"><button id="setup-packages-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, visa sammanfattning</button></div>
+        </form>
+        <div id="setup-summary" hidden>
+          <div class="setup-summary-grid">
+            <div><p class="eyebrow">Spelarna i turordning</p><ol id="setup-summary-players"></ol></div>
+            <div class="setup-facts"><p><strong id="setup-summary-packages"></strong> paket i mitten</p><p><strong id="setup-summary-spins"></strong> spelsnurr</p><p id="setup-summary-first"></p></div>
+          </div>
+          <div class="screen-actions"><button id="setup-summary-back" type="button">Tillbaka</button><button id="setup-start" type="button" class="primary-action">STARTA SPELET!</button></div>
+        </div>
+        <button id="setup-cancel" type="button" class="quiet-action">Avbryt nytt spel</button>
+      </section>
+      <section id="end-screen" class="experience-screen end-screen" aria-labelledby="end-title" hidden>
+        <p class="eyebrow">Tack för en härlig jul tillsammans</p>
+        <h2 id="end-title" tabindex="-1">Julhjulet är slut för denna gång</h2>
+        <p class="screen-intro">Så här gick det!</p>
+        <div class="results-grid">
+          <div class="result-greetings">
+            <div class="winner-card"><p id="winner-title"></p><p id="winner-names"></p><p id="winner-count"></p></div>
+            <div class="consolation-card"><p id="consolation-text"></p><p>Revansch nästa jul? Självklart!</p></div>
+            <p id="end-stats"></p>
+          </div>
+          <div class="standings-card"><h3>Paketligan</h3><div id="end-standings"></div><p id="end-middle"></p></div>
+        </div>
+        <div class="end-footer"><p>Vi ses nästa jul! <span aria-hidden="true">✨</span></p><div class="screen-actions"><button id="end-settings" type="button">Inställningar</button><button id="end-new-game" type="button">Spela igen</button><button id="end-wrapped" type="button" class="primary-action">Julhjulet Wrapped →</button></div></div>
+      </section>
+      <section id="wrapped-screen" class="experience-screen wrapped-screen" aria-labelledby="wrapped-title" hidden>
+        <p class="eyebrow">En jul att minnas</p>
+        <h2 id="wrapped-title" tabindex="-1">Julhjulet Wrapped</h2>
+        <p id="wrapped-progress" class="screen-intro" aria-live="polite"></p>
+        <div id="wrapped-scroll" tabindex="0" aria-label="Alla 30 Wrapped-utmärkelser, rulla ned för fler">
+          <div id="wrapped-cards"></div>
+          <h3 class="wrapped-more-title">Och kvällens övriga 25 utmärkelser…</h3>
+          <dl id="wrapped-more"></dl>
+        </div>
+        <p id="wrapped-note"></p>
+        <div class="wrapped-footer"><button id="wrapped-results" type="button">Till paketligan</button><button id="wrapped-new-game" type="button" class="primary-action">Nytt spel</button></div>
+      </section>
       <noscript>Aktivera JavaScript för att snurra hjulet.</noscript>
       <p id="storage-warning" role="status" hidden></p>
       <dialog id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Inställningar</h2>
+        <p id="settings-room" hidden></p>
         <p>Spelet sparas automatiskt i den här webbläsaren. Du kan uppdatera sidan och fortsätta där ni var.</p>
         <form id="spin-settings">
           <label for="spin-limit">Hur många spelsnurr vill ni köra?</label>
@@ -58,7 +146,8 @@
           </div>
           <p>Belöningssnurr och manuella överhoppningar räknas inte. Vid gränsen bedöms kvarvarande hemliga uppdrag och sedan avslutas spelet.</p>
         </form>
-        <button id="reset-game" type="button">Återställ spelet</button>
+        <div class="settings-game-actions"><button id="new-game" type="button">Nytt spel</button><button id="reset-game" type="button" class="secondary-action">Återställ spelet</button></div>
+        <button id="leave-room" type="button" class="secondary-action" hidden>Till startskärmen / byt rum</button>
         <div id="reset-confirmation" hidden>
           <p>Återställ alla spelare, paket, turstraff och uppdrag och börja om från början?</p>
           <div class="dialog-actions">

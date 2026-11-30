@@ -183,3 +183,103 @@ dialog select { display: block; width: 100%; margin-top: 12px; padding: 12px; ba
 #settings-dialog { width: 680px; }
 #reset-confirmation { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e7c982; }
 #storage-warning { position: absolute; bottom: 8px; left: 48px; right: 48px; margin: 0; color: #ffd4a3; font: 16px Arial, sans-serif; }
+
+[hidden] { display: none !important; }
+.experience-screen { position: absolute; inset: 0; padding: 38px 64px; background: radial-gradient(ellipse at 85% 15%, #38755470, transparent 60%), #123c31; }
+.experience-screen::before { content: '✦'; position: absolute; top: 25px; right: 50px; color: #e7c982; font-size: 70px; }
+.experience-screen h2 { max-width: 1060px; margin: 18px 0 10px; font-size: 50px; line-height: 1.1; }
+.experience-screen h2:focus { outline: none; }
+.screen-intro { margin: 12px 0 24px; color: #d5dfd4; font: 22px/1.4 Arial, sans-serif; }
+.step-label { position: absolute; bottom: 37px; right: 64px; margin: 0; color: #e7c982; font: 16px Arial, sans-serif; }
+.experience-screen button { padding: 13px 23px; border: 1px solid #e7c982; border-radius: 7px; background: transparent; color: #e7c982; font: bold 19px Arial, sans-serif; cursor: pointer; }
+.experience-screen button.primary-action { background: #e7c982; color: #123c31; }
+.experience-screen button:focus-visible, .experience-screen input:focus-visible, .experience-screen textarea:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.screen-actions { display: flex; gap: 14px; margin-top: 22px; }
+.welcome-gifts { margin: 20px 0; font-size: 84px; letter-spacing: 16px; }
+#setup-welcome p { max-width: 780px; margin: 24px 0 32px; font: 25px/1.5 Arial, sans-serif; }
+.experience-screen label { display: block; margin-bottom: 12px; font: bold 21px Arial, sans-serif; }
+.experience-screen textarea, .experience-screen input { padding: 12px 16px; border: 1px solid #e7c982; border-radius: 7px; background: #08281e; color: #fff8e9; font: 23px/1.35 Arial, sans-serif; }
+.experience-screen textarea { display: block; width: 700px; height: 240px; resize: none; }
+.experience-screen input { display: block; width: 220px; font-size: 48px; }
+.field-help { margin: 12px 0; color: #d5dfd4; font: 16px/1.4 Arial, sans-serif; }
+.experience-screen .quiet-action { position: absolute; bottom: 24px; left: 64px; border-color: transparent; padding-left: 0; font-size: 16px; text-decoration: underline; }
+.setup-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 300px; }
+#setup-summary-players { max-height: 258px; overflow: auto; margin: 18px 0 0; padding-left: 35px; font: 24px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
+.setup-facts { padding: 18px 30px; border: 1px solid #e7c98270; border-radius: 14px; background: #08281e99; font: 23px/1.5 Arial, sans-serif; }
+.setup-facts p { margin: 10px 0; }
+.setup-facts strong { color: #e7c982; font-size: 34px; }
+.results-grid { display: grid; grid-template-columns: 1fr 440px; gap: 36px; height: 405px; }
+.winner-card { padding: 22px 26px; border: 1px solid #e7c982; border-radius: 14px; background: #e7c98212; }
+.winner-card p { margin: 0; }
+#winner-title { color: #e7c982; font: bold 21px Arial, sans-serif; }
+#winner-names { max-height: 100px; margin: 12px 0; overflow: auto; overflow-wrap: anywhere; font-size: 38px; }
+#winner-count { font: 22px Arial, sans-serif; }
+.consolation-card { margin-top: 18px; padding: 0 10px; font: 19px/1.45 Arial, sans-serif; }
+.consolation-card p { margin: 6px 0; }
+#consolation-text { max-height: 85px; overflow: auto; overflow-wrap: anywhere; }
+#end-stats { margin: 20px 10px; color: #d5dfd4; font: 16px Arial, sans-serif; }
+.standings-card { padding: 22px 26px; border-radius: 14px; background: #08281eb0; }
+.standings-card h3 { margin: 0 0 16px; color: #e7c982; font-size: 27px; font-weight: normal; }
+#end-standings { max-height: 276px; overflow: auto; }
+.standing-row { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; border-bottom: 1px solid #ffffff20; font: 18px/21px Arial, sans-serif; }
+.standing-row span { min-width: 0; overflow-wrap: anywhere; }
+.standing-row strong { white-space: nowrap; font-weight: normal; }
+#end-middle { margin: 14px 0 0; color: #d5dfd4; font: 16px Arial, sans-serif; }
+.end-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+.end-footer > p { margin: 0; color: #e7c982; font-size: 30px; }
+.end-footer .screen-actions { margin: 0; }
+.settings-game-actions { display: flex; gap: 12px; margin-top: 20px; }
+dialog button.secondary-action { background: transparent; color: #e7c982; }
+
+.wrapped-screen { display: flex; flex-direction: column; background: radial-gradient(ellipse at 30% 20%, #684c8040, transparent 65%), #142e2d; }
+.wrapped-screen h2 { font-size: 56px; color: #e7c982; }
+#wrapped-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 12px 4px; }
+#wrapped-scroll:focus-visible { outline: 2px solid #e7c982; outline-offset: 2px; }
+#wrapped-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; min-height: 300px; }
+.wrapped-more-title { margin: 28px 0 18px; color: #e7c982; font: 28px Georgia, serif; }
+#wrapped-more { margin: 0; columns: 2; column-gap: 36px; }
+.wrapped-stat-row { display: grid; grid-template-columns: 185px 1fr; gap: 12px; padding: 7px 0; break-inside: avoid; border-bottom: 1px solid #ffffff18; font: 16px/1.4 Arial, sans-serif; overflow-wrap: anywhere; }
+.wrapped-stat-row dt { color: #e7c982; }
+.wrapped-stat-row dd { margin: 0; color: #fff8e9; }
+.wrapped-card { padding: 20px 16px; border: 1px solid #e7c98270; border-radius: 14px; background: #08281e99; text-align: center; overflow: auto; }
+.wrapped-icon { font: 42px/1.2 Arial, sans-serif; margin-bottom: 14px; }
+.wrapped-card h3 { margin: 0 0 16px; min-height: 56px; color: #e7c982; font: 24px/1.15 Georgia, serif; }
+.wrapped-card p { margin: 12px 0 0; color: #d5dfd4; font: 15px/1.4 Arial, sans-serif; }
+.wrapped-card .wrapped-names { max-height: 80px; overflow: auto; overflow-wrap: anywhere; color: #fff8e9; font: bold 23px/1.2 Arial, sans-serif; }
+.wrapped-card .wrapped-value { color: #e7c982; font: bold 19px/1.3 Arial, sans-serif; }
+#wrapped-note { margin: 20px 0; color: #d5dfd4; font: 16px Arial, sans-serif; }
+.wrapped-footer { display: flex; align-items: center; justify-content: space-between; }
+.wrapped-footer .screen-actions { margin: 0; }
+.wrapped-screen button:disabled { opacity: .35; cursor: default; }
+.end-footer button { padding: 13px 16px; font-size: 17px; }
+
+.room-screen { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; background: radial-gradient(ellipse at 10% 30%, #38674f80, transparent 60%), #102f29; }
+.room-screen::before { content: none; }
+.room-pitch { padding: 10px 0; }
+.room-pitch .eyebrow { font-size: 12px; letter-spacing: 2px; }
+.room-screen #room-title { margin: 24px 0; font: normal 52px/1.05 Georgia, serif; letter-spacing: -2px; }
+#room-title:focus { outline: none; }
+#room-title span { color: #e7c982; }
+.room-manifesto { margin: 24px 0 18px; font: 21px/1.45 Arial, sans-serif; }
+.room-features { margin: 0; color: #c9d8cb; font: 18px/1.45 Arial, sans-serif; }
+.room-tagline { margin-top: 22px; color: #e7c982; font: italic 24px/1.3 Georgia, serif; }
+.room-controls { align-self: center; padding: 24px 28px; border: 1px solid #e7c98270; border-radius: 16px; background: #08281ea0; }
+.room-controls > .eyebrow { font-size: 11px; letter-spacing: 1.5px; }
+.room-controls h2 { margin: 14px 0; font-size: 38px; }
+.room-controls p { font: 16px/1.4 Arial, sans-serif; }
+#create-room { width: 100%; margin: 6px 0 16px; }
+#join-room { padding-top: 16px; border-top: 1px solid #e7c98245; }
+#join-room label { font-size: 18px; }
+.room-code-row { display: flex; align-items: stretch; gap: 12px; }
+.room-code-row input { min-width: 0; width: 210px; flex: 1; padding: 10px 12px; font: 27px/1.2 Consolas, monospace; letter-spacing: 3px; }
+.room-code-row button { flex-shrink: 0; padding: 10px 16px; }
+#join-room #room-code-help { margin: 8px 0 0; font-size: 13px; }
+#created-room { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #e7c982; border-radius: 8px; text-align: center; background: #e7c98212; }
+#created-room p { margin: 0; font-size: 14px; }
+#created-room-code { display: block; padding: 6px 0; color: #e7c982; font: bold 36px/1.1 Consolas, monospace; letter-spacing: 7px; }
+#room-error { margin: 10px 0; color: #ffd4a3; max-height: 60px; overflow: auto; }
+#room-error:empty { display: none; }
+.room-controls .quiet-room-action { padding: 8px 0; border: 0; text-decoration: underline; font-size: 14px; }
+.room-controls .room-local-note { margin: 12px 0 0; color: #b8cdbd; font-size: 13px; }
+#room-badge { padding: 8px 12px; background: transparent; color: #e7c982; font: 17px Consolas, monospace; letter-spacing: 1px; }
+#leave-room { margin-top: 14px; }

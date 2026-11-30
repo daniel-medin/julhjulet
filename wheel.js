@@ -210,7 +210,10 @@ spin.addEventListener('click', () => {
 function spinWheel(resumed = null) {
   spin.disabled = true;
   managePlayers.disabled = true;
-  if (!resumed && wheelMode === 'normal') game.spinsPlayed++;
+  if (!resumed && wheelMode === 'normal') {
+    game.spinsPlayed++;
+    countStat(game, game.current, 'spins');
+  }
   renderPlayers();
   AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
   result.textContent = 'Hjulet snurrar…';
