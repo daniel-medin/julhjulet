@@ -140,7 +140,6 @@ h2 { margin: 0 0 10px; font-size: 42px; font-weight: normal; }
 #next { margin-top: 18px; padding: 13px 22px; border: 0; border-radius: 6px; background: #e7c982; color: #123c31; font: bold 18px Arial, sans-serif; cursor: pointer; }
 #next:disabled { opacity: .35; cursor: default; }
 #next:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.rules { margin: 20px 0 16px; color: #cfdbcf; font: 16px/1.45 Arial, sans-serif; }
 .legend { display: flex; gap: 20px; font: 16px Arial, sans-serif; }
 noscript { position: absolute; bottom: 12px; }
 

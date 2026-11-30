@@ -87,6 +87,8 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 
 GitHub Actions publicerar automatiskt till GitHub Pages vid push till `main`. Manuell publicering finns via **Actions → Deploy to GitHub Pages → Run workflow** (`workflow_dispatch`).
 
+Varje körningsförsök får ett eget namn på publiceringspaketet. Flödet väntar tills GitHub kan läsa paketets metadata innan publiceringen startar, så att omkörningar inte krockar med tidigare uppladdningar.
+
 1. Välj **Settings → Pages → Build and deployment → Source: GitHub Actions** (en gång).
 2. Committa och pusha till `main`, eller merga en pull request dit.
 3. Följ körningen under **Actions**. Länken visas i miljön **github-pages**.
