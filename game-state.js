@@ -137,6 +137,45 @@ function gamePhase(state) {
   return state.middle > 0 ? 'distribution' : 'exchange';
 }
 
+function eventNextStart(plan) {
+  return plan.event.effect === 'repeat' ? plan.actor
+    : plan.event.effect === 'target' ? plan.other
+      : followingPlayer(plan.state, plan.event.effect === 'skip' ? 3 : 1);
+}
+
+function skippedTurnsText(skipped) {
+  if (!skipped.length) return '';
+  const names = [...new Set(skipped)].map(name => {
+    const count = skipped.filter(player => player === name).length;
+    return count > 1 ? `${name} (${count} turer)` : name;
+  });
+  return `Tidigare turstraff: ${names.join(', ')} står över. `;
+}
+
+function eventDescription(plan) {
+  const effect = plan.event.effect;
+  if (!plan.done && effect !== 'skip' && effect !== 'target') return plan.text;
+  const state = plan.state;
+  const start = eventNextStart(plan);
+  const turn = nextTurn(state, start);
+  const bypassed = [];
+  if (effect === 'skip') {
+    for (let offset = 1; offset <= 2; offset++) bypassed.push(followingPlayer(state, offset));
+  } else if (effect === 'target') {
+    for (let offset = 1; offset < state.players.length; offset++) {
+      const name = followingPlayer(state, offset);
+      if (name === start) break;
+      bypassed.push(name);
+    }
+  }
+  let notice = bypassed.length
+    ? `${bypassed.length} spelare till höger om dig hoppas över: ${bypassed.join(', ')}. ` : '';
+  notice += skippedTurnsText(turn.skipped);
+  if (!notice) return plan.text;
+  notice += `Nästa snurr: ${turn.player}${turn.player === plan.actor ? ' (du igen)' : ''}.`;
+  return effect === 'skip' ? notice : `${plan.text} ${notice}`;
+}
+
 function createEventPlan(state, event, other) {
   const index = state.players.indexOf(state.current);
   const seat = offset => state.players[(index + offset + state.players.length * 2) % state.players.length];
@@ -171,6 +210,7 @@ function transferPackages(plan, from, to, requested = 1, upTo = false) {
 }
 
 function advanceEventPlan(plan, answer) {
+  if (plan.event.effect === 'skip' && plan.state.players.length < 3) throw new Error('Två andra spelare behövs för att hoppa över två.');
   if (plan.done) return null;
   if (plan.waiting) {
     if (!plan.waiting.options.includes(answer)) throw new Error('Välj ett av alternativen.');
@@ -308,9 +348,7 @@ function advanceEventPlan(plan, answer) {
     }
   }
   if (!plan.log.length) plan.log.push('Antalet paket ändras inte. Gör instruktionen runt bordet.');
-  plan.nextStart = plan.event.effect === 'repeat' ? plan.actor
-    : plan.event.effect === 'target' ? plan.other
-      : followingPlayer(state, plan.event.effect === 'skip' ? 3 : 1);
+  plan.nextStart = eventNextStart(plan);
   plan.next = nextTurn(state, plan.nextStart).player;
   plan.done = true;
   return null;

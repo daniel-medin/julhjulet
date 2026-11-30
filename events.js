@@ -27,7 +27,7 @@ const categories = [
     { text: "Byt ditt största paket mot det minsta hos {other}.", actions: [{"type":"swap","with":"other","count":1}] },
     { text: "Byt ditt minsta paket mot det största hos {other}.", actions: [{"type":"swap","with":"other","count":1}] },
     { text: "Alla lägger ett paket i mitten. Dela ut dessa medurs, med början hos dig.", actions: [{"type":"redistribute"}] },
-    { text: "Hoppa över de två spelarna efter dig.", actions: [], effect: "skip" },
+    { text: "De två spelarna till höger om dig hoppas över. Sedan går turen vidare.", actions: [], effect: "skip" },
     { text: "{other} tar nästa snurr. Sedan fortsätter turen därifrån.", actions: [], effect: "target" },
     { text: "En gång till! Du får snurra igen.", actions: [], effect: "repeat" },
   ] },

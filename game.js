@@ -262,7 +262,7 @@ function showEvent(category) {
   turnCompleted = false;
   document.querySelector('#event-card').dataset.category = category.id;
   document.querySelector('#category').textContent = `${category.label}${pendingEvent.isFallback ? ' · Juluppdrag' : ''}`;
-  result.textContent = pendingEvent.text;
+  result.textContent = eventDescription(pendingEvent);
   next.textContent = 'Utför händelsen';
   next.disabled = false;
   renderPlayers();
@@ -273,7 +273,7 @@ function renderEvent() {
   const plan = pendingEvent;
   const content = document.querySelector('#event-content');
   content.replaceChildren();
-  document.querySelector('#event-instruction').textContent = plan.text;
+  document.querySelector('#event-instruction').textContent = eventDescription(plan);
   const waiting = plan.waiting;
   if (waiting) {
     const label = node('label', waiting.type === 'choose' ? 'Välj spelare' : 'Vill ni genomföra bytet?');
@@ -336,8 +336,7 @@ function advanceNormalTurn(manuallySkipped = null) {
   spin.disabled = false;
   managePlayers.disabled = false;
   document.querySelector('#category').textContent = 'Dags att snurra';
-  const skippedText = skipped.length === 1 ? `${skipped[0]} står över. `
-    : skipped.length > 1 ? `${skipped.length} turer hoppas över. ` : '';
+  const skippedText = skippedTurnsText(skipped);
   result.textContent = `${manuallySkipped ? manuallySkipped + ' hoppades över. ' : ''}${skippedText}${game.current}, klicka i mitten för att snurra.`;
   showReadySecret();
   saveSession();
@@ -365,6 +364,7 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
   if (actorCount === 0) countStat(pendingEvent.state, pendingEvent.actor, 'emptyEnds');
   if (actorCount === Math.max(...Object.values(pendingEvent.state.counts)) && actorCount > 0) countStat(pendingEvent.state, pendingEvent.actor, 'richEnds');
   Object.assign(game, pendingEvent.state);
+  result.textContent = eventDescription(pendingEvent);
   nextStart = pendingEvent.nextStart;
   nextName = pendingEvent.next;
   pendingEvent = null;
@@ -608,7 +608,7 @@ function initializeSession() {
   const ui = savedSession.ui;
   document.querySelector('#event-card').dataset.category = ui.categoryId;
   document.querySelector('#category').textContent = ui.category.replace('🎁 Neutralt', '👍 Neutralt').replace('👍 Bra', '🎁 Bra');
-  result.textContent = ui.result;
+  result.textContent = pendingEvent ? eventDescription(pendingEvent) : ui.result;
   next.textContent = ui.nextLabel;
   spin.disabled = ui.spinDisabled;
   next.disabled = ui.nextDisabled;

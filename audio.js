@@ -80,7 +80,7 @@
     'mission.neutral.25': '', // Byt ditt största paket mot det minsta hos {other}.
     'mission.neutral.26': '', // Byt ditt minsta paket mot det största hos {other}.
     'mission.neutral.27': '', // Alla lägger ett paket i mitten. Dela ut dessa medurs, med början hos dig.
-    'mission.neutral.28': '', // Hoppa över de två spelarna efter dig.
+    'mission.neutral.28': '', // De två spelarna till höger om dig hoppas över. Sedan går turen vidare.
     'mission.neutral.29': '', // {other} tar nästa snurr. Sedan fortsätter turen därifrån.
     'mission.neutral.30': '', // En gång till! Du får snurra igen.
     'mission.good.1': '', // Ta ett paket från mitten.

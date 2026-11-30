@@ -47,6 +47,8 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 
 **Stå över nästa tur** och **stå över två turer** registreras på personen när händelsen bekräftas. När personens tur kommer räknar appen ned straffet och går vidare automatiskt. Förhandsvisning av nästa tur förbrukar inget straff. Det fungerar även om flera eller alla spelare ska stå över. Straff följer personen vid manuell omordning och platsbyten; tas personen bort försvinner också dennes straff. En namngiven nästa spelare väljs inte bland dem som ska stå över. Väntande straff visas under Paket och Spelare.
 
+Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Även namngivna turöverlämningar listar dem som passeras. När tidigare turstraff verkställs visas berörda namn i stället för bara antalet; flera överhoppade turer för samma person anges tillsammans. Uppdraget att hoppa över två andra kräver minst tre spelare. Spelreglerna för turordning och turstraff är desamma.
+
 **Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
 
 Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** och fortsätter efter omladdning i samma webbläsare på samma adress. Sparningen omfattar deltagare, sittordning, paket, turstraff, hemliga uppdrag och rundprogression, pågående uppdragsval och belöningar. Ett uppdrag som väntar på bekräftelse återställs med sina val; paketöverföringar registreras inte dubbelt.
@@ -106,6 +108,8 @@ Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skap
 Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/secret-flow.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
 
 `node tests/turn-settings.test.cjs` kontrollerar även manuell överhoppning, snurrräkning, ändrad gräns, avslut med hemliga uppdrag/belöningar och uppgradering av äldre sparningar.
+
+`node tests/skip-copy.test.cjs` kontrollerar tydliga hopptexter med riktning, namn och nästa spelare, även runt bordets slut, vid turöverlämning, tidigare turstraff och refresh.
 
 `node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`. Tomma ljudplatser `newGameSetup`, `setupStep` och `newGameStarted` finns i `audio.js`.
 
