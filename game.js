@@ -192,7 +192,19 @@ function resolveEvent(category, random = Math.random) {
   if (!candidates.length) {
     return createFallbackPlan(game, random);
   }
-  const candidate = candidates[Math.floor(random() * candidates.length)];
+  let pool = candidates;
+  if (game.middle > 0 && ['good', 'neutral'].includes(category.id)) {
+    const draws = candidates.filter(candidate => candidate.event.actions.some(action =>
+      action.type === 'move' && action.from === null && action.to === 'self'));
+    const others = candidates.filter(candidate => !draws.includes(candidate));
+    if (draws.length && others.length) {
+      // Prioritera utdelningen tidigt; variationen ökar när mitten töms.
+      const drawChance = 0.65 + 0.25 * game.middle / game.total
+        + (game.counts[game.current] === 0 ? 0.05 : 0);
+      pool = random() < drawChance ? draws : others;
+    }
+  }
+  const candidate = pool[Math.floor(random() * pool.length)];
   const other = candidate.others[Math.floor(random() * candidate.others.length)];
   return createEventPlan(game, candidate.event, other);
 }
@@ -551,7 +563,7 @@ function initializeSession() {
   renderPlayers();
   const ui = savedSession.ui;
   document.querySelector('#event-card').dataset.category = ui.categoryId;
-  document.querySelector('#category').textContent = ui.category;
+  document.querySelector('#category').textContent = ui.category.replace('🎁 Neutralt', '👍 Neutralt').replace('👍 Bra', '🎁 Bra');
   result.textContent = ui.result;
   next.textContent = ui.nextLabel;
   spin.disabled = ui.spinDisabled;

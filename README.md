@@ -2,8 +2,8 @@
 
 Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält: fyra gula, fyra gröna, tre röda och ett svart med en vit spionikon.
 
-- **Gult – neutralt 🎁:** flytta paket, öppna dem eller byt plats.
-- **Grönt – bra 👍:** ta paket, få ett fördelaktigt platsbyte eller andra fördelar som passar spelets läge.
+- **Gult – neutralt 👍:** flytta paket, öppna dem eller byt plats.
+- **Grönt – bra 🎁:** ta paket, få ett fördelaktigt platsbyte eller andra fördelar som passar spelets läge.
 - **Rött – dåligt ☠:** ge bort paket, lägg tillbaka dem i mitten eller stå över kommande turer.
 - **Svart – hemligt uppdrag 🕵:** genomför ett hemligt uppdrag inom en runda för chans till en belöningssnurr.
 
@@ -34,6 +34,8 @@ Efter sista snurrens uppdrag bedöms alla kvarvarande hemliga uppdrag, även om 
 Uppdrag att ge bort paket kräver eget innehav. Att ta från mitten kräver paket där; ”ta två” kräver minst två. Hela uppdraget måste gå att genomföra, även när det innehåller flera flyttar. Uppdrag som uttryckligen säger ”upp till” eller ”så länge du har några kvar” kan använda färre paket. Vid val av spelare visas bara alternativ som gör resten av uppdraget möjligt. Vid byte av ett paket var måste båda ha minst ett paket. När alla ska skicka ett paket behöver alla ha ett; givarnas innehav räknas före den samtidiga flytten. När alla samlar in och delar ut ett paket används bara de insamlade paketen; övriga paket i mitten ligger kvar.
 
 Reglerna skiljer på **utdelning** (paket kvar i mitten) och **byte** (mitten tom). Under utdelning väljer grönt bara uppdrag där du tar paket från mitten eller byter plats utan att få färre paket. När mitten är tom kan grönt också ge stöld från andra, paketbyten, öppning och extrasnurr. En tomhänt spelare får gröna uppdrag som kan ge paket eller ett platsbyte, och röda uppdrag som ger turer att stå över. Grönt kan inte ge ett hel-/platsbyte med någon som har färre paket, och rött kan inte ge ett helbyte med någon som har fler. Neutrala byten kan gå åt båda hållen. Om paket återkommer till mitten gäller utdelningsreglerna igen.
+
+På gult och grönt prioriteras uppdrag att ta paket från mitten. När både sådana och andra spelbara uppdrag finns är chansen för utdelning **65 % + 25 % × andelen av startpaketen kvar i mitten**, plus **5 procentenheter för tomhänta**. Vid start blir det alltså 95 % för en tomhänt spelare. Chansen minskar gradvis när mitten töms, så byten och andra uppdrag får mer utrymme. Inom den valda gruppen väljs ett spelbart uppdrag slumpmässigt. Är en grupp tom används den andra. Rött och spionfältet fungerar som tidigare. Hjulets fysik och antal fält ändras inte; viktningen gäller uppdragsvalet efter hjulstoppet.
 
 Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av paket från mitten och platsbyten, medan rött ger turer att stå över. Gult innehåller också ”Ta ett paket från mitten”. Om en kategori saknar ett möjligt speluppdrag slumpas istället ett av 30 enkla **Juluppdrag**: exempelvis berätta en rolig historia, hitta på ett tomtenamn åt någon eller göra reklam för pepparkakor. De kan göras sittande, kräver inga paket eller andra saker och ändrar inga paketantal eller turstraff. Godisuppdraget har ett alternativ om ingen godisbit finns inom räckhåll. En namngiven deltagare är alltid någon annan än den som snurrar. Uppdraget bekräftas som vanligt, sedan fortsätter turordningen.
 
@@ -102,6 +104,8 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 `node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`. Tomma ljudplatser `newGameSetup`, `setupStep` och `newGameStarted` finns i `audio.js`.
 
 `node tests/rooms.test.cjs` kontrollerar startskärm, koder, skiftlägeskänslighet, kollisioner, separata rum, refresh, återställning, import av det tidigare spelet samt blockerad/skadad lagring.
+
+`node tests/event-weighting.test.cjs` kontrollerar den högre utdelningschansen i början, gradvis ändrad viktning, spelbarhet, tom mitt, en enda tillgänglig uppdragsgrupp och ikonernas kategorier.
 
 ### Julhjulet Wrapped
 

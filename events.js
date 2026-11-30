@@ -1,5 +1,5 @@
 const categories = [
-  { id: "neutral", label: "🎁 Neutralt", color: "#e8c650", icon: "🎁", events: [
+  { id: "neutral", label: "👍 Neutralt", color: "#e8c650", icon: "👍", events: [
     { text: "Skicka ett valfritt paket åt höger.", actions: [{"type":"move","from":"self","to":"right"}] },
     { text: "Skicka ett valfritt paket åt vänster.", actions: [{"type":"move","from":"self","to":"left"}] },
     { text: "Alla skickar ett paket åt höger samtidigt.", actions: [{"type":"pass","direction":1}] },
@@ -31,7 +31,7 @@ const categories = [
     { text: "{other} tar nästa snurr. Sedan fortsätter turen därifrån.", actions: [], effect: "target" },
     { text: "En gång till! Du får snurra igen.", actions: [], effect: "repeat" },
   ] },
-  { id: "good", label: "👍 Bra", color: "#36834e", icon: "👍", events: [
+  { id: "good", label: "🎁 Bra", color: "#36834e", icon: "🎁", events: [
     { text: "Ta ett paket från mitten.", actions: [{"type":"move","from":null,"to":"self"}] },
     { text: "Ta två paket från mitten.", actions: [{"type":"move","from":null,"to":"self","count":2}] },
     { text: "Ta ett paket från mitten. Öppna det om det är inslaget.", actions: [{"type":"move","from":null,"to":"self"},{"type":"open","who":"self"}] },
