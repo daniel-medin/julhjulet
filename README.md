@@ -45,7 +45,7 @@ Uppdragen kan exempelvis vara att få någon att sjunga, trumma på bordet eller
 
 En runda innebär att alla andra deltagare vid tilldelningen har spelat eller passerats i turordningen en gång. Extrasnurr förkortar inte tiden. Spelare som står över och personer som passeras av en turöverlämning räknas som passerade. Platsbyten ändrar inte vem som äger uppdraget. Nya deltagare får ingå i rundan; borttagna deltagare kan inte blockera den. Flera personer kan ha varsitt uppdrag. Landar samma person på spionfältet igen behålls det befintliga uppdraget.
 
-När rundan är klar pausas spelet före nästa vanliga snurr med frågan **Klarade [namn] sitt hemliga uppdrag? JA / NEJ**. NEJ avslutar uppdraget utan belöning. JA byter hjulet till ett namnfält per annan spelare som har minst ett paket. Uppdragsägaren kan inte bli sin egen givare. Den vanliga fysiken avgör namnet vid pilen; inget namn väljs i förväg. Givaren lämnar ett paket och appen uppdaterar antalen exakt en gång.
+Så fort rundans sista deltagare bekräftar sitt uppdrag visas **Klarade [namn] sitt hemliga uppdrag? JA / NEJ** direkt; inget extra klick på Klart krävs för att få frågan. Även läsning av ett nytt hemligt uppdrag eller en överhoppad sista deltagare avslutar rundan. NEJ avslutar uppdraget utan belöning och behåller rätt nästa tur. JA byter hjulet till ett namnfält per annan spelare som har minst ett paket. Uppdragsägaren kan inte bli sin egen givare. Den vanliga fysiken avgör namnet vid pilen; inget namn väljs i förväg. Givaren lämnar ett paket och appen uppdaterar antalen exakt en gång.
 
 Efter belöningen återgår hjulet till sina vanliga tolv fält. **Fortsätt spelet** återupptar den tur som pausades; belöningssnurren förbrukar ingen vanlig tur och förkortar inga andra hemliga uppdrag. Flera färdiga uppdrag bedöms i tur och ordning. Om ingen annan har paket visas det och spelet fortsätter utan belöningssnurr.
 
@@ -81,7 +81,7 @@ Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skap
 
 Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är fast **1280 × 720** för en Samsung HD-tv i liggande läge, centrerad utan skalning. Mobilanpassning och Tizen-integration ingår inte.
 
-Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
+Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/secret-flow.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
 
 ## Publicering
 
