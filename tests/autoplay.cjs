@@ -152,6 +152,7 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
     for (let actions = 0; actions < spins * 1500 + 100; actions++) {
       const current = check();
       if (current.game.finished) {
+        assert.equal(current.game.middle, 0, 'No gifts may remain in the middle after consolation');
         assert.equal(report.normalSpins, spins, 'Game must finish at the configured number of spins');
         report.status = 'passed';
         report.final = { current: current.game.current, middle: current.game.middle,

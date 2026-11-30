@@ -49,7 +49,46 @@ function renderPlayers() {
     ? `I mitten: ${game.middle} paket`
     : 'Börja med att ange antalet paket under Paket.';
   document.querySelector('#spin-progress').textContent = `Spelsnurr: ${game.spinsPlayed} / ${game.spinLimit}`;
+  renderTurnOrder(displayPlayer);
   updateSkipButton();
+}
+
+function renderTurnOrder(activePlayer) {
+  const list = document.querySelector('#turn-list');
+  const order = JSON.stringify(game.players);
+  const changed = list.dataset.order !== order;
+  if (changed) {
+    list.replaceChildren();
+    game.players.forEach(name => {
+      const item = node('li');
+      item.append(node('span', name), node('small'));
+      item.title = name;
+      list.append(item);
+    });
+    list.dataset.order = order;
+  }
+  const moved = list.dataset.active !== activePlayer || changed;
+  list.dataset.active = activePlayer;
+  game.players.forEach((name, index) => {
+    const item = list.children[index];
+    item.dataset.active = String(name === activePlayer);
+    item.setAttribute('aria-current', name === activePlayer ? 'true' : 'false');
+    item.children[1].textContent = `📦 ${game.counts[name]}`;
+    item.setAttribute('aria-label', `${name}, ${game.counts[name]} paket${name === activePlayer ? ', din tur' : ''}`);
+  });
+  positionTurnOutline();
+  if (moved) list.children[game.players.indexOf(activePlayer)]?.scrollIntoView({
+    block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+}
+
+function positionTurnOutline() {
+  const list = document.querySelector('#turn-list');
+  const item = list.children[game.players.indexOf(list.dataset.active)];
+  if (!item) return;
+  const outline = document.querySelector('#turn-outline');
+  outline.style.width = `${item.offsetWidth}px`;
+  outline.style.transform = `translateX(${item.offsetLeft}px)`;
 }
 
 function renderCounts(container, state) {
@@ -199,10 +238,15 @@ function resolveEvent(category, random = Math.random) {
     const others = candidates.filter(candidate => !draws.includes(candidate));
     if (draws.length && others.length) {
       // Prioritera utdelningen tidigt; variationen ökar när mitten töms.
-      const drawChance = 0.65 + 0.25 * game.middle / game.total
-        + (game.counts[game.current] === 0 ? 0.05 : 0);
+      const drawChance = game.spinsPlayed > game.spinLimit * 0.9 ? 0.98
+        : 0.65 + 0.25 * game.middle / game.total + (game.counts[game.current] === 0 ? 0.05 : 0);
       pool = random() < drawChance ? draws : others;
     }
+  }
+  const openings = pool.filter(candidate => candidate.event.actions.some(action => ['open', 'openAll'].includes(action.type)));
+  const otherActions = pool.filter(candidate => !openings.includes(candidate));
+  if (openings.length && otherActions.length) {
+    pool = random() < (game.middle > 0 ? 0.6 : 0.45) ? openings : otherActions;
   }
   const candidate = pool[Math.floor(random() * pool.length)];
   const other = candidate.others[Math.floor(random() * candidate.others.length)];
@@ -678,6 +722,10 @@ function maybeFinishGame() {
     || pendingEvent || secretToReveal || game.secretReward || resumePending) return false;
   game.secretMissions.forEach(mission => { mission.remaining = []; });
   if (showReadySecret()) return true;
+  if (game.middle > 0) {
+    awardConsolation(game);
+    AudioManager.play('consolationAwarded');
+  }
   if (!game.finished) AudioManager.play('gameEnded');
   game.finished = true;
   spin.disabled = true;
@@ -705,6 +753,7 @@ document.querySelector('#spin-settings').addEventListener('submit', event => {
     return;
   }
   const wasFinished = game.finished;
+  if (wasFinished && limit > game.spinsPlayed) game.consolation = [];
   game.spinLimit = limit;
   game.finished = false;
   if (pendingEvent) {

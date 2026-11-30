@@ -19,15 +19,15 @@ const wrappedAwards = [
   ['✅', 'Uppdragsmaskinen', 'missions', 'Flest bekräftade vanliga uppdrag, inklusive reservuppdrag', 'uppdrag'],
   ['🎭', 'Julens underhållare', 'fallback', 'Flest bekräftade reservuppdrag', 'juluppdrag'],
   ['🔁', 'En gång till!', 'repeats', 'Flest uppdrag som gav en extrasnurr', 'extrasnurrar'],
-  ['📈', 'Största paketlyftet', 'gained', 'Flest paket i sammanlagda nettoökningar efter uppdrag och belöningar', 'paket'],
+  ['📈', 'Största paketlyftet', 'gained', 'Flest paket i sammanlagda nettoökningar, inklusive tröstpriser', 'paket'],
   ['📉', 'Det svider lite', 'lost', 'Flest paket i sammanlagda nettominskningar efter uppdrag och belöningar', 'paket'],
-  ['🏔', 'Paketberget', 'peak', 'Flest paket samtidigt efter ett uppdrag eller en belöning', 'paket'],
+  ['🏔', 'Paketberget', 'peak', 'Flest paket samtidigt efter uppdrag, belöningar och tröstpriser', 'paket'],
   ['🫥', 'Tomma famnen', 'emptyEnds', 'Flest egna vanliga uppdrag avslutade med noll paket', 'uppdrag'],
   ['👑', 'På pakettronen', 'richEnds', 'Flest egna vanliga uppdrag avslutade i paketledning, även delad', 'uppdrag'],
   ['🌟', 'Mest flax', 'luckyPercent', 'Störst andel gröna av egna avslutade snurr', '% grönt'],
   ['🌧', 'Minst tur', 'unluckyPercent', 'Störst andel röda av egna avslutade snurr', '% rött'],
   ['🎯', 'Den skickliga spionen', 'secretPercent', 'Störst andel klarade av egna bedömda hemliga uppdrag', '% klarade'],
-  ['🚀', 'Paketresan', 'net', 'Störst nettoökning genom uppdrag och belöningar', 'paket plus'],
+  ['🚀', 'Paketresan', 'net', 'Störst nettoökning genom uppdrag, belöningar och tröstpriser', 'paket plus'],
   ['📨', 'Hemlig post', 'secretAssigned', 'Flest nya hemliga uppdrag mottagna', 'uppdrag'],
 ];
 

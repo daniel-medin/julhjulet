@@ -16,6 +16,10 @@ const GameStorage = {
       || (state.initialized ? state.total === 0 : state.total !== 0)
       || !Number.isInteger(state.middle) || state.middle < 0 || state.middle > state.total
       || !state.counts || !state.skips) return false;
+    if (!Array.isArray(state.consolation) || new Set(state.consolation.map(prize => prize?.name)).size !== state.consolation.length
+      || !state.consolation.every(prize => prize && typeof prize.name === 'string' && prize.name.length > 0 && prize.name.length <= 30
+        && Number.isInteger(prize.count) && prize.count > 0 && prize.count <= state.total)
+      || state.consolation.reduce((sum, prize) => sum + prize.count, 0) > state.total) return false;
     if (!Number.isInteger(state.spinLimit) || state.spinLimit < 1 || state.spinLimit > 10000
       || !Number.isInteger(state.spinsPlayed) || state.spinsPlayed < 0 || state.spinsPlayed > 10000
       || typeof state.finished !== 'boolean' || (state.finished && state.spinsPlayed < state.spinLimit)) return false;
@@ -96,6 +100,7 @@ const GameStorage = {
           if (!Object.hasOwn(state, 'spinsPlayed')) state.spinsPlayed = 0;
           if (!Object.hasOwn(state, 'finished')) state.finished = false;
           if (!Object.hasOwn(state, 'stats')) state.stats = { sinceSpin: state.spinsPlayed, rows: [] };
+          if (!Object.hasOwn(state, 'consolation')) state.consolation = [];
         }
       }
       if (!this.validSession(session)) throw new Error('Invalid save');

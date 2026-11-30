@@ -283,3 +283,18 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 .room-controls .room-local-note { margin: 12px 0 0; color: #b8cdbd; font-size: 13px; }
 #room-badge { padding: 8px 12px; background: transparent; color: #e7c982; font: 17px Consolas, monospace; letter-spacing: 1px; }
 #leave-room { margin-top: 14px; }
+
+.turn-strip { position: absolute; left: 48px; right: 48px; bottom: 24px; height: 58px; }
+#turn-scroll { position: relative; height: 64px; overflow-x: auto; overflow-y: hidden; padding: 4px 0; scrollbar-width: thin; }
+#turn-scroll:focus-visible { outline: 2px solid #e7c982; outline-offset: 3px; }
+#turn-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(100px, 1fr); gap: 8px; position: relative; margin: 0; padding: 0; list-style: none; }
+#turn-list li { display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 50px; min-width: 0; padding: 5px 10px; border-radius: 9px; background: #08281e99; color: #d5dfd4; text-align: center; font: 18px/1.1 Arial, sans-serif; transition: color 350ms ease, background 350ms ease; }
+#turn-list li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#turn-list small { font-size: 13px; color: #e7c982; }
+#turn-list li[data-active="true"] { background: #e7c98220; color: #fff8e9; }
+#turn-outline { position: absolute; top: 4px; left: 0; height: 50px; border: 2px solid #e7c982; border-radius: 9px; box-shadow: 0 0 12px #e7c98240; pointer-events: none; transition: transform 450ms ease-in-out, width 450ms ease-in-out; }
+.event-card { max-height: 210px; overflow-y: auto; }
+#end-middle { max-height: 40px; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) {
+  #turn-outline, #turn-list li { transition: none; }
+}

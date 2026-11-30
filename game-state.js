@@ -4,7 +4,24 @@ function createGame(names = defaultPlayers) {
   return { players: [...names], counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
     middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
-    spinLimit: 100, spinsPlayed: 0, finished: false, stats: { sinceSpin: 0, rows: [] } };
+    spinLimit: 100, spinsPlayed: 0, finished: false, consolation: [], stats: { sinceSpin: 0, rows: [] } };
+}
+
+function awardConsolation(state, random = Math.random) {
+  while (state.middle > 0) {
+    const minimum = Math.min(...state.players.map(name => state.counts[name]));
+    const candidates = state.players.filter(name => state.counts[name] === minimum);
+    const name = candidates[Math.floor(random() * candidates.length)];
+    state.middle--;
+    state.counts[name]++;
+    trackTransfer(state, null, name, 1);
+    const stats = playerStats(state, name);
+    stats.gained++;
+    stats.peak = Math.max(stats.peak, state.counts[name]);
+    const prize = state.consolation.find(entry => entry.name === name);
+    if (prize) prize.count++;
+    else state.consolation.push({ name, count: 1 });
+  }
 }
 
 const statKeys = ['spins', 'good', 'bad', 'neutral', 'secretHits', 'given', 'received', 'middleTaken',
@@ -332,9 +349,10 @@ function eventFitsSituation(state, category, event, other) {
   const actions = event.actions.flatMap(action => action.type === 'optional' ? action.actions : [action]);
   const draws = actions.some(action => action.type === 'move' && action.from === null && action.to === 'self');
   const seats = actions.some(action => action.type === 'seats');
+  const opens = actions.some(action => action.type === 'open' || action.type === 'openAll');
   if (category.id === 'good') {
     // Med paket kvar i mitten bygger grönt upp innehav innan stöld och byten tar över.
-    if (gamePhase(state) === 'distribution' && !draws && !seats) return false;
+    if (gamePhase(state) === 'distribution' && !draws && !seats && !opens) return false;
     if (own === 0 && !actions.some(action => action.type === 'move' && action.to === 'self')
       && !seats && !actions.some(action => action.type === 'swap' && !action.count)) return false;
   }
@@ -368,6 +386,7 @@ function createFallbackPlan(state, random = Math.random) {
 function cloneGame(state) {
   return { ...state, players: [...state.players], counts: { ...state.counts }, skips: { ...state.skips },
     stats: { ...state.stats, rows: state.stats.rows.map(row => ({ ...row })) },
+    consolation: state.consolation.map(prize => ({ ...prize })),
     secretMissions: state.secretMissions.map(mission => ({ ...mission, remaining: [...mission.remaining] })),
     secretReward: state.secretReward ? { ...state.secretReward, donors: [...state.secretReward.donors] } : null };
 }

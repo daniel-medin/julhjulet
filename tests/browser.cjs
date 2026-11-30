@@ -12,9 +12,9 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
     return {
       tagName, style: {}, textContent: '', value: '', listeners: {}, children: [], dataset: {},
       disabled: false, hidden: false, open: false,
-      clientWidth: 484, width: 800, offsetHeight: 500, offsetTop: -20, offsetWidth: 12,
+      clientWidth: 484, width: 800, offsetHeight: 500, offsetTop: -20, offsetWidth: 12, offsetLeft: 0,
       getContext: () => drawing,
-      setAttribute() {}, focus() {}, setCustomValidity() {}, reportValidity() {},
+      setAttribute() {}, focus() {}, scrollIntoView() {}, setCustomValidity() {}, reportValidity() {},
       append(...items) { this.children.push(...items); items.forEach(item => { if (item?.id) elements.set('#' + item.id, item); }); },
       replaceChildren() { this.children.forEach(item => { if (item?.id && elements.get('#' + item.id) === item) elements.delete('#' + item.id); }); this.children = []; },
       addEventListener(type, listener) { (this.listeners[type] ??= []).push(listener); },

@@ -8,6 +8,7 @@ function showPlayScreen() {
   document.querySelector('#play-screen').hidden = false;
   document.querySelector('#setup-screen').hidden = true;
   document.querySelector('#end-screen').hidden = true;
+  positionTurnOutline();
 }
 
 function setupNames() {
@@ -125,7 +126,9 @@ function showGameResults() {
   document.querySelector('#winner-count').textContent = `${summary.highest} paket ${summary.winners.length > 1 ? 'var' : 'att ta med hem'} 🎁`;
   document.querySelector('#consolation-text').textContent = summary.tied ? 'En stor julkram till hela gänget!' : `En varm tröstkram till ${summary.last.join(', ')} som fick minst paket. ❤️`;
   document.querySelector('#end-stats').textContent = `${game.players.length} spelare · ${game.spinsPlayed} spelsnurr · ${game.total - game.middle} utdelade paket`;
-  document.querySelector('#end-middle').textContent = game.middle ? `${game.middle} paket finns kvar i mitten.` : 'Alla paket har hittat hem!';
+  document.querySelector('#end-middle').textContent = game.consolation.length
+    ? `Tröstpris 🎁 ${game.consolation.map(prize => `${prize.name}: ${prize.count} paket`).join(' · ')}`
+    : 'Alla paket har hittat hem!';
   const standings = document.querySelector('#end-standings');
   standings.replaceChildren();
   summary.ranking.forEach(entry => {
