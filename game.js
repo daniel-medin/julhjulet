@@ -67,7 +67,6 @@ function renderTurnOrder(activePlayer) {
     });
     list.dataset.order = order;
   }
-  const moved = list.dataset.active !== activePlayer || changed;
   list.dataset.active = activePlayer;
   game.players.forEach((name, index) => {
     const item = list.children[index];
@@ -77,9 +76,6 @@ function renderTurnOrder(activePlayer) {
     item.setAttribute('aria-label', `${name}, ${game.counts[name]} paket${name === activePlayer ? ', din tur' : ''}`);
   });
   positionTurnOutline();
-  if (moved) list.children[game.players.indexOf(activePlayer)]?.scrollIntoView({
-    block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  });
 }
 
 function positionTurnOutline() {
@@ -89,7 +85,15 @@ function positionTurnOutline() {
   const outline = document.querySelector('#turn-outline');
   outline.style.width = `${item.offsetWidth}px`;
   outline.style.transform = `translateX(${item.offsetLeft}px)`;
+  const strip = document.querySelector('#turn-scroll');
+  const right = item.offsetLeft + item.offsetWidth;
+  if (item.offsetLeft < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) {
+    strip.scrollTo({ left: Math.max(0, item.offsetLeft < strip.scrollLeft ? item.offsetLeft - 8 : right - strip.clientWidth + 8),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
 }
+
+window.addEventListener('resize', positionTurnOutline);
 
 function renderCounts(container, state) {
   container.replaceChildren();

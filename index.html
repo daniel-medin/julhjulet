@@ -54,11 +54,14 @@
         </div>
       </header>
       <section class="game-panel" aria-label="Julklappsspelet">
+        <div class="game-info">
         <p class="eyebrow">Nu är det din tur</p>
         <h2 id="player"><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
         <p id="next-player" class="next-player"></p>
         <p id="package-status"></p>
         <p id="spin-progress">Spelsnurr: 0 / 100</p>
+        </div>
+        <div class="game-task">
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
           <p id="category">Dags för julklappsspel</p>
           <p id="result" role="status">Klicka på SNURRA för att ange antalet paket och börja.</p>
@@ -68,6 +71,7 @@
           <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
         </div>
         <p class="legend"><span>👍 Neutralt</span><span>🎁 Bra</span><span>☠ Dåligt</span><span>🕵 Hemligt</span></p>
+        </div>
       </section>
       <div class="wheel">
         <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>

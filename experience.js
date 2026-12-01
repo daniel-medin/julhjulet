@@ -3,12 +3,14 @@ const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary'];
 const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Hur många rundor?', 'Är alla redo?'];
 
 function showPlayScreen() {
+  const wasHidden = document.querySelector('#play-screen').hidden;
   wrappedPage = null;
   document.querySelector('#wrapped-screen').hidden = true;
   document.querySelector('#play-screen').hidden = false;
   document.querySelector('#setup-screen').hidden = true;
   document.querySelector('#end-screen').hidden = true;
   positionTurnOutline();
+  if (wasHidden) window.scrollTo(0, 0);
 }
 
 function setupNames() {

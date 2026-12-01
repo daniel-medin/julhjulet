@@ -24,7 +24,7 @@ Det vanliga hjulet har tolv lika stora fält:
 
 Vid ett nytt snurr slumpas startfarten till `360 + Math.random() × 240` grader per sekund, alltså från 360 till strax under 600. Hjulet utgår från sin befintliga vinkel. Fysiken beräknas i steg om 1/240 sekund med friktion, dämpning och kontakt mellan spikarna och flärpen. Den sista kontakten kan få hjulet att gunga tillbaka. Kategorin läses av från vilovinkeln när hjulet stannat; snurrtid och antal varv bestäms inte i förväg.
 
-Vid minskad rörelse beräknas samma fysik utan den vanliga animationen. Vid refresh under ett snurr återupptas sparad vinkel och fart; ingen ny startfart väljs.
+Vid minskad rörelse beräknas samma fysik utan den vanliga animationen. Fysiken använder en fast referensgeometri motsvarande det tidigare 500-pixelshjulet, även när hjulet visas mindre eller skärmen ändrar storlek under ett snurr. Vid refresh under ett snurr återupptas sparad vinkel och fart; ingen ny startfart väljs.
 
 ## 3. Vilka uppdrag får vara med i urvalet?
 
@@ -292,7 +292,7 @@ Vid refresh under hemlig läsning behålls samma uppdrag men en ny nedräkning p
 
 Ljud ligger i `audio.js` och hanteras av AudioManager med huvudvolym och ljudhändelser. Tomma ljudplatser spelar inget ljud; tickljudet har ett genererat standardljud. Konfigurerad spionmusik kan loopa medan hemliga uppdrag pågår. Saknade eller blockerade ljud får inte stoppa ett snurr eller ändra resultatet.
 
-Layouten är fast 1280 × 720. Spelarradens glidande markering visar den aktiva spelaren, eller uppdragsägaren under belöningssnurr. Den väljer inte nästa spelare; den visar det som turreglerna redan bestämt.
+Layouten är responsiv för mobil, surfplatta, dator och tv. På mindre skärmar följer spelarinformation, hjul och uppdrag efter varandra; dialoger kan rullas och Wrapped-korten fördelas på fler rader. Spelarradens glidande markering visar den aktiva spelaren, eller uppdragsägaren under belöningssnurr. Den följer breddändringar och kan rulla fram spelaren i sidled utan att flytta hela sidan. Den väljer inte nästa spelare; den visar det som turreglerna redan bestämt. Visuell skalning ändrar inte hjulets referensgeometri eller fysik.
 
 ## 17. Vanliga frågor om oväntade resultat
 

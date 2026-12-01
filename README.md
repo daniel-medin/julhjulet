@@ -105,7 +105,7 @@ Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd b
 
 Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skapas i webbläsaren efter klicket. Vid minskad rörelse beräknas samma fysik direkt utan animerad snurr, flärprörelse eller ljud. Tab och Enter fungerar för knapparna. Modalerna har tangentbordsfokus och kan stängas med Escape.
 
-Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är fast **1280 × 720** för en Samsung HD-tv i liggande läge, centrerad utan skalning. Mobilanpassning och Tizen-integration ingår inte.
+Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är **responsiv för mobil, surfplatta, dator och tv**. På mindre skärmar staplas spelarinformation, hjul och uppdrag; spelarraden ligger kvar vid nederkanten och kan rullas i sidled. Dialoger hålls inom skärmen och kan rullas vid behov. Guider, slutsida och Wrapped följer sidans naturliga höjd. Hjul, flärp och mittknapp skalas tillsammans. Fysiken använder en fast referensgeometri, så skärmstorlek och orienteringsbyte inte ändrar snurrens regler. Tizen-integration ingår inte.
 
 Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/secret-flow.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
 
@@ -125,7 +125,7 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 
 ### Julhjulet Wrapped
 
-Efter slutsidan öppnar **Julhjulet Wrapped →** fem stora kort följt av en kompakt textlista med de övriga 25 utmärkelserna: utmärkelse, namn och resultat. Textlistan visas i två kolumner på samma sida. Rulla ned i statistikytan för att se resten; den går även att fokusera med Tab och rulla med tangentbordet. **Till paketligan** återgår till resultatet. Wrapped öppnas igen vid refresh, även från äldre sparningar med sexsidig Wrapped. Layouten behåller sin fasta yta på 1280 × 720. `wrapped.js` innehåller presentationen och definitionerna; räknarna finns i speltillståndet. `wrappedPage` i `audio.js` är en tom ljudplats när Wrapped öppnas.
+Efter slutsidan öppnar **Julhjulet Wrapped →** fem stora kort följt av en kompakt textlista med de övriga 25 utmärkelserna: utmärkelse, namn och resultat. På stora skärmar visas korten på en rad och textlistan i två kolumner. På mindre skärmar får korten fler rader och textlistan en kolumn. Rulla sidan för att se resten. **Till paketligan** återgår till resultatet. Wrapped öppnas igen vid refresh, även från äldre sparningar med sexsidig Wrapped. `wrapped.js` innehåller presentationen och definitionerna; räknarna finns i speltillståndet. `wrappedPage` i `audio.js` är en tom ljudplats när Wrapped öppnas.
 
 Utmärkelserna täcker snurr per färg, givna/mottagna paket, mitten, paketbyten, platsbyten, faktiska turstraff, manuell överhoppning, klarade/missade spionuppdrag, belöningar, vanliga uppdrag, reservuppdrag, extrasnurrar, nettoökningar/minskningar, största innehav och uppdrag avslutade tomhänt eller i ledning. **Mest flax** och **Minst tur** jämför andelen gröna respektive röda av avslutade vanliga snurr; **Den skickliga spionen** jämför andelen klarade av bedömda hemliga uppdrag. Procent visas med högst en decimal, men delad placering beräknas före avrundning.
 
@@ -136,6 +136,8 @@ Lika resultat delar utmärkelsen. Utmärkelser utan någon registrerad händelse
 `node tests/wrapped.test.cjs` kontrollerar alla 30 utmärkelser, paketflyttar även vid oförändrade antal, provberäkningar, bekräftelse/refresh, spionutfall, turstraff, procentsatser, sidbyte, äldre sparningar och nytt spel.
 
 ### Automatisk lokal testspelare
+
+`node tests/responsive.cjs` kör riktiga Chromium-kontroller av 18 skärmar/tillstånd vid 320×740, 390×844, 768×1024, 844×390, 1024×768, 1280×720 och 1920×1080. Testet kontrollerar bland annat horisontellt sidöverflöde, dialogernas gränser, spelarraden med 20 personer och identisk hjulfysik mellan skärmstorlekar samt fortsatt snurr vid storleksbyte. Det använder Node.js 22+ och installerad Chrome/Edge utan npm-beroenden. Ange `CHROME_PATH` för annan Chromium-installation. Körningen använder en egen tillfällig webbläsarprofil och lokal testserver och påverkar inte er sparning.
 
 Kör `node tests/autoplay.cjs` för 100 vanliga snurr med nio spelare och 36 paket. Belöningssnurr tillkommer. Testspelaren använder sidans riktiga JavaScript, klickhanterare och fysik med ett simulerat gränssnitt och en snabbare klocka. Resultatet läses av från vilovinkeln; vinnare, snurrtid och antal varv väljs inte i förväg. Den hanterar uppdragsval, läsning av hemliga uppdrag, växlande JA/NEJ-bedömningar och belöningar. Den öppnar ingen webbläsare och rör inte er riktiga sparning.
 

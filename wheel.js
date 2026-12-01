@@ -222,15 +222,16 @@ function spinWheel(resumed = null) {
   AudioManager.prepare().then(ready => { soundReady = ready; });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spacing = 360 / count;
-  const [pivotX, pivotY] = getComputedStyle(pointer).transformOrigin.split(' ').map(parseFloat);
-  const scale = wheel.clientWidth / wheel.width;
+  // Fysiken använder samma referenshjul på alla skärmar, även vid storleksbyte mitt i ett snurr.
+  const pivotX = 6, pivotY = 5;
+  const scale = 484 / 800;
   const geometry = {
     orbit: 386 * scale,
     pegRadius: 9 * scale,
-    pivotDistance: wheel.offsetHeight / 2 - pointer.offsetTop - pivotY,
-    tipX: pointer.offsetWidth * 0.25 - pivotX,
-    tipY: pointer.offsetHeight - pivotY,
-    slope: pointer.offsetWidth * 0.25 / pointer.offsetHeight,
+    pivotDistance: 250 + 20 - pivotY,
+    tipX: 3 - pivotX,
+    tipY: 48 - pivotY,
+    slope: 3 / 48,
   };
   geometry.intercept = -pivotX + geometry.slope * pivotY;
   const tipDistance = Math.hypot(geometry.tipX, geometry.tipY);
