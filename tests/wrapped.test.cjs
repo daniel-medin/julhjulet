@@ -105,6 +105,7 @@ p.get('#setup-welcome-next').click();
 p.get('#setup-players').emit('submit');
 p.get('#setup-package-count').value='12';
 p.get('#setup-packages').emit('submit');
+p.get('#setup-rounds').emit('submit');
 p.get('#setup-start').click();
 assert.equal(p.run('game.stats.rows.length'),0);
 assert.equal(p.run('wrappedPage'),null);

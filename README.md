@@ -1,5 +1,7 @@
 # Julhjulet
 
+Se [logik.md](logik.md) för en samlad förklaring av sannolikheter, uppdragsval, turordning, överhoppningsskydd, spionrundor, tröstpriser och statistik.
+
 Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält: fyra gula, fyra gröna, tre röda och ett svart med en vit spionikon.
 
 - **Gult – neutralt 👍:** flytta paket, öppna dem eller byt plats.
@@ -15,7 +17,7 @@ Startskärmen presenterar Julhjulet och låter er **Skapa rum** eller **Gå in**
 
 Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Startskärmen erbjuder **Ge mitt tidigare spel en rumskod** när den tidigare gemensamma sparningen finns. Det kopierar spelet till ett rum och bevarar originalet. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`; `roomCreated` och `roomJoined` är tomma ljudplatser i `audio.js`.
 
-Välj **Inställningar → Nytt spel** för en guide: välkomstskärm, spelare i sittordning, antal paket i mitten och en sammanfattning med **STARTA SPELET!**. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Även guidens utkast sparas vid refresh. Den inställda snurrgränsen följer med till det nya spelet.
+Välj **Inställningar → Nytt spel** för fem steg: välkomstskärm, spelare i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. Nya rum börjar med tom namnlista. Rundantalet är förifyllt med **100**, kan vara 1–10000 och blir spelets snurrgräns. Rekommendationen är 100 rundor för tio personer, ungefär tio snurr var. En runda i denna inställning betyder ett vanligt spelsnurr för en spelare; belöningssnurr räknas inte. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Även guidens utkast sparas vid refresh. Äldre guider uppgraderas med bevarade val.
 
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.

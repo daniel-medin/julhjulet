@@ -34,7 +34,7 @@ p.get('#setup-names').value='A\nB';p.get('#setup-names').emit('input');
 p=page({rooms:true,storage:p.storage,hash:`#room=${code}`});
 assert.equal(p.get('#setup-names').value,'A\nB','Entered names are preserved on refresh');
 p.get('#setup-players').emit('submit');
-p.get('#setup-package-count').value='18';p.get('#setup-packages').emit('submit');p.get('#setup-start').click();
+p.get('#setup-package-count').value='18';p.get('#setup-packages').emit('submit');p.get('#setup-rounds').emit('submit');p.get('#setup-start').click();
 p.run('game.counts.A=3;game.middle=15;countStat(game,"A","given",2);saveSession()');
 const roomSession = p.storage.get(`julhjulet.room.${code}.session.v1`);
 p=page({rooms:true,storage:p.storage,hash:`#room=${code}`});

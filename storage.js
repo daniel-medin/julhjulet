@@ -47,9 +47,10 @@ const GameStorage = {
     const { game, pendingEvent, wheel, ui } = session;
     if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
     const setup = session.setup;
-    if (setup != null && (!Number.isInteger(setup.step) || setup.step < 0 || setup.step > 3
+    if (setup != null && (setup.stepsVersion !== 2 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 4
       || typeof setup.names !== 'string' || setup.names.length > 5000
       || typeof setup.packageCount !== 'string' || setup.packageCount.length > 20
+      || typeof setup.roundCount !== 'string' || setup.roundCount.length > 20
       || !Number.isInteger(setup.spinLimit) || setup.spinLimit < 1 || setup.spinLimit > 10000
       || wheel?.motion || session.readingSecret || ui?.eventOpen)) return false;
     if (setup?.step >= 2) {
@@ -57,8 +58,9 @@ const GameStorage = {
       if (names.length < 2 || names.some(name => name.length > 30)
         || new Set(names.map(name => name.toLocaleLowerCase('sv'))).size !== names.length) return false;
     }
-    if (setup?.step === 3 && (!Number.isInteger(Number(setup.packageCount))
+    if (setup?.step >= 3 && (!Number.isInteger(Number(setup.packageCount))
       || Number(setup.packageCount) < 1 || Number(setup.packageCount) > 999)) return false;
+    if (setup?.step === 4 && (!Number.isInteger(Number(setup.roundCount)) || Number(setup.roundCount) !== setup.spinLimit)) return false;
     if (!game.players.includes(session.nextStart)
       || !(session.nextName === null || game.players.includes(session.nextName))
       || typeof session.turnCompleted !== 'boolean' || typeof session.resumePending !== 'boolean'
@@ -99,6 +101,11 @@ const GameStorage = {
       const raw = localStorage.getItem(this.key);
       if (!raw) return null;
       const session = JSON.parse(raw);
+      if (session?.setup && !Object.hasOwn(session.setup, 'stepsVersion')) {
+        if (session.setup.step === 3) session.setup.step = 4;
+        session.setup.stepsVersion = 2;
+        session.setup.roundCount = String(session.setup.spinLimit);
+      }
       const legacyPlan = session?.pendingEvent && !session.pendingEvent.state?.skipProtected;
       // Äldre sparningar saknar snurrräknare; behåll spelet och börja räkna från noll.
       for (const state of [session?.game, session?.pendingEvent?.state]) {

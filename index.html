@@ -101,7 +101,14 @@
           <label for="setup-package-count">Hur många paket har ni i mitten av bordet?</label>
           <input id="setup-package-count" type="number" min="1" max="999" step="1" required>
           <p class="field-help">Alla paket börjar i mitten. Spelarna börjar med noll paket.</p>
-          <div class="screen-actions"><button id="setup-packages-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, visa sammanfattning</button></div>
+          <div class="screen-actions"><button id="setup-packages-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, vidare</button></div>
+        </form>
+        <form id="setup-rounds" hidden>
+          <label for="setup-round-count">Hur många rundor vill ni spela?</label>
+          <input id="setup-round-count" type="number" min="1" max="10000" step="1" value="100" required aria-describedby="setup-round-recommendation setup-round-help">
+          <p id="setup-round-recommendation" class="round-recommendation">🎄 Vi rekommenderar 100 rundor för 10 personer – lagom med tid för paketkaos och revansch!</p>
+          <p id="setup-round-help" class="field-help">En runda här är ett vanligt spelsnurr för en spelare. 100 rundor på 10 personer blir ungefär 10 snurr var. Belöningssnurr räknas inte.</p>
+          <div class="screen-actions"><button id="setup-rounds-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, visa sammanfattning</button></div>
         </form>
         <div id="setup-summary" hidden>
           <div class="setup-summary-grid">

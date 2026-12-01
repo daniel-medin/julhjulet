@@ -202,6 +202,9 @@ dialog select { display: block; width: 100%; margin-top: 12px; padding: 12px; ba
 .experience-screen textarea { display: block; width: 700px; height: 240px; resize: none; }
 .experience-screen input { display: block; width: 220px; font-size: 48px; }
 .field-help { margin: 12px 0; color: #d5dfd4; font: 16px/1.4 Arial, sans-serif; }
+.round-recommendation { max-width: 800px; margin: 24px 0 16px; color: #e7c982; font: 24px/1.4 Arial, sans-serif; }
+#setup-round-help { max-width: 820px; }
+#setup-round-count { width: 260px; }
 .experience-screen .quiet-action { position: absolute; bottom: 24px; left: 64px; border-color: transparent; padding-left: 0; font-size: 16px; text-decoration: underline; }
 .setup-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 300px; }
 #setup-summary-players { max-height: 258px; overflow: auto; margin: 18px 0 0; padding-left: 35px; font: 24px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }

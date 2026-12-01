@@ -1,6 +1,6 @@
 let setupDraft = null;
-const setupPanels = ['welcome', 'players', 'packages', 'summary'];
-const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Är alla redo?'];
+const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary'];
+const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Hur många rundor?', 'Är alla redo?'];
 
 function showPlayScreen() {
   wrappedPage = null;
@@ -21,14 +21,15 @@ function renderSetup() {
   document.querySelector('#end-screen').hidden = true;
   document.querySelector('#setup-screen').hidden = false;
   setupPanels.forEach((panel, index) => { document.querySelector(`#setup-${panel}`).hidden = index !== setupDraft.step; });
-  document.querySelector('#setup-step').textContent = `Steg ${setupDraft.step + 1} av 4`;
+  document.querySelector('#setup-step').textContent = `Steg ${setupDraft.step + 1} av ${setupPanels.length}`;
   const title = document.querySelector('#setup-title');
   title.textContent = setupTitles[setupDraft.step];
   document.querySelector('#setup-intro').textContent = ['Lite tur, några hemligheter och massor av julstämning.',
-    'Skriv namnen i den ordning ni sitter runt bordet.', 'Hur stor är årets pakethög?', 'Ta en sista titt innan första snurret.'][setupDraft.step];
+    'Skriv namnen i den ordning ni sitter runt bordet.', 'Hur stor är årets pakethög?', 'Välj hur länge kvällens paketkamp ska pågå.', 'Ta en sista titt innan första snurret.'][setupDraft.step];
   document.querySelector('#setup-names').value = setupDraft.names;
   document.querySelector('#setup-package-count').value = setupDraft.packageCount;
-  if (setupDraft.step === 3) {
+  document.querySelector('#setup-round-count').value = setupDraft.roundCount;
+  if (setupDraft.step === 4) {
     const list = document.querySelector('#setup-summary-players');
     list.replaceChildren();
     setupNames().forEach(name => list.append(node('li', name)));
@@ -47,7 +48,7 @@ function restoreSetup(draft) {
 function startNewGameWizard() {
   if (getWheelSnapshot().motion) return;
   settingsDialog.close();
-  setupDraft = { step: 0, names: game.initialized ? game.players.join('\n') : '', packageCount: game.initialized ? String(game.total) : '', spinLimit: game.spinLimit };
+  setupDraft = { stepsVersion: 2, step: 0, names: game.initialized ? game.players.join('\n') : '', packageCount: game.initialized ? String(game.total) : '', roundCount: '100', spinLimit: 100 };
   AudioManager.play('newGameSetup');
   renderSetup();
   saveSession();
@@ -64,10 +65,10 @@ document.querySelector('#new-game').addEventListener('click', startNewGameWizard
 document.querySelector('#end-new-game').addEventListener('click', startNewGameWizard);
 document.querySelector('#end-settings').addEventListener('click', openSettings);
 document.querySelector('#setup-welcome-next').addEventListener('click', () => setupStep(1));
-['players', 'packages', 'summary'].forEach((panel, index) => {
+['players', 'packages', 'rounds', 'summary'].forEach((panel, index) => {
   document.querySelector(`#setup-${panel}-back`).addEventListener('click', () => setupStep(index));
 });
-for (const [selector, key] of [['#setup-names', 'names'], ['#setup-package-count', 'packageCount']]) {
+for (const [selector, key] of [['#setup-names', 'names'], ['#setup-package-count', 'packageCount'], ['#setup-round-count', 'roundCount']]) {
   document.querySelector(selector).addEventListener('input', event => {
     event.target.setCustomValidity('');
     setupDraft[key] = event.target.value;
@@ -101,8 +102,22 @@ document.querySelector('#setup-packages').addEventListener('submit', event => {
   setupDraft.packageCount = String(count);
   setupStep(3);
 });
+document.querySelector('#setup-rounds').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = document.querySelector('#setup-round-count');
+  const count = Number(input.value);
+  if (!Number.isInteger(count) || count < 1 || count > 10000) {
+    input.setCustomValidity('Ange ett heltal mellan 1 och 10000.');
+    input.reportValidity();
+    AudioManager.play('invalidInput');
+    return;
+  }
+  setupDraft.roundCount = String(count);
+  setupDraft.spinLimit = count;
+  setupStep(4);
+});
 document.querySelector('#setup-start').addEventListener('click', () => {
-  if (setupDraft?.step !== 3) return;
+  if (setupDraft?.step !== 4) return;
   resetGameSession(setupNames(), Number(setupDraft.packageCount), setupDraft.spinLimit);
   AudioManager.play('newGameStarted');
 });
