@@ -13,6 +13,7 @@ const secretDialog = document.querySelector('#secret-dialog');
 const secretAssessment = document.querySelector('#secret-assessment');
 const settingsDialog = document.querySelector('#settings-dialog');
 const skipPlayer = document.querySelector('#skip-player');
+const finalOpening = document.querySelector('#final-opening');
 let secretCountdownTimer;
 let secretRevealDeadline = 0;
 let secretToReveal = null;
@@ -731,6 +732,23 @@ function maybeFinishGame() {
     awardConsolation(game);
     AudioManager.play('consolationAwarded');
   }
+  if (!game.finalOpeningConfirmed) {
+    spin.disabled = true;
+    managePlayers.disabled = true;
+    next.disabled = true;
+    document.querySelector('#category').textContent = 'Dags att öppna alla paket';
+    result.textContent = 'Alla paket är utdelade. Öppna dem som fortfarande är inslagna och bekräfta att alla är öppnade.';
+    document.querySelector('#final-opening-prizes').textContent = game.consolation.length
+      ? `Dela först ut tröstpriserna: ${game.consolation.map(prize => `${prize.name}: ${prize.count} paket`).join(' · ')}`
+      : 'Alla paket har redan delats ut.';
+    const list = document.querySelector('#final-opening-counts');
+    list.replaceChildren();
+    game.players.forEach(name => list.append(node('li', `${name}: ${game.counts[name]} paket`)));
+    if (!finalOpening.open) { finalOpening.showModal(); AudioManager.play('finalOpening'); }
+    renderPlayers();
+    saveSession();
+    return true;
+  }
   if (!game.finished) AudioManager.play('gameEnded');
   game.finished = true;
   spin.disabled = true;
@@ -746,6 +764,15 @@ function maybeFinishGame() {
   return true;
 }
 
+finalOpening.addEventListener('cancel', event => event.preventDefault());
+document.querySelector('#confirm-final-opening').addEventListener('click', () => {
+  if (!finalOpening.open) return;
+  game.finalOpeningConfirmed = true;
+  finalOpening.close();
+  AudioManager.play('finalOpeningConfirmed');
+  maybeFinishGame();
+});
+
 document.querySelector('#spin-limit').addEventListener('input', event => event.target.setCustomValidity(''));
 document.querySelector('#spin-settings').addEventListener('submit', event => {
   event.preventDefault();
@@ -758,7 +785,7 @@ document.querySelector('#spin-settings').addEventListener('submit', event => {
     return;
   }
   const wasFinished = game.finished;
-  if (wasFinished && limit > game.spinsPlayed) game.consolation = [];
+  if (wasFinished && limit > game.spinsPlayed) { game.consolation = []; game.finalOpeningConfirmed = false; }
   game.spinLimit = limit;
   game.finished = false;
   if (pendingEvent) {

@@ -5,7 +5,7 @@ function createGame(names = defaultPlayers) {
     skips: Object.fromEntries(names.map(name => [name, 0])),
     skipProtected: Object.fromEntries(names.map(name => [name, false])), turnSkipped: [],
     middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
-    spinLimit: 100, spinsPlayed: 0, finished: false, consolation: [], stats: { sinceSpin: 0, rows: [] } };
+    spinLimit: 100, spinsPlayed: 0, finished: false, finalOpeningConfirmed: false, consolation: [], stats: { sinceSpin: 0, rows: [] } };
 }
 
 function awardConsolation(state, random = Math.random) {

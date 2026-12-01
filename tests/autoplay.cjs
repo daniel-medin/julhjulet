@@ -158,12 +158,21 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
     for (let actions = 0; actions < spins * 1500 + 100; actions++) {
       const current = check();
       if (current.game.finished) {
+        assert(current.game.finalOpeningConfirmed, 'The final opening must be confirmed before finishing');
         assert.equal(current.game.middle, 0, 'No gifts may remain in the middle after consolation');
         assert.equal(report.normalSpins, spins, 'Game must finish at the configured number of spins');
         report.status = 'passed';
         report.final = { current: current.game.current, middle: current.game.middle,
-          counts: current.game.counts, activeSecrets: current.game.secretMissions.length, finished: true };
+          counts: current.game.counts, consolation: current.game.consolation, openingConfirmed: current.game.finalOpeningConfirmed,
+          activeSecrets: current.game.secretMissions.length, finished: true };
         return report;
+      }
+      if (p.get('#final-opening').open) {
+        assert.equal(current.game.middle, 0);
+        assert.equal(current.game.secretMissions.length, 0);
+        p.get('#confirm-final-opening').click();
+        record('final-opening-confirmed');
+        continue;
       }
       if (current.motion) {
         assert(++framesThisSpin <= 700, 'Wheel did not settle within 70 simulated seconds');

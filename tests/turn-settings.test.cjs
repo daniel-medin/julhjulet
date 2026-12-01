@@ -11,6 +11,7 @@ function setup({ limit = 100, reducedMotion = true } = {}) {
 function drain(p) {
   for (let i = 0; i < 1000; i++) {
     if (p.frames.length) { p.frame(p.clock.value + 100); continue; }
+    if (p.get('#final-opening').open) { p.get('#confirm-final-opening').click(); continue; }
     if (p.get('#secret-dialog').open) {
       p.clock.value += 10000; p.run('updateSecretCountdown()'); p.get('#secret-read').click(); continue;
     }
@@ -79,6 +80,7 @@ assert(!p.get('#spin').disabled);
 p.get('#spin').click();drain(p);
 assert.equal(p.run('game.spinsPlayed'), 3);
 p.get('#manage-settings').click();p.get('#spin-limit').value='1';p.get('#spin-settings').emit('submit');
+p.get('#confirm-final-opening').click();
 assert(p.run('game.finished'));
 assert.equal(p.run('game.spinsPlayed'), 3);
 
@@ -99,6 +101,7 @@ assert.equal(p.run('game.spinsPlayed'), 1, 'Reward does not consume a game spin'
 p.frame(17);
 assert.equal(p.run('game.counts.A'), 1);
 p.get('#next').click();
+if (p.get('#final-opening').open) p.get('#confirm-final-opening').click();
 assert(p.run('game.finished'));
 assert.equal(p.run('game.spinsPlayed'), 1);
 
@@ -106,8 +109,10 @@ p = setup({limit:1});
 p.run("assignSecretMission(game);game.current='B';assignSecretMission(game);game.current='A';game.spinsPlayed=1;turnCompleted=true;maybeFinishGame()");
 assert(p.get('#secret-assessment').open);
 p.get('#secret-no').click();
+if (p.get('#final-opening').open) p.get('#confirm-final-opening').click();
 assert(p.get('#secret-assessment').open, 'Assess every remaining mission');
 p.get('#secret-no').click();
+if (p.get('#final-opening').open) p.get('#confirm-final-opening').click();
 assert(p.run('game.finished'));
 assert.equal(p.run('game.secretMissions.length'), 0);
 

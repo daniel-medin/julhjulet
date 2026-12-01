@@ -72,6 +72,7 @@ assert.equal(awards.find(x=>x.key==='secretPercent').value,50);
 b.good=2;b.bad=2;
 assert.deepEqual(buildWrapped(game).find(x=>x.key==='luckyPercent').winners,['A','B']);
 game.spinsPlayed=100;maybeFinishGame();
+document.querySelector('#confirm-final-opening').click();
 `);
 p.get('#end-wrapped').click();
 assert.equal(p.get('#wrapped-screen').hidden, false);

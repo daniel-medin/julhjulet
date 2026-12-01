@@ -24,7 +24,8 @@ const GameStorage = {
       || state.consolation.reduce((sum, prize) => sum + prize.count, 0) > state.total) return false;
     if (!Number.isInteger(state.spinLimit) || state.spinLimit < 1 || state.spinLimit > 10000
       || !Number.isInteger(state.spinsPlayed) || state.spinsPlayed < 0 || state.spinsPlayed > 10000
-      || typeof state.finished !== 'boolean' || (state.finished && state.spinsPlayed < state.spinLimit)) return false;
+      || typeof state.finished !== 'boolean' || typeof state.finalOpeningConfirmed !== 'boolean'
+      || (state.finished && (state.spinsPlayed < state.spinLimit || !state.finalOpeningConfirmed))) return false;
     if (!state.players.every(name => Object.hasOwn(state.counts, name) && Object.hasOwn(state.skips, name)
       && Number.isInteger(state.counts[name]) && state.counts[name] >= 0
       && Number.isInteger(state.skips[name]) && state.skips[name] >= 0 && state.skips[name] <= 1
@@ -113,6 +114,7 @@ const GameStorage = {
           if (!Object.hasOwn(state, 'spinLimit')) state.spinLimit = 100;
           if (!Object.hasOwn(state, 'spinsPlayed')) state.spinsPlayed = 0;
           if (!Object.hasOwn(state, 'finished')) state.finished = false;
+          if (!Object.hasOwn(state, 'finalOpeningConfirmed')) state.finalOpeningConfirmed = state.finished;
           if (!Object.hasOwn(state, 'stats')) state.stats = { sinceSpin: state.spinsPlayed, rows: [] };
           if (!Object.hasOwn(state, 'consolation')) state.consolation = [];
           if (!Object.hasOwn(state, 'skipProtected') && Array.isArray(state.players)) {

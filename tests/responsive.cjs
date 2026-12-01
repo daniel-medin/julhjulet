@@ -66,7 +66,8 @@ async function checkScreens() {
   document.querySelector('#secret-read').click();
   game.secretMissions.forEach(m => {m.remaining=[];});showReadySecret(); check('assessment');
   secretAssessment.close();game.secretMissions=[];
-  game.spinsPlayed=game.spinLimit;maybeFinishGame();check('results');
+  game.spinsPlayed=game.spinLimit;maybeFinishGame();check('final opening');
+  document.querySelector('#confirm-final-opening').click();check('results');
   document.querySelector('#end-wrapped').click();check('wrapped');
   if(document.querySelectorAll('.wrapped-card').length!==5 || document.querySelectorAll('.wrapped-stat-row').length!==25) throw new Error('Wrapped content lost');
   resetGameSession(Array.from({length:20},(_,i)=>'Spelare ' + (i+1)),36);
@@ -78,7 +79,7 @@ async function checkScreens() {
   return checks.length;
 }
 
-(async()=>{
+async function runInBrowser(task) {
   let browser, ws;
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -100,6 +101,11 @@ async function checkScreens() {
     await page('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await page('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
     for(let i=0;i<100;i++){if(await evaluate("typeof RoomManager !== 'undefined' && typeof getWheelSnapshot === 'function'"))break;await new Promise(resolve=>setTimeout(resolve,50));}
+    if (task) {
+      await task({ page, evaluate });
+      await send('Browser.close').catch(()=>{});
+      return;
+    }
     let geometry=null, angle=null;
     for(const [width,height] of [[320,740],[390,844],[768,1024],[844,390],[1024,768],[1280,720],[1920,1080]]){
       await page('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
@@ -130,4 +136,6 @@ async function checkScreens() {
     // Only the exact temporary profile created by this process may be removed.
     if(path.resolve(profile).startsWith(path.join(os.tmpdir(),'julhjulet-responsive-'))) fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
   }
-})().catch(error=>{console.error(error);process.exitCode=1;});
+}
+if (require.main === module) runInBrowser().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports = { runInBrowser };

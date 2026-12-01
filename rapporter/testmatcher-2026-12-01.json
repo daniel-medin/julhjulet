@@ -1,0 +1,420 @@
+{
+  "date": "2026-12-01",
+  "engine": "Local headless Chromium, actual DOM and game handlers, reduced-motion physics",
+  "players": [
+    "Daniel",
+    "Ylva",
+    "Milla",
+    "Oto",
+    "Aoi",
+    "Inger",
+    "Kenth",
+    "Joel",
+    "Eri"
+  ],
+  "packages": 36,
+  "spinsPerMatch": 100,
+  "opening": "Final opening is confirmed by the test. Physical unwrapping cannot be verified by software.",
+  "matches": [
+    {
+      "match": 1,
+      "seed": 20261201,
+      "normalSpins": 100,
+      "rewardSpins": 3,
+      "missions": 94,
+      "openingMissions": 45,
+      "secretAssessments": 6,
+      "secretSuccesses": 3,
+      "secretFailures": 3,
+      "categories": {
+        "neutral": 35,
+        "good": 32,
+        "bad": 27,
+        "secret": 6,
+        "reward": 3
+      },
+      "checks": 407,
+      "counts": {
+        "Daniel": 10,
+        "Ylva": 4,
+        "Milla": 0,
+        "Oto": 2,
+        "Aoi": 1,
+        "Inger": 3,
+        "Kenth": 5,
+        "Joel": 4,
+        "Eri": 7
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Daniel"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 2,
+      "seed": 20261202,
+      "normalSpins": 100,
+      "rewardSpins": 5,
+      "missions": 91,
+      "openingMissions": 44,
+      "secretAssessments": 9,
+      "secretSuccesses": 5,
+      "secretFailures": 4,
+      "categories": {
+        "neutral": 34,
+        "good": 35,
+        "bad": 22,
+        "secret": 9,
+        "reward": 5
+      },
+      "checks": 411,
+      "counts": {
+        "Daniel": 7,
+        "Ylva": 1,
+        "Milla": 4,
+        "Oto": 6,
+        "Aoi": 8,
+        "Inger": 0,
+        "Kenth": 4,
+        "Joel": 3,
+        "Eri": 3
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Aoi"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 3,
+      "seed": 20261203,
+      "normalSpins": 100,
+      "rewardSpins": 7,
+      "missions": 87,
+      "openingMissions": 36,
+      "secretAssessments": 13,
+      "secretSuccesses": 7,
+      "secretFailures": 6,
+      "categories": {
+        "bad": 32,
+        "secret": 13,
+        "good": 26,
+        "neutral": 29,
+        "reward": 7
+      },
+      "checks": 412,
+      "counts": {
+        "Daniel": 1,
+        "Ylva": 2,
+        "Milla": 4,
+        "Oto": 2,
+        "Aoi": 2,
+        "Inger": 2,
+        "Kenth": 2,
+        "Joel": 8,
+        "Eri": 13
+      },
+      "middle": 0,
+      "consolation": [
+        {
+          "name": "Daniel",
+          "count": 1
+        }
+      ],
+      "consolationTotal": 1,
+      "openingConfirmed": true,
+      "winners": [
+        "Eri"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 4,
+      "seed": 20261204,
+      "normalSpins": 100,
+      "rewardSpins": 3,
+      "missions": 95,
+      "openingMissions": 45,
+      "secretAssessments": 5,
+      "secretSuccesses": 3,
+      "secretFailures": 2,
+      "categories": {
+        "good": 36,
+        "neutral": 33,
+        "bad": 26,
+        "secret": 5,
+        "reward": 3
+      },
+      "checks": 411,
+      "counts": {
+        "Daniel": 1,
+        "Ylva": 7,
+        "Milla": 5,
+        "Oto": 6,
+        "Aoi": 3,
+        "Inger": 2,
+        "Kenth": 1,
+        "Joel": 6,
+        "Eri": 5
+      },
+      "middle": 0,
+      "consolation": [
+        {
+          "name": "Kenth",
+          "count": 1
+        }
+      ],
+      "consolationTotal": 1,
+      "openingConfirmed": true,
+      "winners": [
+        "Ylva"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 5,
+      "seed": 20261205,
+      "normalSpins": 100,
+      "rewardSpins": 4,
+      "missions": 93,
+      "openingMissions": 41,
+      "secretAssessments": 7,
+      "secretSuccesses": 4,
+      "secretFailures": 3,
+      "categories": {
+        "bad": 22,
+        "neutral": 37,
+        "good": 34,
+        "secret": 7,
+        "reward": 4
+      },
+      "checks": 411,
+      "counts": {
+        "Daniel": 6,
+        "Ylva": 3,
+        "Milla": 3,
+        "Oto": 2,
+        "Aoi": 2,
+        "Inger": 2,
+        "Kenth": 4,
+        "Joel": 6,
+        "Eri": 8
+      },
+      "middle": 0,
+      "consolation": [
+        {
+          "name": "Inger",
+          "count": 2
+        }
+      ],
+      "consolationTotal": 2,
+      "openingConfirmed": true,
+      "winners": [
+        "Eri"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 6,
+      "seed": 20261206,
+      "normalSpins": 100,
+      "rewardSpins": 3,
+      "missions": 94,
+      "openingMissions": 42,
+      "secretAssessments": 6,
+      "secretSuccesses": 3,
+      "secretFailures": 3,
+      "categories": {
+        "good": 35,
+        "bad": 28,
+        "neutral": 31,
+        "secret": 6,
+        "reward": 3
+      },
+      "checks": 410,
+      "counts": {
+        "Daniel": 4,
+        "Ylva": 7,
+        "Milla": 4,
+        "Oto": 2,
+        "Aoi": 1,
+        "Inger": 0,
+        "Kenth": 7,
+        "Joel": 3,
+        "Eri": 8
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Eri"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 7,
+      "seed": 20261207,
+      "normalSpins": 100,
+      "rewardSpins": 4,
+      "missions": 92,
+      "openingMissions": 29,
+      "secretAssessments": 8,
+      "secretSuccesses": 4,
+      "secretFailures": 4,
+      "categories": {
+        "neutral": 40,
+        "bad": 26,
+        "good": 26,
+        "secret": 8,
+        "reward": 4
+      },
+      "checks": 412,
+      "counts": {
+        "Daniel": 0,
+        "Ylva": 8,
+        "Milla": 0,
+        "Oto": 3,
+        "Aoi": 4,
+        "Inger": 11,
+        "Kenth": 1,
+        "Joel": 3,
+        "Eri": 6
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Inger"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 8,
+      "seed": 20261208,
+      "normalSpins": 100,
+      "rewardSpins": 4,
+      "missions": 93,
+      "openingMissions": 37,
+      "secretAssessments": 7,
+      "secretSuccesses": 4,
+      "secretFailures": 3,
+      "categories": {
+        "neutral": 35,
+        "secret": 7,
+        "good": 33,
+        "bad": 25,
+        "reward": 4
+      },
+      "checks": 410,
+      "counts": {
+        "Daniel": 4,
+        "Ylva": 3,
+        "Milla": 4,
+        "Oto": 3,
+        "Aoi": 6,
+        "Inger": 3,
+        "Kenth": 9,
+        "Joel": 2,
+        "Eri": 2
+      },
+      "middle": 0,
+      "consolation": [
+        {
+          "name": "Inger",
+          "count": 1
+        }
+      ],
+      "consolationTotal": 1,
+      "openingConfirmed": true,
+      "winners": [
+        "Kenth"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 9,
+      "seed": 20261209,
+      "normalSpins": 100,
+      "rewardSpins": 5,
+      "missions": 91,
+      "openingMissions": 36,
+      "secretAssessments": 9,
+      "secretSuccesses": 5,
+      "secretFailures": 4,
+      "categories": {
+        "neutral": 33,
+        "bad": 21,
+        "good": 37,
+        "secret": 9,
+        "reward": 5
+      },
+      "checks": 417,
+      "counts": {
+        "Daniel": 7,
+        "Ylva": 2,
+        "Milla": 2,
+        "Oto": 2,
+        "Aoi": 8,
+        "Inger": 2,
+        "Kenth": 5,
+        "Joel": 2,
+        "Eri": 6
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Aoi"
+      ],
+      "status": "passed"
+    },
+    {
+      "match": 10,
+      "seed": 20261210,
+      "normalSpins": 100,
+      "rewardSpins": 4,
+      "missions": 92,
+      "openingMissions": 34,
+      "secretAssessments": 8,
+      "secretSuccesses": 4,
+      "secretFailures": 4,
+      "categories": {
+        "neutral": 38,
+        "good": 27,
+        "secret": 8,
+        "bad": 27,
+        "reward": 4
+      },
+      "checks": 412,
+      "counts": {
+        "Daniel": 10,
+        "Ylva": 6,
+        "Milla": 8,
+        "Oto": 4,
+        "Aoi": 0,
+        "Inger": 1,
+        "Kenth": 4,
+        "Joel": 3,
+        "Eri": 0
+      },
+      "middle": 0,
+      "consolation": [],
+      "consolationTotal": 0,
+      "openingConfirmed": true,
+      "winners": [
+        "Daniel"
+      ],
+      "status": "passed"
+    }
+  ]
+}

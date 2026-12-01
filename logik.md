@@ -222,7 +222,10 @@ När gränsen nås avslutas inte ett pågående uppdrag mitt i. Avslutet sker i 
 2. Alla kvarvarande hemliga uppdrag bedöms, även om deras rundor inte hunnit bli klara.
 3. Eventuella belöningssnurr spelas färdigt.
 4. Paket som fortfarande ligger i mitten delas ut som tröstpriser.
-5. Slutsidan visar det slutliga paketresultatet. Wrapped kan öppnas därefter.
+5. **Öppna alla paket!** visar tröstpriser och slutliga paketantal. Sällskapet delar ut priserna och öppnar alla återstående inslagna paket.
+6. Först efter **Alla paket är öppnade – visa resultatet** visas det slutliga paketresultatet. Wrapped kan öppnas därefter.
+
+Slutöppningen kräver en gemensam bekräftelse och kan inte stängas med Escape. Utan bekräftelse räknas spelet inte som avslutat. Refresh återöppnar steget utan att dela ut tröstpriser igen. Bekräftelsen sparas och gäller tills spelet eventuellt fortsätter genom en höjd snurrgräns. Redan avslutade äldre sparningar återöppnas inte av uppgraderingen. Detta är en bekräftelse av fysisk öppning, inte spårning av varje pakets inslagning: appen kan inte se om spelarna faktiskt har tagit bort omslagspapperet.
 
 Om snurrgränsen sänks under pågående spel får den aktuella snurren och obekräftade uppdrag slutföras först. Höjs gränsen efter avslut kan samma spel fortsätta med redan utdelade paket; den tidigare tröstprisnotisen rensas, men paketen tas inte tillbaka.
 

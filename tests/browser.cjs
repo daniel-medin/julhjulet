@@ -25,7 +25,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
       close() { this.open = false; this.emit('close'); },
     };
   }
-  const dialogs = ['players-dialog', 'packages-dialog', 'event-dialog', 'secret-dialog', 'secret-assessment', 'settings-dialog'];
+  const dialogs = ['players-dialog', 'packages-dialog', 'event-dialog', 'secret-dialog', 'secret-assessment', 'settings-dialog', 'final-opening'];
   const get = selector => {
     if (!elements.has(selector)) {
       const item = element();

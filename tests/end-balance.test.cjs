@@ -56,6 +56,7 @@ maybeFinishGame();
 assert.equal(game.middle,8,'Assessments precede consolation');
 `);
 p.get('#secret-no').click();
+p.get('#confirm-final-opening').click();
 assert.equal(p.run('game.middle'),0);
 assert.equal(p.run('game.finished'),true);
 assert.match(p.get('#end-middle').textContent,/Tröstpris/);
@@ -69,6 +70,7 @@ p.get('#end-settings').click();p.get('#spin-limit').value='2';p.get('#spin-setti
 assert.equal(p.run('game.consolation.length'),0,'Continue keeps gifts but clears the previous award announcement');
 assert.equal(p.run('JSON.stringify(game.counts)'),counts);
 p.run('game.counts.A--;game.middle++;game.spinsPlayed=2;maybeFinishGame()');
+p.get('#confirm-final-opening').click();
 assert.equal(p.run('game.middle'),0);
 assert.equal(p.run('game.consolation.reduce((s,p)=>s+p.count,0)'),1);
 const saved=JSON.parse(p.storage.get(p.run('GameStorage.key')));
