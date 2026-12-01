@@ -47,7 +47,7 @@ function restoreSetup(draft) {
 function startNewGameWizard() {
   if (getWheelSnapshot().motion) return;
   settingsDialog.close();
-  setupDraft = { step: 0, names: game.players.join('\n'), packageCount: game.initialized ? String(game.total) : '', spinLimit: game.spinLimit };
+  setupDraft = { step: 0, names: game.initialized ? game.players.join('\n') : '', packageCount: game.initialized ? String(game.total) : '', spinLimit: game.spinLimit };
   AudioManager.play('newGameSetup');
   renderSetup();
   saveSession();
