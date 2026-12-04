@@ -185,7 +185,7 @@ Gamla flertursstraff begränsas till en tur när äldre sparningar läses in. F�
 
 ## 11. Spionuppdrag och vad ”en runda” betyder
 
-Svart stopp ger ett slumpat uppdrag bland de 30 hemliga uppdragen. Alla andra tittar bort. Efter tio sekunder visas texten för ägaren; när den lästs döljs den igen.
+Svart stopp ger ett slumpat uppdrag bland de 30 hemliga uppdragen. Alla andra tittar bort. Ägaren trycker på redo-knappen för att visa texten och döljer den igen efter läsningen.
 
 Ett spionuppdrag håller en egen lista över vilka andra spelare som ännu ska hinna spela eller passeras. Det är denna lista som avgör en runda, inte ett fast antal snurr eller sekunder.
 
@@ -289,7 +289,7 @@ Nytt spel-guiden har fem steg: välkomstskärm, spelare, paketantal, antal rundo
 
 Spelet sparar deltagare, paket, turordning, väntande straff, överhoppningsskydd, spionlistor, statistik, tröstpriser och pågående uppdragsval. Under snurr sparas fysikläget ungefär var 250:e millisekund samt när sidan lämnas. Det finns därför ingen garanti att varje enskilt fysiksteg finns sparat vid en plötslig krasch.
 
-Vid refresh under hemlig läsning behålls samma uppdrag men en ny nedräkning på tio sekunder visas. Texten ska inte avslöjas direkt för övriga. Återställning och nytt spel påverkar aktuellt rum. Blockerad/full lagring visas som ett felmeddelande; skadade sparningar skrivs inte avsiktligt över automatiskt. Rensas webbplatsens lagring försvinner rummen och spelen.
+Vid omladdning under hemlig läsning behålls samma uppdrag. Ägaren trycker på redo-knappen igen för att visa texten. Återställning och nytt spel påverkar aktuellt rum. Blockerad/full lagring visas som ett felmeddelande; skadade sparningar skrivs inte avsiktligt över automatiskt. Rensas webbplatsens lagring försvinner rummen och spelen.
 
 ## 16. Ljud och presentation påverkar inte reglerna
 

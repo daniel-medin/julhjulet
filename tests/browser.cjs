@@ -17,6 +17,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
       setAttribute() {}, focus() {}, scrollIntoView() {}, setCustomValidity() {}, reportValidity() {},
       scrollTo({left}) { this.scrollLeft = left; },
       append(...items) { this.children.push(...items); items.forEach(item => { if (item?.id) elements.set('#' + item.id, item); }); },
+      removeChild(item) { this.children.splice(this.children.indexOf(item), 1); },
       replaceChildren() { this.children.forEach(item => { if (item?.id && elements.get('#' + item.id) === item) elements.delete('#' + item.id); }); this.children = []; },
       addEventListener(type, listener) { (this.listeners[type] ??= []).push(listener); },
       emit(type) { this.listeners[type]?.forEach(listener => listener({ target: this, preventDefault() {} })); },
@@ -41,7 +42,9 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
     Math: Object.assign(Object.create(Math), { random }),
     document: {
       addEventListener() {}, createElement: element, querySelector: get,
-      querySelectorAll(selector) { return dialogs.map(id => get('#' + id)).filter(item => selector === 'dialog' || item.open); },
+      querySelectorAll(selector) {
+        return selector.startsWith('dialog') ? dialogs.map(id => get('#' + id)).filter(item => selector === 'dialog' || item.open) : [];
+      },
     },
     window: { scrollTo() {}, addEventListener(type, listener) { (windowListeners[type] ??= []).push(listener); } },
     localStorage: {

@@ -39,7 +39,7 @@ async function playMatch(seed) {
       document.querySelector('#confirm-final-opening').click();
       continue;
     }
-    if(secretDialog.open){secretRevealDeadline=0;updateSecretCountdown();document.querySelector('#secret-read').click();continue;}
+    if(secretDialog.open){document.querySelector('#secret-ready').click();document.querySelector('#secret-read').click();continue;}
     if(secretAssessment.open){
       const success=report.secretAssessments++%2===0;
       report[success?'secretSuccesses':'secretFailures']++;

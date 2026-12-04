@@ -13,7 +13,7 @@ function drain(p) {
     if (p.frames.length) { p.frame(p.clock.value + 100); continue; }
     if (p.get('#final-opening').open) { p.get('#confirm-final-opening').click(); continue; }
     if (p.get('#secret-dialog').open) {
-      p.clock.value += 10000; p.run('updateSecretCountdown()'); p.get('#secret-read').click(); continue;
+      p.get('#secret-ready').click(); p.get('#secret-read').click(); continue;
     }
     if (p.get('#secret-assessment').open) { p.get('#secret-no').click(); continue; }
     if (p.get('#event-dialog').open) {

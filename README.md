@@ -13,11 +13,21 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 
 ## Starta och spela
 
-Startskärmen presenterar Julhjulet och låter er **Skapa rum** eller **Gå in** med en kod. En skapad kod består av sex tecken med stora och små bokstäver samt siffror. Stora/små bokstäver måste stämma. Ange koden för att öppna rummet; ett nytt rum börjar med spelguiden. Koden visas även överst på spelytan och i Inställningar. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum direkt vid refresh.
+Fallande snö visas på alla skärmar. Använd **Snö** i sidhuvudet för att slå av eller på effekten. Webbläsaren sparar ditt val. Innan du gjort ett val följer snön systemets inställning för minskad rörelse. [Snowstorm](https://github.com/scottschiller/Snowstorm)
 
-Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Startskärmen erbjuder **Ge mitt tidigare spel en rumskod** när den tidigare gemensamma sparningen finns. Det kopierar spelet till ett rum och bevarar originalet. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`; `roomCreated` och `roomJoined` är tomma ljudplatser i `audio.js`.
+Ljudet är på som standard. Använd **Ljud** bredvid **Snö** i sidhuvudet för att stänga av musik, ljudeffekter och hjulets tick. Webbläsaren kommer ihåg valet. Julmusiken spelas på startskärmen och i spelguiden tills spelet startar. Om webbläsaren blockerar automatisk uppspelning kommer musiken igång efter första klicket. Bakgrundsmusiken pausas när fliken tappar fokus. [Christmas Wonders av Howard Harper-Barnes](https://www.epidemicsound.com/music/tracks/91671945-29f8-37fe-aa62-9343f269f6a0/)
 
-Välj **Inställningar → Nytt spel** för fem steg: välkomstskärm, spelare i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. Nya rum börjar med tom namnlista. Rundantalet är förifyllt med **100**, kan vara 1–10000 och blir spelets snurrgräns. Rekommendationen är 100 rundor för tio personer, ungefär tio snurr var. En runda i denna inställning betyder ett vanligt spelsnurr för en spelare; belöningssnurr räknas inte. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Även guidens utkast sparas vid refresh. Äldre guider uppgraderas med bevarade val.
+Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumskoden visas i sidhuvudet redan i guiden och finns även i Inställningar. Spara koden för att kunna fortsätta senare via **Gå in**. Koden består av sex tecken med stora och små bokstäver samt siffror. Stora och små bokstäver måste stämma. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum vid omladdning.
+
+Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Startskärmen erbjuder **Ge mitt tidigare spel en rumskod** när den tidigare gemensamma sparningen finns. Det kopierar spelet till ett rum och bevarar originalet. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`.
+
+Välj **Inställningar → Nytt spel** för fem steg: välkomstskärm, spelare i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. I spelarsteget skriver ni ett namn, väljer en av 16 avatarer och trycker på **Lägg till spelare**. Ändra sittordningen med upp- och nedpilarna vid varje spelare. Sammanfattningen visar avatarerna medurs runt bordet, med paket och rundor i mitten. Avatarerna syns även vid den aktuella spelaren och i turordningen under spelet. [Critters av DiceBear, CC0 1.0](https://www.dicebear.com/styles/critters/)
+
+Nya rum börjar med en tom spelarlista. Rundantalet är förifyllt med **100**, kan vara 1–10000 och blir spelets snurrgräns. Rekommendationen är 100 rundor för tio personer, ungefär tio snurr var. En runda i denna inställning betyder ett vanligt spelsnurr för en spelare; belöningssnurr räknas inte. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Guidens utkast sparas vid omladdning. Äldre guider uppgraderas med bevarade namn.
+
+I paketsteget visar reglaget en pakethög som växer när ni höjer antalet. I rundsteget vrids ett litet hjul när antalet ändras. På en TV-fjärrkontroll ändrar vänster och höger antalet i båda stegen. Om bara OK finns, håll nere OK för att bläddra mellan antal och tryck kort för att gå vidare. Fältet **Exakt antal** kan användas för upp till 999 paket eller 10 000 rundor.
+
+Tomten flyger förbi efter 30 sekunder i spelar-, paket- och rundstegen. I paketsteget flyger han åt andra hållet. Animeringen är avstängd vid minskad rörelse, och tomtens skratt följer ljudreglaget. [Ho Ho Ho 02 från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/663a9e50-01c4-4f7a-94a2-0f872a5ad140/)
 
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
@@ -35,7 +45,7 @@ Efter sista snurrens uppdrag bedöms alla kvarvarande hemliga uppdrag, även om 
 
 Slutsidan visar paketligan inklusive tröstpriser, gratulation till den eller dem som har flest paket och en tröstkram till den eller dem som har minst. Lika antal delar placering; om alla har lika många firas hela gänget. Slutsidan återkommer efter refresh. **Spela igen** öppnar guiden; höj gränsen i Inställningar för att fortsätta samma spel med redan utdelade paket. Den förra tröstprisnotisen rensas när spelet fortsätter. Gränsen kan ändras under spelet; en pågående snurr eller ett obekräftat uppdrag får alltid slutföras först.
 
-Före slutsidan visas **Öppna alla paket!** med slutliga paketantal och eventuella tröstpriser. Dela ut dessa och öppna allt som fortfarande är inslaget. **Alla paket är öppnade – visa resultatet** måste bekräftas innan spelet avslutas. Refresh före bekräftelsen återöppnar samma steg utan att dela ut nya paket. Bekräftelsen sparas; höjd snurrgräns kräver ny slutöppning vid nästa avslut. Redan avslutade äldre sparningar förblir avslutade. Appen spårar fortfarande enbart antal, så fysisk uppackning kan inte verifieras av programmet. `finalOpening` och `finalOpeningConfirmed` är tomma ljudplatser i `audio.js`.
+Före slutsidan visas **Öppna alla paket!** med slutliga paketantal och eventuella tröstpriser. Dela ut dessa och öppna allt som fortfarande är inslaget. **Alla paket är öppnade – visa resultatet** måste bekräftas innan spelet avslutas. Refresh före bekräftelsen återöppnar samma steg utan att dela ut nya paket. Bekräftelsen sparas; höjd snurrgräns kräver ny slutöppning vid nästa avslut. Redan avslutade äldre sparningar förblir avslutade. Appen spårar fortfarande enbart antal, så fysisk uppackning kan inte verifieras av programmet.
 
 **Paket** visar alltid antalet i mitten och hos varje deltagare. Appen räknar bara antal: den registrerar inga enskilda paket och skiljer inte på öppnade och inslagna. Öppningsuppdrag kräver att personen har minst ett paket, och beskrivningen säger att öppning gäller om paketet är inslaget. Att öppna ett paket ändrar inte antalet. Ni avgör runt bordet om det finns något inslaget att öppna. Storlek och val av fysiskt paket avgör ni själva.
 
@@ -59,7 +69,7 @@ Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** o
 
 Även snurrgräns, snurrräknare och avslutat spel sparas. Äldre sparningar från innan räknaren infördes behåller allt spelinnehåll men börjar räkna från 0 med gränsen 100. Återställning återgår till dessa standardvärden.
 
-Under snurren sparas fart och vinkel var 250:e millisekund samt när sidan lämnas. En omladdning återupptar samma fysikläge, även på belöningshjulet, utan att slumpa en ny startfart eller välja resultat i förväg. En omladdning under läsning av ett hemligt uppdrag visar samma uppdrag efter en ny nedräkning på 10 sekunder, så texten inte avslöjas direkt för andra.
+Under snurren sparas fart och vinkel var 250:e millisekund samt när sidan lämnas. En omladdning återupptar samma fysikläge, även på belöningshjulet, utan att slumpa en ny startfart eller välja resultat i förväg. Efter en omladdning under läsning av ett hemligt uppdrag behöver spelaren trycka på redo-knappen igen för att visa samma uppdrag.
 
 Den tredje knappen **Inställningar** innehåller **Återställ spelet**. Bekräfta **Ja, återställ** för att rensa spelets sparning, avbryta eventuell snurr och börja om med de förvalda spelarna och utan registrerade paket. Avbryt behåller spelet. Andra webbplatsers localStorage rörs inte. Osparade utkast i spelarmodalen tillämpas först när ni trycker Spara spelare.
 
@@ -67,7 +77,7 @@ Sparningen gäller lokalt för enheten, webbläsaren och webbplatsens ursprung; 
 
 ## Hemliga uppdrag och belöningar
 
-Det svarta spionfältet öppnar en mörk modal med **HEMLIGT UPPDRAG**, spelarens namn och instruktionen att alla andra tittar bort. En nedräkning på **10 sekunder** börjar direkt. Uppdragstexten finns inte i modalens innehåll förrän tiden gått ut. Spelaren läser och trycker **Jag har läst – dölj uppdraget**. Texten tas då bort innan andra tittar igen. Escape kan inte stänga nedräkningen eller visa uppdraget i förtid.
+Det svarta spionfältet öppnar en mörk modal med **HEMLIGT UPPDRAG**, spelarens namn och instruktionen att alla andra tittar bort. Spelaren trycker **Okej, ingen tittar. Jag är redo för uppdraget!** för att visa texten. Efter läsningen trycker spelaren **Jag har läst – dölj uppdraget**. Texten tas då bort innan andra tittar igen.
 
 Uppdragen kan exempelvis vara att få någon att sjunga, trumma på bordet eller säga ho ho ho, eller att själv kackla och få en reaktion. Appen mäter inte om beteendet lyckas; ni bedömer det tillsammans efter rundan.
 
@@ -89,23 +99,29 @@ Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med 
 
 `events.js` innehåller händelser och deras regler. `game-state.js` räknar paket och sittordning. `storage.js` läser, validerar och sparar sessionen i localStorage. `game.js` sköter spelgränssnittet och återställer sessionens läge. `wheel.js` ritar hjulet och beräknar fysiken. All ljudhantering finns i `audio.js`.
 
-**`AudioManager` i `audio.js`** hanterar hela spelets ljud, inklusive bakgrundsmusik. Alla platser för ljudfiler börjar tomma. Fyll i relativa sökvägar i `events`, exempelvis `spinStart: 'sounds/spin.mp3'`. Ljudfiler som läggs i `sounds/` följer automatiskt med vid publicering.
+**`AudioManager` i `audio.js`** hanterar hela spelets ljud, inklusive bakgrundsmusik. Spelet har platsljud för knappar, dialoger, hjulet, belöningar och alla 150 uppdrag. Byt ett ljud genom att ändra dess relativa sökväg i `events`, till exempel `spinStart: 'sounds/spin.mp3'`. Ljudfiler som läggs i `sounds/` följer automatiskt med vid publicering.
 
 - `volume`: 0 för tyst, 0.5 för halv volym, 1 för full volym. `AudioManager.setVolume(0.5)` ändrar även volymen på ljud som redan spelas.
 - `newPlayer`, `nextPlayer`, `playerRemoved`, `playerOrderChanged` och `playersSaved`: spelarhantering och turbyten.
 - `spinStart`, `stopNeutral`, `stopGood`, `stopBad` och `stopSecret`: vanlig snurr och respektive hjulstopp.
-- `secretCountdown`, `secretCountdownTick`, `secretReveal`, `secretAccepted`, `secretAssessment`, `secretSuccess` och `secretFailure`: de hemliga uppdragens flöde.
+  - 👍 Tummen får ett neutralt ping. [Ping, Select](https://www.epidemicsound.com/sound-effects/tracks/3297dd2d-1f6c-45e8-9c9a-283f34f161b5/)
+  - 🎁 Paketet får ett kort gruppjubel. [British, Cheer 14](https://www.epidemicsound.com/sound-effects/tracks/486818d0-c420-4d90-9c9b-3c98e27af430/)
+  - ☠ Dödskallen får kusliga stråkar. [Strings, Horror 02](https://www.epidemicsound.com/sound-effects/tracks/6f6c942d-8fbe-46fd-91bb-3ad8499fa93e/)
+  - 🕵 Spionen får en mystisk orkesterjingel. [Revealing A Clue 02](https://www.epidemicsound.com/sound-effects/tracks/5b5a3e14-83ea-49cd-bd51-b68f02c7722b/)
+- `secretReveal`, `secretAccepted`, `secretAssessment`, `secretSuccess` och `secretFailure`: de hemliga uppdragens flöde.
 - `secretRoundMusic`: loopas så länge minst ett hemligt uppdrag är aktivt. Den startar inte om när skärmen uppdateras och stoppas när det sista uppdraget avslutas eller dess ägare tas bort.
 - `rewardStart`, `rewardSpin`, `rewardStop`, `rewardUnavailable` och `packageTransfer`: belöningshjulet.
 - Övriga ljudplatser täcker knappar, modaler, felaktig inmatning, paketstart, paketförändringar, platsbyten, reservuppdrag, bekräftelse och återgång till spelet.
-- `mission.neutral.1`–`mission.neutral.30`, motsvarande `good`/`bad`, samt `mission.fallback.1`–`30` och `mission.secret.1`–`30`: en separat tom ljudplats för vart och ett av alla 150 uppdrag. Varje plats har uppdragstexten som kommentar. Vanliga uppdrag spelas när de visas, hemliga först efter nedräkningen.
+- `mission.neutral.1`–`mission.neutral.30`, motsvarande `good`/`bad`, samt `mission.fallback.1`–`30` och `mission.secret.1`–`30`: en separat ljudplats för vart och ett av alla 150 uppdrag. Varje plats har uppdragstexten som kommentar. Uppdragen delar ljud efter typ, till exempel paketöppning, byte och turbyte. Hemliga uppdrag delar samma signal när texten visas.
 - `wheelTick`: egen ljudfil för flärpens tick. Tomt värde använder det tidigare skapade standardljudet. `tickDuration`, `tickFrequency` och `tickResonance` ändrar detta ljuds längd och klang.
 
-Tomma ljudplatser, saknade filer och blockerad uppspelning stoppar inte spelet. Hjulet väntar aldrig på att ljud ska bli klart. Endast det skapade tickljudet finns med från början; övriga ljud och musiken spelas när ljudfiler har lagts in och kopplats till sina platser.
+Tomma ljudplatser, saknade filer och blockerad uppspelning stoppar inte spelet. Hjulet väntar aldrig på att ljud ska bli klart.
+
+Spionloopen är ett utdrag ur [Snooping in Drawers av The Fly Guy Five](https://www.epidemicsound.com/music/tracks/72439c2b-8fa5-4081-9365-d67354992787/). Hurraropet i spionbelöningen och finalfanfarens mix kommer från [Small Group, Hooray](https://www.epidemicsound.com/sound-effects/tracks/a1c00384-e9fa-4e29-b24d-c941766befd8/). Övriga effekter är syntetiserade för Julhjulet.
 
 Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd bestämmer snurrens längd och viloläge. Ingen kategori, snurrtid eller antal varv väljs i förväg. Hjulet kan gunga tillbaka om den sista spiken inte orkar förbi flärpen. Först när det står stilla läses kategorin av och en händelse slumpas ur den kategorin.
 
-Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skapas i webbläsaren efter klicket. Vid minskad rörelse beräknas samma fysik direkt utan animerad snurr, flärprörelse eller ljud. Tab och Enter fungerar för knapparna. Modalerna har tangentbordsfokus och kan stängas med Escape.
+Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skapas i webbläsaren efter klicket. Vid minskad rörelse beräknas samma fysik direkt utan animerad snurr, flärprörelse eller tickljud. Tab och Enter fungerar för knapparna. Modalerna har tangentbordsfokus och kan stängas med Escape.
 
 Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är **responsiv för mobil, surfplatta, dator och tv**. På mindre skärmar staplas spelarinformation, hjul och uppdrag; spelarraden ligger kvar vid nederkanten och kan rullas i sidled. Dialoger hålls inom skärmen och kan rullas vid behov. Guider, slutsida och Wrapped följer sidans naturliga höjd. Hjul, flärp och mittknapp skalas tillsammans. Fysiken använder en fast referensgeometri, så skärmstorlek och orienteringsbyte inte ändrar snurrens regler. Tizen-integration ingår inte.
 
@@ -117,17 +133,17 @@ Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret
 
 `node tests/turn-fairness.test.cjs` kontrollerar högst en automatisk överhoppning mellan egna vanliga snurr, skydd mot turhopp, skydd vid refresh och belöningssnurr, bevarad nästa person vid alla platsbyten, vanlig tur efter paketgivning, spionrundor och äldre sparningar. Den automatiska testspelaren håller också en separat kontroll av att ingen hoppas över två gånger innan den får snurra.
 
-`node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`. Tomma ljudplatser `newGameSetup`, `setupStep` och `newGameStarted` finns i `audio.js`.
+`node tests/experience.test.cjs` kontrollerar den nya spelguiden, validering, Tillbaka/Avbryt, utkast vid refresh, start, slutplaceringar, delad seger och fortsatt spel från slutsidan. Gränssnittet för guiden och resultatet finns i `experience.js`.
 
 `node tests/rooms.test.cjs` kontrollerar startskärm, koder, skiftlägeskänslighet, kollisioner, separata rum, refresh, återställning, import av det tidigare spelet samt blockerad/skadad lagring.
 
 `node tests/event-weighting.test.cjs` kontrollerar den högre utdelningschansen i början, gradvis ändrad viktning, spelbarhet, tom mitt, en enda tillgänglig uppdragsgrupp och ikonernas kategorier.
 
-`node tests/end-balance.test.cjs` kontrollerar öppningschanser, 98 % slutspurt, öppning hos andra, rättvis tröstprislottning efter spionbelöningar, refresh, fortsatt spel och äldre sparningar. `node tests/turn-strip.test.cjs` kontrollerar spelarraden, turmarkeringen, överhoppningar, platsbyten, belöningar och paketantal. `consolationAwarded` i `audio.js` är en tom ljudplats för utdelningen av tröstpriser.
+`node tests/end-balance.test.cjs` kontrollerar öppningschanser, 98 % slutspurt, öppning hos andra, rättvis tröstprislottning efter spionbelöningar, refresh, fortsatt spel och äldre sparningar. `node tests/turn-strip.test.cjs` kontrollerar spelarraden, turmarkeringen, överhoppningar, platsbyten, belöningar och paketantal.
 
 ### Julhjulet Wrapped
 
-Efter slutsidan öppnar **Julhjulet Wrapped →** fem stora kort följt av en kompakt textlista med de övriga 25 utmärkelserna: utmärkelse, namn och resultat. På stora skärmar visas korten på en rad och textlistan i två kolumner. På mindre skärmar får korten fler rader och textlistan en kolumn. Rulla sidan för att se resten. **Till paketligan** återgår till resultatet. Wrapped öppnas igen vid refresh, även från äldre sparningar med sexsidig Wrapped. `wrapped.js` innehåller presentationen och definitionerna; räknarna finns i speltillståndet. `wrappedPage` i `audio.js` är en tom ljudplats när Wrapped öppnas.
+Efter slutsidan öppnar **Julhjulet Wrapped →** fem stora kort följt av en kompakt textlista med de övriga 25 utmärkelserna: utmärkelse, namn och resultat. På stora skärmar visas korten på en rad och textlistan i två kolumner. På mindre skärmar får korten fler rader och textlistan en kolumn. Rulla sidan för att se resten. **Till paketligan** återgår till resultatet. Wrapped öppnas igen vid refresh, även från äldre sparningar med sexsidig Wrapped. `wrapped.js` innehåller presentationen och definitionerna; räknarna finns i speltillståndet.
 
 Utmärkelserna täcker snurr per färg, givna/mottagna paket, mitten, paketbyten, platsbyten, faktiska turstraff, manuell överhoppning, klarade/missade spionuppdrag, belöningar, vanliga uppdrag, reservuppdrag, extrasnurrar, nettoökningar/minskningar, största innehav och uppdrag avslutade tomhänt eller i ledning. **Mest flax** och **Minst tur** jämför andelen gröna respektive röda av avslutade vanliga snurr; **Den skickliga spionen** jämför andelen klarade av bedömda hemliga uppdrag. Procent visas med högst en decimal, men delad placering beräknas före avrundning.
 
@@ -161,4 +177,4 @@ Varje körningsförsök får ett eget namn på publiceringspaketet. Flödet vän
 
 Förväntad adress: [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
 
-`.github/workflows/deploy.yml` kopierar endast `index.html`, `styles.css`, `events.js`, `game-state.js`, `storage.js`, `rooms.js`, `game.js`, `experience.js`, `wrapped.js`, `audio.js`, `wheel.js` och eventuell `sounds/`-mapp med ljudresurser till `_site` och publicerar den mappen. Lägg bara ljudresurser i `sounds/`; dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Inga egna secrets behövs; arbetsflödet använder `GITHUB_TOKEN`.
+`.github/workflows/deploy.yml` kopierar `index.html`, `styles.css`, spelens JavaScript-filer, `santa-sleigh.webp`, `julhjulet-logo.webp`, `avatars/` och eventuell `sounds/` till `_site` och publicerar den mappen. Dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Arbetsflödet använder `GITHUB_TOKEN`.

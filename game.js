@@ -10,14 +10,12 @@ const packagesDialog = document.querySelector('#packages-dialog');
 const eventDialog = document.querySelector('#event-dialog');
 const playerName = document.querySelector('#player-name');
 const secretDialog = document.querySelector('#secret-dialog');
+const secretReadyButton = document.querySelector('#secret-ready');
 const secretAssessment = document.querySelector('#secret-assessment');
 const settingsDialog = document.querySelector('#settings-dialog');
 const skipPlayer = document.querySelector('#skip-player');
 const finalOpening = document.querySelector('#final-opening');
-let secretCountdownTimer;
-let secretRevealDeadline = 0;
 let secretToReveal = null;
-let secretLastSecond = 10;
 let wheelMode = 'normal';
 let resumePending = false;
 let draftPlayers = [];
@@ -33,10 +31,19 @@ function node(tag, text) {
   return element;
 }
 
+function avatarImage(avatar) {
+  const image = node('img');
+  image.className = 'player-avatar';
+  image.src = `avatars/${avatar}.png`;
+  image.alt = '';
+  return image;
+}
+
 function renderPlayers() {
   AudioManager.syncSecretMusic(game.secretMissions.length > 0);
   const displayPlayer = game.secretReward?.owner ?? game.current;
   const count = game.counts[displayPlayer];
+  document.querySelector('#player-avatar').src = `avatars/${playerAvatar(game, displayPlayer)}.png`;
   document.querySelector('#player-name-display').textContent = displayPlayer;
   const packages = document.querySelector('#player-packages');
   packages.textContent = '📦'.repeat(count);
@@ -62,7 +69,7 @@ function renderTurnOrder(activePlayer) {
     list.replaceChildren();
     game.players.forEach(name => {
       const item = node('li');
-      item.append(node('span', name), node('small'));
+      item.append(node('span', name), node('small'), avatarImage(playerAvatar(game, name)));
       item.title = name;
       list.append(item);
     });
@@ -439,33 +446,23 @@ function openSecretReading(mission) {
   document.querySelector('#secret-description').textContent = '';
   document.querySelector('#secret-description').hidden = true;
   document.querySelector('#secret-read').hidden = true;
-  document.querySelector('#secret-countdown').hidden = false;
-  document.querySelector('#secret-countdown').textContent = '10';
-  secretRevealDeadline = performance.now() + 10000;
-  secretLastSecond = 10;
+  secretReadyButton.hidden = false;
   secretDialog.showModal();
-  AudioManager.play('secretCountdown');
-  secretCountdownTimer = setInterval(updateSecretCountdown, 100);
   saveSession();
 }
 
-function updateSecretCountdown() {
-  const seconds = Math.max(0, Math.ceil((secretRevealDeadline - performance.now()) / 1000));
-  document.querySelector('#secret-countdown').textContent = seconds;
-  if (seconds !== secretLastSecond && seconds > 0) AudioManager.play('secretCountdownTick');
-  secretLastSecond = seconds;
-  if (seconds > 0 || !secretToReveal) return;
-  clearInterval(secretCountdownTimer);
+secretReadyButton.addEventListener('click', () => {
+  if (secretReadyButton.hidden || !secretToReveal) return;
   AudioManager.play('secretReveal');
   AudioManager.playMission(secretToReveal.text);
-  document.querySelector('#secret-countdown').hidden = true;
+  secretReadyButton.hidden = true;
   document.querySelector('#secret-prompt').textContent = `Endast ${secretToReveal.owner} läser nu.`;
   const description = document.querySelector('#secret-description');
   description.textContent = `${secretToReveal.text} Du har en runda på dig. Avslöja inte uppdraget!`;
   description.hidden = false;
   document.querySelector('#secret-read').hidden = false;
   document.querySelector('#secret-read').focus();
-}
+});
 
 secretDialog.addEventListener('cancel', event => event.preventDefault());
 secretAssessment.addEventListener('cancel', event => event.preventDefault());
@@ -589,9 +586,20 @@ function initializeSession() {
   document.querySelector('#room-screen').hidden = true;
   document.querySelector('#play-screen').hidden = false;
   if (RoomManager.code) {
+    const roomLabel = `Rum: ${RoomManager.code}`;
+    document.querySelector('#active-room-code').hidden = false;
+    document.querySelector('#active-room-code').textContent = roomLabel;
     document.querySelector('#room-badge').hidden = false;
-    document.querySelector('#room-badge').textContent = `Rum: ${RoomManager.code}`;
+    document.querySelector('#room-badge').textContent = roomLabel;
     document.querySelector('#leave-room').hidden = false;
+    try {
+      const arrival = JSON.parse(sessionStorage.getItem('julhjulet.room-arrival'));
+      if (arrival?.code === RoomManager.code) {
+        sessionStorage.removeItem('julhjulet.room-arrival');
+        if (Number.isFinite(arrival.musicTime)) AudioManager.lobbyMusicPosition = arrival.musicTime;
+        AudioManager.play(arrival.created ? 'roomCreated' : 'roomJoined');
+      }
+    } catch { /* Ljudet är valfritt. */ }
   }
   if (!savedSession) {
     updateStorageWarning();
@@ -660,13 +668,12 @@ document.querySelector('#reset-game').addEventListener('click', () => {
 document.querySelector('#cancel-reset').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = true;
 });
-function resetGameSession(names, packages, limit = 100) {
+function resetGameSession(names, packages, limit = 100, avatars) {
   restoringSession = true;
-  clearInterval(secretCountdownTimer);
   AudioManager.stopAll();
   AudioManager.play('gameReset');
   resetWheel();
-  Object.assign(game, createGame(names));
+  Object.assign(game, createGame(names, avatars));
   game.spinLimit = limit;
   if (packages !== undefined) initializePackages(game, packages);
   setupDraft = null;

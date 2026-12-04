@@ -18,6 +18,8 @@ const GameStorage = {
       || !state.counts || !state.skips || !state.skipProtected
       || !Array.isArray(state.turnSkipped) || new Set(state.turnSkipped).size !== state.turnSkipped.length
       || !state.turnSkipped.every(name => state.players.includes(name))) return false;
+    if (!state.avatars || typeof state.avatars !== 'object' || Array.isArray(state.avatars)
+      || !Object.entries(state.avatars).every(([name, id]) => state.players.includes(name) && validAvatar(id))) return false;
     if (!Array.isArray(state.consolation) || new Set(state.consolation.map(prize => prize?.name)).size !== state.consolation.length
       || !state.consolation.every(prize => prize && typeof prize.name === 'string' && prize.name.length > 0 && prize.name.length <= 30
         && Number.isInteger(prize.count) && prize.count > 0 && prize.count <= state.total)
@@ -48,16 +50,17 @@ const GameStorage = {
     const { game, pendingEvent, wheel, ui } = session;
     if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
     const setup = session.setup;
-    if (setup != null && (setup.stepsVersion !== 2 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 4
-      || typeof setup.names !== 'string' || setup.names.length > 5000
+    if (setup != null && (setup.stepsVersion !== 3 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 4
+      || !Array.isArray(setup.players) || typeof setup.playerName !== 'string' || setup.playerName.length > 30 || !validAvatar(setup.avatar)
       || typeof setup.packageCount !== 'string' || setup.packageCount.length > 20
       || typeof setup.roundCount !== 'string' || setup.roundCount.length > 20
       || !Number.isInteger(setup.spinLimit) || setup.spinLimit < 1 || setup.spinLimit > 10000
       || wheel?.motion || session.readingSecret || ui?.eventOpen)) return false;
-    if (setup?.step >= 2) {
-      const names = setup.names.split(/[\n,;]+/).map(name => name.trim()).filter(Boolean);
-      if (names.length < 2 || names.some(name => name.length > 30)
-        || new Set(names.map(name => name.toLocaleLowerCase('sv'))).size !== names.length) return false;
+    if (setup) {
+      if (!setup.players.every(player => player && typeof player.name === 'string' && player.name.trim()
+        && player.name.length <= 30 && validAvatar(player.avatar))) return false;
+      const names = setup.players.map(player => player.name.toLocaleLowerCase('sv'));
+      if ((setup.step >= 2 && names.length < 2) || new Set(names).size !== names.length) return false;
     }
     if (setup?.step >= 3 && (!Number.isInteger(Number(setup.packageCount))
       || Number(setup.packageCount) < 1 || Number(setup.packageCount) > 999)) return false;
@@ -107,6 +110,18 @@ const GameStorage = {
         session.setup.stepsVersion = 2;
         session.setup.roundCount = String(session.setup.spinLimit);
       }
+      if (session?.setup?.stepsVersion === 2 && typeof session.setup.names === 'string') {
+        const { names, ...draft } = session.setup;
+        const players = new Map();
+        for (const value of names.split(/[\n,;]+/)) {
+          const name = value.trim();
+          const key = name.toLocaleLowerCase('sv');
+          if (name && name.length <= 30 && !players.has(key)) {
+            players.set(key, { name, avatar: playerAvatar(session.game, name) });
+          }
+        }
+        session.setup = { ...draft, stepsVersion: 3, players: [...players.values()], playerName: '', avatar: 1 };
+      }
       const legacyPlan = session?.pendingEvent && !session.pendingEvent.state?.skipProtected;
       // Äldre sparningar saknar snurrräknare; behåll spelet och börja räkna från noll.
       for (const state of [session?.game, session?.pendingEvent?.state]) {
@@ -124,6 +139,7 @@ const GameStorage = {
             }
           }
           if (!Object.hasOwn(state, 'turnSkipped')) state.turnSkipped = [];
+          if (!Object.hasOwn(state, 'avatars')) state.avatars = {};
         }
       }
       const plan = session?.pendingEvent;

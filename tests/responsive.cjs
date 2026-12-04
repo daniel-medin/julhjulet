@@ -32,12 +32,20 @@ async function checkScreens() {
   };
   RoomManager.enabled = false;
   resetGameSession(); showRoomLanding(); check('landing');
-  document.querySelector('#create-room').click(); check('created code');
   document.querySelector('#room-screen').hidden = true;
   startNewGameWizard(); check('welcome');
+  const setup = document.querySelector('#setup-screen');
+  const page = document.querySelector('.welcome');
+  if (getComputedStyle(setup).backgroundImage !== 'none' || Math.abs(page.clientWidth - document.documentElement.clientWidth) > 1) {
+    throw new Error('Setup must use a full-width page background');
+  }
   document.querySelector('#setup-welcome-next').click(); check('players');
-  input('#setup-names', defaultPlayers.join('\n'));
-  document.querySelector('#setup-players').requestSubmit(); check('packages');
+  for (const name of defaultPlayers) {
+    input('#setup-player-name', name);
+    document.querySelector('#setup-players').requestSubmit();
+  }
+  check('player roster');
+  document.querySelector('#setup-players-next').click(); check('packages');
   input('#setup-package-count', '36'); document.querySelector('#setup-packages').requestSubmit(); check('rounds');
   document.querySelector('#setup-rounds').requestSubmit(); check('summary');
   document.querySelector('#setup-start').click();
@@ -61,8 +69,8 @@ async function checkScreens() {
   }
   pendingEvent = createEventPlan(game,categories[1].events[0],followingPlayer(game));
   advancePlayablePlan(pendingEvent); renderEvent(); eventDialog.showModal(); check('event dialog'); eventDialog.close(); pendingEvent = null;
-  beginSecretMission(); check('private countdown');
-  secretRevealDeadline = 0; updateSecretCountdown(); check('private text');
+  beginSecretMission(); check('private prompt');
+  document.querySelector('#secret-ready').click(); check('private text');
   document.querySelector('#secret-read').click();
   game.secretMissions.forEach(m => {m.remaining=[];});showReadySecret(); check('assessment');
   secretAssessment.close();game.secretMissions=[];

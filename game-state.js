@@ -1,7 +1,23 @@
 ﻿const defaultPlayers = ['Daniel', 'Ylva', 'Milla', 'Oto', 'Aoi', 'Inger', 'Kenth', 'Joel', 'Eri'];
 
-function createGame(names = defaultPlayers) {
-  return { players: [...names], counts: Object.fromEntries(names.map(name => [name, 0])),
+const avatarLabels = [
+  'Sprallis', 'Piff', 'Glitter', 'Knorr', 'Bubblan', 'Fniss', 'Trix', 'Rufs',
+  'Tomte', 'Pepparkaka', 'Polkagris', 'Julstjärna', 'Snöboll', 'Lussekatt', 'Kanel', 'Glittergran',
+];
+
+function validAvatar(id) {
+  return Number.isInteger(id) && id >= 1 && id <= avatarLabels.length;
+}
+
+function playerAvatar(state, name) {
+  const selected = state?.avatars?.[name];
+  if (validAvatar(selected)) return selected;
+  const seed = [...name].reduce((sum, char) => sum + char.codePointAt(0), 0);
+  return seed % 8 + 1; // Bevara de ursprungliga avatarerna i rum där spelarna aldrig valde en figur.
+}
+
+function createGame(names = defaultPlayers, avatars = {}) {
+  return { players: [...names], avatars: { ...avatars }, counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
     skipProtected: Object.fromEntries(names.map(name => [name, false])), turnSkipped: [],
     middle: 0, total: 0, initialized: false, current: names[0], secretMissions: [], secretReward: null,
@@ -90,6 +106,7 @@ function updatePlayers(state, names) {
     Object.hasOwn(state.skips, name) ? state.skips[name] : 0]));
   state.skipProtected = Object.fromEntries(names.map(name => [name,
     Object.hasOwn(state.skipProtected, name) ? state.skipProtected[name] : false]));
+  state.avatars = Object.fromEntries(Object.entries(state.avatars ?? {}).filter(([name]) => names.includes(name)));
   state.turnSkipped = state.turnSkipped.filter(name => names.includes(name));
   const added = names.filter(name => !state.players.includes(name));
   state.secretMissions = state.secretMissions.filter(mission => names.includes(mission.owner)).map(mission => ({
@@ -451,7 +468,7 @@ function createFallbackPlan(state, random = Math.random) {
 }
 
 function cloneGame(state) {
-  return { ...state, players: [...state.players], counts: { ...state.counts }, skips: { ...state.skips },
+  return { ...state, players: [...state.players], avatars: { ...state.avatars }, counts: { ...state.counts }, skips: { ...state.skips },
     skipProtected: { ...state.skipProtected }, turnSkipped: [...state.turnSkipped],
     stats: { ...state.stats, rows: state.stats.rows.map(row => ({ ...row })) },
     consolation: state.consolation.map(prize => ({ ...prize })),

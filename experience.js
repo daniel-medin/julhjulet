@@ -1,6 +1,168 @@
 let setupDraft = null;
 const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary'];
 const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Hur många rundor?', 'Är alla redo?'];
+const santaFlight = document.querySelector('#santa-flight');
+const santaMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let santaStep = null;
+let santaTimer = null;
+let santaVisited = false;
+let santaSound = null;
+
+function hideSantaFlight() {
+  santaFlight.hidden = true;
+  AudioManager.stopSound(santaSound);
+  santaSound = null;
+}
+
+function syncSantaFlight() {
+  const step = setupDraft?.step;
+  const stepChanged = step !== santaStep;
+  if (stepChanged) {
+    santaStep = step;
+    santaVisited = false;
+  }
+  const flightStep = step === 1 || step === 2 || step === 3;
+  if (stepChanged || !flightStep || document.hidden || santaMotion.matches) {
+    if (santaTimer !== null) clearTimeout(santaTimer);
+    santaTimer = null;
+    hideSantaFlight();
+  }
+  if (!flightStep || document.hidden || santaMotion.matches || santaVisited || santaTimer !== null) return;
+  santaTimer = setTimeout(() => {
+    santaTimer = null;
+    if (document.hidden || santaMotion.matches) return;
+    santaVisited = true;
+    santaFlight.dataset.direction = step === 2 ? 'back' : 'forward';
+    santaFlight.hidden = false;
+    if (document.hasFocus?.() !== false) santaSound = AudioManager.play('santaFlyby', { strength: 0.75 });
+  }, 30_000);
+}
+
+santaFlight.addEventListener('animationend', hideSantaFlight);
+santaMotion.addEventListener?.('change', syncSantaFlight);
+document.addEventListener('visibilitychange', syncSantaFlight);
+
+function setupCount({ name, key, initial, sliderLimit, max, label, animate, nextStep }) {
+  const form = document.querySelector(`#setup-${name}s`);
+  const input = document.querySelector(`#setup-${name}-count`);
+  const slider = document.querySelector(`#setup-${name}-slider`);
+  const total = document.querySelector(`#setup-${name}-total`);
+  let holdTimer = null;
+  let holdChanged = false;
+
+  function valid(count) {
+    return Number.isInteger(count) && count >= 1 && count <= max;
+  }
+
+  function render(count) {
+    slider.max = Math.min(max, Math.max(Number(slider.max) || sliderLimit, Math.ceil(count / sliderLimit) * sliderLimit));
+    slider.value = String(count);
+    const text = label(count);
+    slider.setAttribute('aria-valuetext', text);
+    total.textContent = text;
+    animate(count);
+  }
+
+  function choose(count) {
+    input.value = String(count);
+    input.setCustomValidity('');
+    setupDraft[key] = input.value;
+    render(count);
+    saveSession();
+  }
+
+  function stopHold() {
+    if (holdTimer === null) return;
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }
+
+  input.addEventListener('input', () => {
+    input.setCustomValidity('');
+    setupDraft[key] = input.value;
+    const count = Number(input.value);
+    if (valid(count)) render(count);
+    saveSession();
+  });
+  slider.addEventListener('input', () => choose(Number(slider.value)));
+  slider.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== 'Select') return;
+    event.preventDefault();
+    if (event.repeat || holdTimer !== null) return;
+    holdChanged = false;
+    holdTimer = setTimeout(function advance() {
+      holdChanged = true;
+      const count = Number(slider.value);
+      choose(count >= Number(slider.max) ? 1 : count + 1);
+      holdTimer = setTimeout(advance, 180);
+    }, 450);
+  });
+  slider.addEventListener('keyup', event => {
+    if ((event.key !== 'Enter' && event.key !== 'Select') || holdTimer === null) return;
+    event.preventDefault();
+    stopHold();
+    if (!holdChanged) form.requestSubmit();
+  });
+  slider.addEventListener('blur', stopHold);
+  window.addEventListener('blur', stopHold);
+  for (const [button, change] of [['minus', -1], ['plus', 1]]) {
+    document.querySelector(`#setup-${name}-${button}`).addEventListener('click', () => {
+      choose(Math.max(1, Math.min(max, Number(slider.value) + change)));
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const count = Number(input.value);
+    if (!valid(count)) {
+      input.setCustomValidity(`Ange ett heltal mellan 1 och ${max}.`);
+      input.reportValidity();
+      AudioManager.play('invalidInput');
+      return;
+    }
+    setupDraft[key] = String(count);
+    if (key === 'roundCount') setupDraft.spinLimit = count;
+    setupStep(nextStep);
+  });
+
+  return {
+    slider,
+    restore() {
+      if (!setupDraft[key]) setupDraft[key] = String(initial);
+      input.value = setupDraft[key];
+      input.setCustomValidity('');
+      slider.max = sliderLimit;
+      const count = Number(input.value);
+      render(valid(count) ? count : initial);
+    },
+  };
+}
+
+const setupPackagePile = document.querySelector('#setup-package-pile');
+const setupPackageExtra = document.querySelector('#setup-package-extra');
+const setupRoundWheel = document.querySelector('#setup-round-wheel');
+let roundWheelAngle = 0;
+let lastRoundCount = 100;
+const packageCount = setupCount({
+  name: 'package', key: 'packageCount', initial: 12, sliderLimit: 60, max: 999, nextStep: 3,
+  label: count => `${count} paket`,
+  animate(count) {
+    const visible = Math.min(24, count);
+    while (setupPackagePile.children.length > visible) {
+      setupPackagePile.removeChild(setupPackagePile.children[setupPackagePile.children.length - 1]);
+    }
+    while (setupPackagePile.children.length < visible) setupPackagePile.append(node('span'));
+    setupPackageExtra.textContent = count > visible ? `+${count - visible}` : '';
+  },
+});
+const roundCount = setupCount({
+  name: 'round', key: 'roundCount', initial: 100, sliderLimit: 200, max: 10000, nextStep: 4,
+  label: count => count === 1 ? '1 runda' : `${count} rundor`,
+  animate(count) {
+    roundWheelAngle += Math.max(-90, Math.min(90, (count - lastRoundCount) * 12));
+    lastRoundCount = count;
+    setupRoundWheel.style.transform = `rotate(${roundWheelAngle}deg)`;
+  },
+});
 
 function showPlayScreen() {
   const wasHidden = document.querySelector('#play-screen').hidden;
@@ -9,12 +171,108 @@ function showPlayScreen() {
   document.querySelector('#play-screen').hidden = false;
   document.querySelector('#setup-screen').hidden = true;
   document.querySelector('#end-screen').hidden = true;
+  syncSantaFlight();
+  AudioManager.syncLobbyMusic(false);
   positionTurnOutline();
   if (wasHidden) window.scrollTo(0, 0);
 }
 
-function setupNames() {
-  return setupDraft.names.split(/[\n,;]+/).map(name => name.trim()).filter(Boolean);
+function renderSetupPlayers(focusIndex, focusOffset) {
+  const input = document.querySelector('#setup-player-name');
+  input.value = setupDraft.playerName;
+  document.querySelector('#setup-player-label').textContent = `Spelare ${setupDraft.players.length + 1}`;
+  document.querySelector('#setup-player-error').textContent = '';
+  const choices = document.querySelector('#setup-avatars');
+  if (!choices.children.length) {
+    avatarLabels.forEach((label, index) => {
+      const id = index + 1;
+      const button = node('button');
+      button.id = `setup-avatar-${id}`;
+      button.type = 'button';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.append(avatarImage(id));
+      button.addEventListener('click', () => {
+        choices.children[setupDraft.avatar - 1].setAttribute('aria-pressed', 'false');
+        setupDraft.avatar = id;
+        button.setAttribute('aria-pressed', 'true');
+        saveSession();
+      });
+      choices.append(button);
+    });
+  }
+  Array.from(choices.children).forEach((choice, index) => {
+    choice.setAttribute('aria-pressed', String(index + 1 === setupDraft.avatar));
+  });
+  const list = document.querySelector('#setup-player-list');
+  list.replaceChildren();
+  let focusTarget;
+  setupDraft.players.forEach(({ name, avatar }, index) => {
+    const item = node('li');
+    const actions = node('div');
+    actions.className = 'setup-player-actions';
+    const moveButtons = [-1, 1].map(offset => {
+      const direction = offset < 0 ? 'upp' : 'ned';
+      const target = index + offset;
+      const move = node('button', offset < 0 ? '↑' : '↓');
+      move.type = 'button';
+      move.className = 'setup-player-move';
+      move.disabled = target < 0 || target >= setupDraft.players.length;
+      move.title = `Flytta ${name} ${direction}`;
+      move.setAttribute('aria-label', move.title);
+      move.addEventListener('click', () => {
+        [setupDraft.players[index], setupDraft.players[target]] = [setupDraft.players[target], setupDraft.players[index]];
+        AudioManager.play('playerOrderChanged');
+        renderSetupPlayers(target, offset);
+        saveSession();
+      });
+      return move;
+    });
+    const remove = node('button', 'Ta bort');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Ta bort ${name}`);
+    remove.addEventListener('click', () => {
+      setupDraft.players.splice(index, 1);
+      AudioManager.play('playerRemoved');
+      renderSetupPlayers();
+      input.focus();
+      saveSession();
+    });
+    if (index === focusIndex) {
+      const sameDirection = moveButtons[focusOffset < 0 ? 0 : 1];
+      focusTarget = sameDirection.disabled ? moveButtons.find(button => !button.disabled) : sameDirection;
+    }
+    actions.append(...moveButtons, remove);
+    item.append(avatarImage(avatar), node('span', name), actions);
+    list.append(item);
+  });
+  focusTarget?.focus();
+}
+
+function renderSetupSummary() {
+  const { players, packageCount, spinLimit } = setupDraft;
+  const rightSeats = Math.floor((players.length - 1) / 2);
+  const sideRows = Math.max(1, rightSeats);
+  const list = document.querySelector('#setup-summary-players');
+  document.querySelector('#setup-summary-table').style.gridRow = `2 / span ${sideRows}`;
+  list.replaceChildren();
+  players.forEach(({ name, avatar }, index) => {
+    const item = node('li');
+    item.append(avatarImage(avatar), node('span', name));
+    if (index === 0) {
+      item.style.gridArea = '1 / 2';
+    } else if (index <= rightSeats) {
+      item.style.gridArea = `${index + 1} / 3`;
+    } else if (players.length % 2 === 0 && index === rightSeats + 1) {
+      item.style.gridArea = `${sideRows + 2} / 2`;
+    } else {
+      item.style.gridArea = `${players.length - index + 1} / 1`;
+    }
+    list.append(item);
+  });
+  document.querySelector('#setup-summary-packages').textContent = packageCount;
+  document.querySelector('#setup-summary-spins').textContent = spinLimit;
+  document.querySelector('#setup-summary-first').textContent = `${players[0].name} börjar. Sedan går turen medurs. Alla startar med noll paket.`;
 }
 
 function renderSetup() {
@@ -22,24 +280,23 @@ function renderSetup() {
   document.querySelector('#play-screen').hidden = true;
   document.querySelector('#end-screen').hidden = true;
   document.querySelector('#setup-screen').hidden = false;
+  AudioManager.syncLobbyMusic(true);
   setupPanels.forEach((panel, index) => { document.querySelector(`#setup-${panel}`).hidden = index !== setupDraft.step; });
+  syncSantaFlight();
   document.querySelector('#setup-step').textContent = `Steg ${setupDraft.step + 1} av ${setupPanels.length}`;
   const title = document.querySelector('#setup-title');
   title.textContent = setupTitles[setupDraft.step];
-  document.querySelector('#setup-intro').textContent = ['Lite tur, några hemligheter och massor av julstämning.',
-    'Skriv namnen i den ordning ni sitter runt bordet.', 'Hur stor är årets pakethög?', 'Välj hur länge kvällens paketkamp ska pågå.', 'Ta en sista titt innan första snurret.'][setupDraft.step];
-  document.querySelector('#setup-names').value = setupDraft.names;
-  document.querySelector('#setup-package-count').value = setupDraft.packageCount;
-  document.querySelector('#setup-round-count').value = setupDraft.roundCount;
-  if (setupDraft.step === 4) {
-    const list = document.querySelector('#setup-summary-players');
-    list.replaceChildren();
-    setupNames().forEach(name => list.append(node('li', name)));
-    document.querySelector('#setup-summary-packages').textContent = setupDraft.packageCount;
-    document.querySelector('#setup-summary-spins').textContent = setupDraft.spinLimit;
-    document.querySelector('#setup-summary-first').textContent = `${setupNames()[0]} börjar. Alla startar med noll paket.`;
-  }
-  title.focus();
+  const intro = document.querySelector('#setup-intro');
+  intro.textContent = ['Lite tur, några hemligheter och massor av julstämning.',
+    'Lägg till minst två spelare, en i taget i sittordning medurs.', '', '', 'Ta en sista titt innan första snurret.'][setupDraft.step];
+  intro.hidden = !intro.textContent;
+  if (setupDraft.step === 1) renderSetupPlayers();
+  const countControl = setupDraft.step === 2 ? packageCount : setupDraft.step === 3 ? roundCount : null;
+  countControl?.restore();
+  if (setupDraft.step === 4) renderSetupSummary();
+  const focusTarget = countControl?.slider ?? title;
+  focusTarget.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function restoreSetup(draft) {
@@ -50,7 +307,9 @@ function restoreSetup(draft) {
 function startNewGameWizard() {
   if (getWheelSnapshot().motion) return;
   settingsDialog.close();
-  setupDraft = { stepsVersion: 2, step: 0, names: game.initialized ? game.players.join('\n') : '', packageCount: game.initialized ? String(game.total) : '', roundCount: '100', spinLimit: 100 };
+  const players = game.initialized ? game.players.map(name => ({ name, avatar: playerAvatar(game, name) })) : [];
+  setupDraft = { stepsVersion: 3, step: 0, players, playerName: '', avatar: 1,
+    packageCount: game.initialized ? String(game.total) : '', roundCount: '100', spinLimit: 100 };
   AudioManager.play('newGameSetup');
   renderSetup();
   saveSession();
@@ -70,57 +329,49 @@ document.querySelector('#setup-welcome-next').addEventListener('click', () => se
 ['players', 'packages', 'rounds', 'summary'].forEach((panel, index) => {
   document.querySelector(`#setup-${panel}-back`).addEventListener('click', () => setupStep(index));
 });
-for (const [selector, key] of [['#setup-names', 'names'], ['#setup-package-count', 'packageCount'], ['#setup-round-count', 'roundCount']]) {
-  document.querySelector(selector).addEventListener('input', event => {
-    event.target.setCustomValidity('');
-    setupDraft[key] = event.target.value;
-    saveSession();
-  });
+document.querySelector('#setup-player-name').addEventListener('input', event => {
+  document.querySelector('#setup-player-error').textContent = '';
+  setupDraft.playerName = event.target.value;
+  saveSession();
+});
+function addSetupPlayer() {
+  const input = document.querySelector('#setup-player-name');
+  const name = input.value.trim();
+  if (!name || name.length > 30 || setupDraft.players.some(player => player.name.toLocaleLowerCase('sv') === name.toLocaleLowerCase('sv'))) {
+    document.querySelector('#setup-player-error').textContent = 'Skriv ett unikt namn med högst 30 tecken.';
+    AudioManager.play('invalidInput');
+    input.focus();
+    return false;
+  }
+  setupDraft.players.push({ name, avatar: setupDraft.avatar });
+  setupDraft.playerName = '';
+  setupDraft.avatar = setupDraft.avatar % avatarLabels.length + 1;
+  AudioManager.play('newPlayer');
+  renderSetupPlayers();
+  input.focus();
+  saveSession();
+  return true;
 }
+
 document.querySelector('#setup-players').addEventListener('submit', event => {
   event.preventDefault();
-  setupDraft.names = document.querySelector('#setup-names').value;
-  const names = setupNames();
-  if (names.length < 2 || names.some(name => name.length > 30)
-    || new Set(names.map(name => name.toLocaleLowerCase('sv'))).size !== names.length) {
-    const input = document.querySelector('#setup-names');
-    input.setCustomValidity('Ange minst två unika namn, högst 30 tecken per namn.');
-    input.reportValidity();
+  addSetupPlayer();
+});
+document.querySelector('#setup-players-next').addEventListener('click', () => {
+  if (document.querySelector('#setup-player-name').value.trim() && !addSetupPlayer()) return;
+  if (setupDraft.players.length < 2) {
+    document.querySelector('#setup-player-error').textContent = 'Lägg till minst två spelare för att gå vidare.';
     AudioManager.play('invalidInput');
+    document.querySelector('#setup-player-name').focus();
     return;
   }
   setupStep(2);
 });
-document.querySelector('#setup-packages').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = document.querySelector('#setup-package-count');
-  const count = Number(input.value);
-  if (!Number.isInteger(count) || count < 1 || count > 999) {
-    input.setCustomValidity('Ange ett heltal mellan 1 och 999.');
-    input.reportValidity();
-    AudioManager.play('invalidInput');
-    return;
-  }
-  setupDraft.packageCount = String(count);
-  setupStep(3);
-});
-document.querySelector('#setup-rounds').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = document.querySelector('#setup-round-count');
-  const count = Number(input.value);
-  if (!Number.isInteger(count) || count < 1 || count > 10000) {
-    input.setCustomValidity('Ange ett heltal mellan 1 och 10000.');
-    input.reportValidity();
-    AudioManager.play('invalidInput');
-    return;
-  }
-  setupDraft.roundCount = String(count);
-  setupDraft.spinLimit = count;
-  setupStep(4);
-});
 document.querySelector('#setup-start').addEventListener('click', () => {
   if (setupDraft?.step !== 4) return;
-  resetGameSession(setupNames(), Number(setupDraft.packageCount), setupDraft.spinLimit);
+  const names = setupDraft.players.map(player => player.name);
+  const avatars = Object.fromEntries(setupDraft.players.map(({ name, avatar }) => [name, avatar]));
+  resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars);
   AudioManager.play('newGameStarted');
 });
 document.querySelector('#setup-cancel').addEventListener('click', () => {
@@ -132,12 +383,14 @@ document.querySelector('#setup-cancel').addEventListener('click', () => {
 
 function showGameResults() {
   if (setupDraft) return;
+  syncSantaFlight();
   wrappedPage = null;
   document.querySelector('#wrapped-screen').hidden = true;
   const summary = summarizeGame(game);
   document.querySelector('#play-screen').hidden = true;
   document.querySelector('#setup-screen').hidden = true;
   document.querySelector('#end-screen').hidden = false;
+  AudioManager.syncLobbyMusic(false);
   document.querySelector('#winner-title').textContent = summary.tied ? 'Delad julglädje – alla vann!' : summary.winners.length > 1 ? 'Grattis till storsegrarna!' : 'Grattis till storsegraren!';
   document.querySelector('#winner-names').textContent = summary.winners.join(', ');
   document.querySelector('#winner-count').textContent = `${summary.highest} paket ${summary.winners.length > 1 ? 'var' : 'att ta med hem'} 🎁`;

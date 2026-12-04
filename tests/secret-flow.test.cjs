@@ -2,7 +2,8 @@
 const { page } = require('./browser.cjs');
 function setup(names) {
   const p = page();
-  p.run(`initializePackages(game,36);updatePlayers(game,${JSON.stringify(names)});nextStart=followingPlayer(game);nextName=nextTurn(game,nextStart).player;renderPlayers();beginSecretMission();secretRevealDeadline=0;updateSecretCountdown();`);
+  p.run(`initializePackages(game,36);updatePlayers(game,${JSON.stringify(names)});nextStart=followingPlayer(game);nextName=nextTurn(game,nextStart).player;renderPlayers();beginSecretMission();`);
+  p.get('#secret-ready').click();
   p.get('#secret-read').click();
   p.get('#next').click();
   return p;
@@ -60,7 +61,8 @@ jumped.run("pendingEvent=createEventPlan(game,categories[0].events[27],'A');next
 jumped.get('#next').click();jumped.get('#event-confirm').click();jumped.get('#next').click();
 assert(jumped.get('#secret-assessment').open, 'Explicit jump completes bypassed participants');
 const simultaneous = setup(['A','B']);
-simultaneous.run('beginSecretMission();secretRevealDeadline=0;updateSecretCountdown()');
+simultaneous.run('beginSecretMission()');
+simultaneous.get('#secret-ready').click();
 simultaneous.get('#secret-read').click();
 assert(simultaneous.get('#secret-assessment').open, 'Reading a new secret also completes the older round');
 assert.equal(simultaneous.run('readySecretMission(game).owner'), 'A');

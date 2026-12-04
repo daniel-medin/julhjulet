@@ -16,9 +16,29 @@
     <script src="experience.js" defer></script>
     <script src="wrapped.js" defer></script>
     <script src="wheel.js" defer></script>
+    <script src="snowstorm.js" defer></script>
+    <script src="snow.js" defer></script>
   </head>
   <body>
     <main class="welcome">
+      <div id="snow-layer" aria-hidden="true" hidden></div>
+      <header id="room-header" class="room-header">
+        <span class="room-brand"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></span>
+        <h1 class="game-title"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></h1>
+        <div class="room-header-actions">
+          <strong id="active-room-code" hidden></strong>
+          <div class="header-actions">
+            <button id="room-badge" type="button" hidden></button>
+            <button id="manage-players" type="button">Spelare</button>
+            <button id="manage-packages" type="button">Paket</button>
+            <button id="manage-settings" type="button">Inställningar</button>
+          </div>
+          <div class="header-switches">
+            <button type="button" id="snow-toggle" role="switch" aria-checked="false">Snö</button>
+            <button type="button" id="sound-toggle" role="switch" aria-checked="true">Ljud</button>
+          </div>
+        </div>
+      </header>
       <section id="room-screen" class="experience-screen room-screen" aria-labelledby="room-title">
         <div class="room-pitch">
           <p class="eyebrow">Traditionen lever. Spelet har uppgraderat.</p>
@@ -30,9 +50,8 @@
         <div class="room-controls">
           <p class="eyebrow">Er kväll. Ert rum. Er julhistoria.</p>
           <h2>Samla gänget.</h2>
-          <p>Skapa ert julhjulsrum, få en kod och gör er redo att snurra igång julens huvudnummer.</p>
+          <p>Skapa ett rum för att börja. Spara rumskoden om ni vill fortsätta senare.</p>
           <button id="create-room" type="button" class="primary-action">Skapa rum ✨</button>
-          <div id="created-room" role="status" hidden><p>Rummet är klart! Er rumskod:</p><strong id="created-room-code"></strong><p>Skriv koden nedan för att gå in. Spara den till nästa gång!</p></div>
           <form id="join-room">
             <label for="room-code">Har ni redan en kod?</label>
             <div class="room-code-row"><input id="room-code" type="text" minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ab3xY7" required aria-describedby="room-code-help"><button type="submit" class="primary-action">Gå in →</button></div>
@@ -44,22 +63,18 @@
         </div>
       </section>
       <div id="play-screen" hidden>
-      <header>
-        <h1>Julhjulet</h1>
-        <div class="header-actions">
-          <button id="room-badge" type="button" hidden></button>
-          <button id="manage-players" type="button">Spelare</button>
-          <button id="manage-packages" type="button">Paket</button>
-          <button id="manage-settings" type="button">Inställningar</button>
-        </div>
-      </header>
       <section class="game-panel" aria-label="Julklappsspelet">
         <div class="game-info">
         <p class="eyebrow">Nu är det din tur</p>
-        <h2 id="player"><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
+        <h2 id="player"><img id="player-avatar" class="player-avatar" alt=""><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
         <p id="next-player" class="next-player"></p>
         <p id="package-status"></p>
         <p id="spin-progress">Spelsnurr: 0 / 100</p>
+        </div>
+        <div class="wheel">
+          <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
+          <span class="pointer" aria-hidden="true"></span>
+          <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
         </div>
         <div class="game-task">
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
@@ -73,11 +88,6 @@
         <p class="legend"><span>👍 Neutralt</span><span>🎁 Bra</span><span>☠ Dåligt</span><span>🕵 Hemligt</span></p>
         </div>
       </section>
-      <div class="wheel">
-        <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
-        <span class="pointer" aria-hidden="true"></span>
-        <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
-      </div>
       <nav class="turn-strip" aria-label="Spelare i turordning">
         <div id="turn-scroll" tabindex="0" aria-label="Spelarlistan, rulla i sidled för fler spelare">
           <ol id="turn-list"></ol>
@@ -86,6 +96,9 @@
       </nav>
       </div>
       <section id="setup-screen" class="experience-screen setup-screen" aria-labelledby="setup-title" hidden>
+        <div id="santa-flight" aria-hidden="true" hidden>
+          <div class="santa-sleigh"><img src="santa-sleigh.webp" alt=""></div>
+        </div>
         <p class="eyebrow">Julklappar · familj · lite juligt kaos</p>
         <p id="setup-step" class="step-label"></p>
         <h2 id="setup-title" tabindex="-1">Välkommen till Julhjulet!</h2>
@@ -96,29 +109,62 @@
           <button id="setup-welcome-next" type="button" class="primary-action">OK, nu kör vi!</button>
         </div>
         <form id="setup-players" hidden>
-          <label for="setup-names">Vilka spelare blir ni?</label>
-          <textarea id="setup-names" rows="6" maxlength="5000" required></textarea>
-          <p class="field-help">Ett namn per rad, i sittordning medurs. Minst två spelare.</p>
-          <div class="screen-actions"><button id="setup-players-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, vidare</button></div>
+          <label id="setup-player-label" for="setup-player-name">Spelare 1</label>
+          <input id="setup-player-name" type="text" maxlength="30" placeholder="Namn" autocomplete="off">
+          <fieldset class="setup-avatar-field">
+            <legend>Välj avatar</legend>
+            <div id="setup-avatars"></div>
+          </fieldset>
+          <button type="submit" class="primary-action">Lägg till spelare</button>
+          <ol id="setup-player-list" aria-label="Spelare i turordning"></ol>
+          <p id="setup-player-error" class="field-help" role="status"></p>
+          <div class="screen-actions"><button id="setup-players-back" type="button">Tillbaka</button><button id="setup-players-next" type="button" class="primary-action">Klart, vidare</button></div>
         </form>
         <form id="setup-packages" hidden>
-          <label for="setup-package-count">Hur många paket har ni i mitten av bordet?</label>
-          <input id="setup-package-count" type="number" min="1" max="999" step="1" required>
-          <p class="field-help">Alla paket börjar i mitten. Spelarna börjar med noll paket.</p>
+          <label for="setup-package-slider">Hur många paket har ni i mitten av bordet?</label>
+          <div class="setup-count-display" aria-hidden="true">
+            <strong id="setup-package-total"></strong>
+            <div id="setup-package-pile"></div>
+            <span id="setup-package-extra"></span>
+          </div>
+          <div class="setup-count-row">
+            <button type="button" id="setup-package-minus" aria-label="Minska antalet paket">−</button>
+            <input id="setup-package-slider" class="setup-count-slider" type="range" min="1" max="60" step="1" value="12" aria-describedby="setup-package-remote">
+            <button type="button" id="setup-package-plus" aria-label="Öka antalet paket">+</button>
+          </div>
+          <label class="setup-count-exact" for="setup-package-count">Exakt antal
+            <input id="setup-package-count" class="setup-count-number" type="number" min="1" max="999" step="1" required>
+          </label>
+          <p class="field-help" id="setup-package-remote">På TV: använd vänster och höger, eller håll inne OK för att bläddra. Tryck kort på OK för att gå vidare.</p>
           <div class="screen-actions"><button id="setup-packages-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, vidare</button></div>
         </form>
         <form id="setup-rounds" hidden>
-          <label for="setup-round-count">Hur många rundor vill ni spela?</label>
-          <input id="setup-round-count" type="number" min="1" max="10000" step="1" value="100" required aria-describedby="setup-round-recommendation setup-round-help">
-          <p id="setup-round-recommendation" class="round-recommendation">🎄 Vi rekommenderar 100 rundor för 10 personer – lagom med tid för paketkaos och revansch!</p>
-          <p id="setup-round-help" class="field-help">En runda här är ett vanligt spelsnurr för en spelare. 100 rundor på 10 personer blir ungefär 10 snurr var. Belöningssnurr räknas inte.</p>
+          <label for="setup-round-slider">Antal rundor</label>
+          <div class="setup-count-display" aria-hidden="true">
+            <strong id="setup-round-total"></strong>
+            <div class="setup-round-wheelframe"><div id="setup-round-wheel"></div></div>
+          </div>
+          <div class="setup-count-row">
+            <button type="button" id="setup-round-minus" aria-label="Minska antalet rundor">−</button>
+            <input id="setup-round-slider" class="setup-count-slider" type="range" min="1" max="200" step="1" value="100" aria-describedby="setup-round-remote setup-round-help">
+            <button type="button" id="setup-round-plus" aria-label="Öka antalet rundor">+</button>
+          </div>
+          <label class="setup-count-exact" for="setup-round-count">Exakt antal
+            <input id="setup-round-count" class="setup-count-number" type="number" min="1" max="10000" step="1" value="100" required>
+          </label>
+          <p id="setup-round-help" class="field-help">Vi rekommenderar 100 rundor för 10 spelare. Det blir ungefär 10 snurr var. Belöningssnurr räknas inte.</p>
+          <p id="setup-round-remote" class="field-help">På TV: använd vänster och höger, eller håll inne OK för att bläddra. Tryck kort på OK för att gå vidare.</p>
           <div class="screen-actions"><button id="setup-rounds-back" type="button">Tillbaka</button><button type="submit" class="primary-action">OK, visa sammanfattning</button></div>
         </form>
         <div id="setup-summary" hidden>
-          <div class="setup-summary-grid">
-            <div><p class="eyebrow">Spelarna i turordning</p><ol id="setup-summary-players"></ol></div>
-            <div class="setup-facts"><p><strong id="setup-summary-packages"></strong> paket i mitten</p><p><strong id="setup-summary-spins"></strong> spelsnurr</p><p id="setup-summary-first"></p></div>
+          <div class="setup-seating">
+            <div id="setup-summary-table" class="setup-summary-table">
+              <p><strong id="setup-summary-packages"></strong> paket i mitten</p>
+              <p><strong id="setup-summary-spins"></strong> spelsnurr</p>
+            </div>
+            <ol id="setup-summary-players" role="list" aria-label="Sittordning medurs runt bordet"></ol>
           </div>
+          <p id="setup-summary-first" class="field-help"></p>
           <div class="screen-actions"><button id="setup-summary-back" type="button">Tillbaka</button><button id="setup-start" type="button" class="primary-action">STARTA SPELET!</button></div>
         </div>
         <button id="setup-cancel" type="button" class="quiet-action">Avbryt nytt spel</button>
@@ -223,7 +269,7 @@
       <dialog id="secret-dialog" aria-labelledby="secret-title">
         <h2 id="secret-title">HEMLIGT UPPDRAG</h2>
         <p id="secret-prompt">Alla andra tittar bort!</p>
-        <p id="secret-countdown" aria-live="off">10</p>
+        <button id="secret-ready" type="button">Okej, ingen tittar. Jag är redo för uppdraget!</button>
         <p id="secret-description" hidden></p>
         <button id="secret-read" type="button" hidden>Jag har läst – dölj uppdraget</button>
       </dialog>

@@ -185,8 +185,7 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
         continue;
       }
       if (p.get('#secret-dialog').open) {
-        p.clock.value += 10000;
-        p.run('updateSecretCountdown()');
+        p.get('#secret-ready').click();
         assert(!p.get('#secret-read').hidden);
         noteCompleted(current.game.current);
         p.get('#secret-read').click();

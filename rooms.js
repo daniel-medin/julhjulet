@@ -52,10 +52,14 @@ const RoomManager = {
     return code;
   },
 
-  enter(raw) {
+  enter(raw, created = false) {
     const code = raw.trim();
     if (!/^[A-Za-z0-9]{6}$/.test(code)) throw new Error('Ange exakt sex bokstäver och siffror. Stora och små bokstäver måste stämma.');
     if (!this.catalog().rooms.some(room => room.code === code)) throw new Error('Rummet hittades inte i den här webbläsaren. Kontrollera koden, även stora och små bokstäver.');
+    try {
+      const musicTime = AudioManager.music?.currentTime ?? AudioManager.lobbyMusicPosition;
+      sessionStorage.setItem('julhjulet.room-arrival', JSON.stringify({ code, created, musicTime }));
+    } catch { /* Ljudet är valfritt. */ }
     window.location.hash = `room=${code}`;
     window.location.reload();
   },
@@ -81,22 +85,13 @@ function roomError(error) {
   AudioManager.play('invalidInput');
 }
 
-function showCreatedRoom(code) {
-  document.querySelector('#created-room').hidden = false;
-  document.querySelector('#created-room-code').textContent = code;
-  document.querySelector('#room-error').textContent = '';
-  document.querySelector('#room-code').value = '';
-  document.querySelector('#room-code').focus();
-  AudioManager.play('roomCreated');
-}
-
 function showRoomLanding() {
   for (const id of ['play-screen', 'setup-screen', 'end-screen', 'wrapped-screen']) document.querySelector(`#${id}`).hidden = true;
   document.querySelector('#room-screen').hidden = false;
   document.querySelector('#room-error').textContent = RoomManager.error;
   document.querySelector('#recover-legacy').hidden = !savedSession;
-  document.querySelector('#created-room').hidden = true;
   document.querySelector('#room-title').focus();
+  AudioManager.syncLobbyMusic(true);
 }
 
 function leaveRoom() {
@@ -106,18 +101,17 @@ function leaveRoom() {
 }
 
 document.querySelector('#create-room').addEventListener('click', () => {
-  try { showCreatedRoom(RoomManager.create()); } catch (error) { roomError(error); }
+  try { RoomManager.enter(RoomManager.create(), true); } catch (error) { roomError(error); }
 });
 document.querySelector('#join-room').addEventListener('submit', event => {
   event.preventDefault();
   try {
     RoomManager.enter(document.querySelector('#room-code').value);
-    AudioManager.play('roomJoined');
   } catch (error) { roomError(error); }
 });
 document.querySelector('#recover-legacy').addEventListener('click', () => {
   if (!savedSession) return;
-  try { showCreatedRoom(RoomManager.create(savedSession)); } catch (error) { roomError(error); }
+  try { RoomManager.enter(RoomManager.create(savedSession), true); } catch (error) { roomError(error); }
 });
 document.querySelector('#leave-room').addEventListener('click', leaveRoom);
 document.querySelector('#room-badge').addEventListener('click', () => openSettings());
