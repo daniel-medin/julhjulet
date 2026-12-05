@@ -5,6 +5,7 @@
   const context = canvas.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const frameInterval = 1000 / 30 - 1;
+  const maxCanvasWidth = document.documentElement.dataset.tv === 'tizen' ? 960 : 1440;
   let flakes = [];
   let frameId = null;
   let previousTime = null;
@@ -20,7 +21,7 @@
     width = window.innerWidth;
     height = window.innerHeight;
     // Små flingor behöver inte samma pixeltäthet som skärmen på en 4K-TV.
-    const scale = Math.min(1, 1440 / width);
+    const scale = Math.min(1, maxCanvasWidth / width);
     canvas.width = Math.ceil(width * scale);
     canvas.height = Math.ceil(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);

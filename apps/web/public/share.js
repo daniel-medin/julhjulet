@@ -65,7 +65,7 @@
       const bytes = new TextEncoder().encode(JSON.stringify({ type, intro, rows }));
       const code = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))
         .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-      const url = new URL('share.html', location.href);
+      const url = new URL('share.html', document.documentElement.dataset.shareBase || location.href);
       url.hash = code;
       shareData = { title, text: title, url: url.href };
       document.querySelector('#share-title').textContent = wrapped ? 'Dela Wrapped' : 'Dela resultatet';

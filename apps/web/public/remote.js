@@ -16,8 +16,12 @@
     markerToggle?.setAttribute('aria-checked', String(enabled));
   }
 
-  setMarker(false);
-  try { setMarker(localStorage.getItem(markerPreference) === 'on'); } catch { /* Markören fungerar utan lagring. */ }
+  const defaultMarker = root.dataset.tv === 'tizen';
+  setMarker(defaultMarker);
+  try {
+    const preference = localStorage.getItem(markerPreference);
+    if (preference !== null) setMarker(preference === 'on');
+  } catch { /* Markören fungerar utan lagring. */ }
   markerToggle?.addEventListener('click', () => {
     const enabled = root.dataset.remoteMarker !== 'on';
     setMarker(enabled);
@@ -79,8 +83,10 @@
       delete root.dataset.remoteNavigation;
       return;
     }
-    const direction = directions[event.key];
-    const confirm = event.key === ' ' || event.key === 'Enter' || event.key === 'Select';
+    const key = event.key && event.key !== 'Unidentified' ? event.key
+      : { 13: 'Enter', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' }[event.keyCode];
+    const direction = directions[key];
+    const confirm = key === ' ' || key === 'Enter' || key === 'Select';
     if ((!direction && !confirm) || event.defaultPrevented || event.isComposing
       || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 

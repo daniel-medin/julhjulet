@@ -54,6 +54,18 @@ async function checkScreens() {
   check('board');
   const wheelBox = document.querySelector('.wheel').getBoundingClientRect();
   if (Math.abs(wheelBox.width - wheelBox.height) > 1 || wheelBox.right > innerWidth + 1) throw new Error('Wheel must fit and stay circular');
+  if (innerWidth > 1100 && innerHeight >= 680 && innerWidth > innerHeight) {
+    const board = document.querySelector('#play-screen').getBoundingClientRect();
+    const card = document.querySelector('#turn-list li').getBoundingClientRect();
+    if (board.width !== innerWidth ||
+        Math.abs(wheelBox.x + wheelBox.width / 2 - innerWidth / 2) > 1 ||
+        Math.abs(wheelBox.y + wheelBox.height / 2 - innerHeight / 2) > 1) {
+      throw new Error('The board must have full width and the wheel must be centered in the viewport');
+    }
+    if (card.width > 220 || Math.abs((card.top - wheelBox.bottom) - (innerHeight - card.bottom)) > 1) {
+      throw new Error('The player cards must be compact and centered in the space below the wheel');
+    }
+  }
   const detailsButton = document.querySelector('#show-event-details');
   const menuToggle = document.querySelector('#header-menu-toggle');
   const compact = innerWidth <= 600;

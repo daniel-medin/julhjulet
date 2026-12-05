@@ -23,6 +23,7 @@
     stopBad: 'sounds/wheel-stop-horror.mp3',
     stopSecret: 'sounds/wheel-stop-spy.mp3',
     missionReady: 'sounds/click.mp3',
+    missionGlitch: 'sounds/mission-glitch.mp3',
     fallbackMission: 'sounds/open.mp3',
     eventConfirmed: 'sounds/confirm.mp3',
     packagesChanged: 'sounds/gift.mp3',

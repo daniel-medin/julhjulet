@@ -5,7 +5,7 @@ Julhjulet är ett julklappsspel. Varje plattform får en egen appmapp, med egna 
 | Plattform | App | Status |
 | --- | --- | --- |
 | Webb | [`apps/web/`](apps/web/README.md) | Spelbar på [GitHub Pages](https://daniel-medin.github.io/julhjulet/) |
-| Samsung TV | `apps/tizen/` | Planerad |
+| Samsung TV | [`apps/tizen/`](apps/tizen/README.md) | Testversion för utvecklarläge |
 | iOS | `apps/ios/` | Planerad |
 
 [Spellogiken](logik.md) beskriver reglerna som plattformarna ska kunna följa. Webbappens kod och resurser ligger i [`apps/web/public/`](apps/web/public/), med tester och rapporter bredvid.

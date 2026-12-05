@@ -94,6 +94,21 @@ h1 {
   pointer-events: none;
 }
 
+[data-tv="tizen"] .wheel {
+  isolation: isolate;
+  transform: translateZ(0);
+  border-radius: 50%;
+  box-shadow: 0 12px 32px #0006;
+}
+
+[data-tv="tizen"] :is(#wheel, .pointer) { will-change: transform; }
+[data-tv="tizen"] #wheel { box-shadow: none; }
+[data-tv="tizen"] .pointer { filter: none; }
+[data-tv="tizen"] .wheel-action {
+  transform: translateZ(0);
+  transition: none;
+}
+
 .wheel-action {
   --button-face: radial-gradient(ellipse at 34% 20%, #508d68, #235a41 48%, #103728 82%);
   --button-rim: linear-gradient(145deg, #fff2c6 8%, #d9a74f 42%, #85602c 64%, #f5d992 87%);
@@ -925,4 +940,45 @@ dialog button { min-width: 44px; }
   .room-code-row { flex-wrap: wrap; }
   .room-code-row input { flex-basis: 100%; }
   .room-code-row button { width: 100%; }
+}
+
+@media (min-width: 1101px) and (min-height: 680px) and (orientation: landscape) {
+  .welcome:has(> #play-screen:not([hidden])) {
+    --page-width: 100%;
+    --page-gutter: 3vw;
+    --wheel-size: min(42vw, 64svh);
+    --wheel-side-space: calc((100svh - var(--wheel-size)) / 2);
+  }
+
+  .welcome:has(> #play-screen:not([hidden])) .room-header {
+    min-height: var(--wheel-side-space);
+    align-content: start;
+    padding-block: 2.5svh 0;
+  }
+
+  #play-screen {
+    grid-template-rows: var(--wheel-size) var(--wheel-side-space);
+    gap: 0 clamp(20px, 2.5vw, 48px);
+    padding-block: 0;
+  }
+
+  :is(.game-info, .game-task) {
+    width: min(100%, clamp(210px, 16vw, 300px));
+    padding-inline: 0;
+  }
+
+  .game-info { justify-self: end; }
+  .game-task { justify-self: start; }
+
+  .turn-strip { margin-block-start: 6px; } /* Kompenserar för utrymmet till rullisten. */
+  #turn-list {
+    grid-auto-columns: clamp(140px, 12vw, 220px);
+    justify-content: safe center;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1350px) and (min-height: 680px) and (orientation: landscape) {
+  .welcome:has(> #play-screen:not([hidden])) .game-title img { width: 144px; }
+  .welcome:has(> #play-screen:not([hidden])) :is(.room-header-actions, .header-actions, .header-switches) { gap: 8px; }
+  .welcome:has(> #play-screen:not([hidden])) .header-actions button { padding-inline: 8px; font-size: 15px; }
 }

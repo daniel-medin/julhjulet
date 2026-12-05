@@ -111,7 +111,7 @@ function setupCount({ name, key, initial, sliderLimit, max, label, animate, next
   });
   slider.addEventListener('input', () => choose(Number(slider.value)));
   slider.addEventListener('keydown', event => {
-    if (event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select') return;
+    if (event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select' && event.keyCode !== 13) return;
     event.preventDefault();
     if (event.repeat || holdTimer !== null) return;
     holdChanged = false;
@@ -123,7 +123,7 @@ function setupCount({ name, key, initial, sliderLimit, max, label, animate, next
     }, 450);
   });
   slider.addEventListener('keyup', event => {
-    if ((event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select') || holdTimer === null) return;
+    if ((event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select' && event.keyCode !== 13) || holdTimer === null) return;
     event.preventDefault();
     stopHold();
     if (!holdChanged) form.requestSubmit();

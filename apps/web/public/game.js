@@ -342,6 +342,7 @@ function revealEventText() {
   const start = performance.now();
   let lastFrame = -1;
   eventReveal.hidden = false;
+  AudioManager.play('missionGlitch', { strength: 0.55 });
 
   function revealFrame(now) {
     const elapsed = Math.max(0, now - start);
