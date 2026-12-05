@@ -760,7 +760,6 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 #join-room #room-code-help { margin: 8px 0 0; font-size: 13px; }
 #room-error { margin: 10px 0; color: #ffd4a3; max-height: 60px; overflow: auto; }
 #room-error:empty { display: none; }
-.room-controls .quiet-room-action { padding: 8px 0; border: 0; text-decoration: underline; font-size: 14px; }
 .room-controls .room-local-note { margin: 12px 0 0; color: #b8cdbd; font-size: 13px; }
 #leave-room { margin-top: 14px; }
 

@@ -2,7 +2,6 @@
 const RoomManager = {
   enabled: Boolean(window.location),
   catalogKey: 'julhjulet.rooms.v1',
-  legacyKey: GameStorage.key,
   code: null,
   error: '',
 
@@ -35,7 +34,7 @@ const RoomManager = {
     throw new Error('Kunde inte skapa en rumskod. Försök igen.');
   },
 
-  create(session = null) {
+  create() {
     const catalog = this.catalog();
     let code;
     for (let attempt = 0; attempt < 100; attempt++) {
@@ -46,7 +45,6 @@ const RoomManager = {
       }
     }
     if (!code) throw new Error('Kunde inte hitta en ledig rumskod. Försök igen.');
-    if (session) localStorage.setItem(this.sessionKey(code), JSON.stringify(session));
     catalog.rooms.push({ code, createdAt: Date.now() });
     localStorage.setItem(this.catalogKey, JSON.stringify(catalog));
     return code;
@@ -89,7 +87,6 @@ function showRoomLanding() {
   for (const id of ['play-screen', 'setup-screen', 'end-screen', 'wrapped-screen']) document.querySelector(`#${id}`).hidden = true;
   document.querySelector('#room-screen').hidden = false;
   document.querySelector('#room-error').textContent = RoomManager.error;
-  document.querySelector('#recover-legacy').hidden = !savedSession;
   document.querySelector('#room-title').focus();
   AudioManager.syncLobbyMusic(true);
 }
@@ -108,9 +105,5 @@ document.querySelector('#join-room').addEventListener('submit', event => {
   try {
     RoomManager.enter(document.querySelector('#room-code').value);
   } catch (error) { roomError(error); }
-});
-document.querySelector('#recover-legacy').addEventListener('click', () => {
-  if (!savedSession) return;
-  try { RoomManager.enter(RoomManager.create(savedSession), true); } catch (error) { roomError(error); }
 });
 document.querySelector('#leave-room').addEventListener('click', leaveRoom);

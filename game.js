@@ -1,5 +1,5 @@
 ﻿const game = createGame();
-const savedSession = GameStorage.load();
+const savedSession = RoomManager.enabled && !RoomManager.code ? null : GameStorage.load();
 let restoringSession = false;
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');

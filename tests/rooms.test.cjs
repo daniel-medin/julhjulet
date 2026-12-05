@@ -69,17 +69,16 @@ p=page({rooms:true,storage:p.storage,hash:'#room=XXXXXX'});
 assert.equal(p.run('RoomManager.code'),null);
 assert.equal(p.get('#room-screen').hidden,false);
 assert(p.get('#room-error').textContent);
-// Existing single-session saves can be copied into a room without removing the original.
+// The landing screen and newly created rooms ignore older saves without a room code.
 let old=page();old.run("resetGameSession(['Old','Friend'],25);game.current='Friend';saveSession()");
 const legacy=old.storage.get('julhjulet.session.v1');
 p=page({rooms:true,storage:old.storage});
-assert.equal(p.get('#recover-legacy').hidden,false);
-p.get('#recover-legacy').click();
-assert(p.sandbox.window.location.reloaded, 'Importing opens the new room immediately');
-const imported=p.sandbox.window.location.hash.slice('room='.length);
+assert.equal(p.run('savedSession'), null);
+p.get('#create-room').click();
+const freshCode=p.sandbox.window.location.hash.slice('room='.length);
+p=page({rooms:true,storage:p.storage,hash:`#room=${freshCode}`});
+assert.equal(p.run('setupDraft.players.length'), 0);
 assert.equal(p.storage.get('julhjulet.session.v1'),legacy);
-p=page({rooms:true,storage:p.storage,hash:`#room=${imported}`});
-assert.equal(p.run('game.current'),'Friend');assert.equal(p.run('game.total'),25);
 // Storage failures and malformed catalogues cannot pretend to create rooms.
 p=page({rooms:true,storageBlocked:true});p.get('#create-room').click();
 assert(p.get('#room-error').textContent);assert(!p.sandbox.window.location.reloaded);
@@ -91,4 +90,4 @@ assert(p.get('#room-error').textContent);
 p=page({rooms:true});
 p.run("localStorage.setItem(RoomManager.catalogKey,JSON.stringify({version:1,rooms:[{code:'Ab3xY7',createdAt:1}]}));let calls=0;RoomManager.randomCode=()=>++calls===1?'Ab3xY7':'Xy4pQ8'");
 p.get('#create-room').click();assert.equal(p.sandbox.window.location.hash,'room=Xy4pQ8');
-console.log('OK: Room gate, mixed six-character codes, validation/case sensitivity, collisions, separate saves, reload/leave/reset, legacy import and blocked/corrupt storage.');
+console.log('OK: Room gate, mixed six-character codes, validation/case sensitivity, collisions, separate saves, reload/leave/reset and blocked/corrupt storage.');
