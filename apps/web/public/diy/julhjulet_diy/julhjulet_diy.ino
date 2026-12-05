@@ -1,9 +1,11 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include <Wire.h>
+#include <esp_random.h>
 
 const char* WIFI_NAME = "Ditt nätverksnamn";
 const char* WIFI_PASSWORD = "Ditt lösenord";
+const char* GAME_ORIGIN = "https://daniel-medin.github.io";
 constexpr int FIELD_ONE_CENTER = 0;  // 0–4095. Läs av raw med fält 1 vid flärpen.
 constexpr bool REVERSE = false;
 constexpr int STEPS = 4096;
@@ -17,6 +19,7 @@ int restingAngle = -1;
 int stableAngle = -1;
 int landedField = 0;
 unsigned int spin = 0;
+uint32_t bootId = 0;
 unsigned long stableSince = 0;
 unsigned long lastSample = 0;
 bool moving = false;
@@ -49,23 +52,49 @@ int fieldAt(int angle) {
   return ((normalized * FIELD_COUNT + STEPS / 2) / STEPS) % FIELD_COUNT + 1;
 }
 
+bool allowGameOrigin() {
+  const String origin = server.header("Origin");
+  if (origin.isEmpty()) return true;  // Direktbesök på /status från samma nätverk.
+  if (origin != GAME_ORIGIN && origin != "http://localhost" && origin != "http://127.0.0.1"
+      && !origin.startsWith("http://localhost:") && !origin.startsWith("http://127.0.0.1:")) return false;
+  server.sendHeader("Access-Control-Allow-Origin", origin);
+  server.sendHeader("Vary", "Origin");
+  return true;
+}
+
 void sendStatus() {
-  char json[192];
+  if (!allowGameOrigin()) {
+    server.send(403, "application/json", "{\"error\":\"Origin not allowed\"}");
+    return;
+  }
+  server.sendHeader("Cache-Control", "no-store");
+  char json[224];
   if (raw < 0) {
     server.send(503, "application/json", "{\"error\":\"Check the AS5600 wiring and magnet position\"}");
     return;
   }
   snprintf(json, sizeof(json),
-           "{\"raw\":%d,\"angle\":%.1f,\"field\":%d,\"moving\":%s,\"landedField\":%d,\"spin\":%u}",
-           raw, raw * 360.0 / STEPS, fieldAt(raw), moving ? "true" : "false", landedField, spin);
-  server.sendHeader("Cache-Control", "no-store");
+           "{\"raw\":%d,\"angle\":%.1f,\"field\":%d,\"moving\":%s,\"landedField\":%d,\"spin\":%u,\"boot\":%lu}",
+           raw, raw * 360.0 / STEPS, fieldAt(raw), moving ? "true" : "false", landedField, spin,
+           static_cast<unsigned long>(bootId));
   server.send(200, "application/json", json);
 }
 
 void setup() {
   Serial.begin(115200);
   Wire.begin(4, 5);
+  const char* headers[] = {"Origin"};
+  server.collectHeaders(headers, 1);
   server.on("/status", HTTP_GET, sendStatus);
+  server.on("/status", HTTP_OPTIONS, []() {
+    if (!allowGameOrigin()) {
+      server.send(403);
+      return;
+    }
+    server.sendHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    server.sendHeader("Access-Control-Allow-Private-Network", "true");
+    server.send(204);
+  });
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
   Serial.println("Ansluter till Wi-Fi …");
@@ -73,6 +102,7 @@ void setup() {
 
 void loop() {
   if (!serverStarted && WiFi.status() == WL_CONNECTED) {
+    bootId = esp_random();
     server.begin();
     serverStarted = true;
     Serial.print("Testadress: http://");

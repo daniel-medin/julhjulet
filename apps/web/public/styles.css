@@ -159,6 +159,26 @@ h1 {
   text-shadow: none;
 }
 
+.wheel[data-source="physical"] {
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--wheel-size));
+  height: auto;
+  min-height: 9rem;
+  margin: 0;
+  text-align: center;
+}
+.wheel[data-source="physical"]::after,
+.wheel[data-source="physical"] :is(canvas, .pointer, #spin) { display: none; }
+.wheel[data-source="physical"] #next {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: .8em 2em;
+  border-radius: 12px;
+}
+#physical-wheel-status { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); }
+
 #spin:disabled {
   --button-face: radial-gradient(ellipse at 34% 20%, #bf5348, #8b2725 55%, #541515);
   --button-rim: linear-gradient(145deg, #f5c99b 8%, #cb754b 42%, #79362a 64%, #e6a674 87%);
@@ -446,7 +466,8 @@ dialog input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #e7c9
 .experience-screen button.primary-action { background: #e7c982; color: #123c31; }
 .experience-screen button:focus-visible, .experience-screen input:focus-visible, .experience-screen textarea:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .screen-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
-.welcome-gifts { margin: 20px 0; font-size: 84px; letter-spacing: 16px; }
+.welcome-gifts { display: flex; justify-content: center; gap: .55em; margin: 20px 0; font-size: 84px; }
+.welcome-gifts img { width: 1em; height: 1em; }
 #setup-welcome p { max-width: 780px; margin: 24px auto 32px; font: 25px/1.5 Arial, sans-serif; }
 .experience-screen label { display: block; margin-bottom: 12px; font: bold 21px Arial, sans-serif; }
 .experience-screen textarea, .experience-screen input { padding: 12px 16px; border: 1px solid #e7c982; border-radius: 7px; background: #08281e; color: #fff8e9; font: 23px/1.35 Arial, sans-serif; }
@@ -617,6 +638,17 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 .setup-screen :is(input, textarea) { margin-inline: auto; }
 .setup-screen .screen-actions { justify-content: center; }
 .setup-screen .quiet-action { padding-inline: 16px; }
+.physical-setup {
+  max-width: 38rem;
+  margin: 1.5rem auto 0;
+  text-align: left;
+}
+.physical-setup a { color: #e7c982; }
+.physical-connection { margin-block: 1rem; }
+.physical-connection label { display: block; margin-bottom: .35rem; }
+.physical-connection input { width: 100%; }
+.physical-connection .field-help:empty { display: none; }
+.setup-screen .physical-connection .screen-actions { justify-content: flex-start; }
 .experience-screen #setup-player-name { width: min(100%, 360px); font-size: 24px; }
 .setup-avatar-field { min-width: 0; max-width: 600px; margin: 18px auto; padding: 0; border: 0; }
 .setup-avatar-field legend { margin-bottom: 10px; font: bold 16px Arial, sans-serif; color: #e7c982; }
@@ -936,7 +968,7 @@ dialog button { min-width: 44px; }
   #result, #event-reveal { font-size: 23px; }
   .screen-intro { font-size: 20px; }
   #setup-welcome p { font-size: 21px; }
-  .welcome-gifts { font-size: 56px; letter-spacing: 8px; }
+  .welcome-gifts { font-size: 56px; }
   .experience-screen button { padding: 12px 16px; font-size: 17px; }
   .experience-screen label { font-size: 19px; }
   #wrapped-cards { --wrapped-card-width: calc((100% - 16px) / 2); }

@@ -38,6 +38,9 @@ runInBrowser(async ({ page, evaluate }) => {
   assert.equal(await focused(), 'setup-welcome-next');
   await press(' ');
   await press('ArrowDown');
+  assert.equal(await focused(), 'setup-wheel-no');
+  await press(' ');
+  await press('ArrowDown');
   assert.equal(await focused(), 'setup-player-name');
   await page('Input.insertText', { text: 'Anna Maria' });
   await press('ArrowDown');
@@ -97,6 +100,7 @@ runInBrowser(async ({ page, evaluate }) => {
   assert.equal(await focused(), 'spin');
 
   await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   await focus('header-menu-toggle');
   await press(' ');
   assert(await evaluate('headerMenuOpen'));

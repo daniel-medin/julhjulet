@@ -12,6 +12,7 @@
     <script src="game-state.js" defer></script>
     <script src="storage.js" defer></script>
     <script src="rooms.js" defer></script>
+    <script src="physical-wheel.js" defer></script>
     <script src="audio.js" defer></script>
     <script src="turn-lines.js" defer></script>
     <script src="turn-headings.js" defer></script>
@@ -81,7 +82,7 @@
         <p id="package-status"></p>
         <p id="spin-progress">Spelsnurr: 0 / 100</p>
         </div>
-        <div class="wheel">
+        <div class="wheel" id="wheel-stage">
           <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
           <span class="pointer" aria-hidden="true"></span>
           <button id="spin" class="wheel-action" type="button" aria-label="Snurra julhjulet" data-remote-start>
@@ -89,6 +90,7 @@
             <span class="spin-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></span>
           </button>
           <button id="next" class="wheel-action" type="button" data-remote-start disabled>Nästa</button>
+          <p id="physical-wheel-status" role="status" tabindex="-1" hidden></p>
         </div>
         <div class="game-task">
         <p id="spin-comment"></p>
@@ -121,9 +123,35 @@
         <h2 id="setup-title" tabindex="-1">Välkommen till Julhjulet!</h2>
         <p id="setup-intro" class="screen-intro"></p>
         <div id="setup-welcome">
-          <div class="welcome-gifts" aria-hidden="true">🎁 ✨ 🎁</div>
+          <div class="welcome-gifts" aria-hidden="true">
+            <img src="wheel-icons/gift.png" alt="" width="84" height="84">
+            <img src="wheel-icons/sparkles.png" alt="" width="84" height="84">
+            <img src="wheel-icons/gift.png" alt="" width="84" height="84">
+          </div>
           <p>Samla gänget, lägg julklapparna på bordet och gör er redo för en jul med oväntade vändningar.</p>
           <button id="setup-welcome-next" type="button" class="primary-action" data-remote-start>OK, nu kör vi!</button>
+        </div>
+        <div id="setup-wheel-choice" class="physical-setup" hidden>
+          <p>Har ni byggt ett eget Julhjul? Snurra det riktiga hjulet, så visar spelet turordning och uppdrag på skärmen. ESP32:n och webbläsaren behöver nå varandra på samma lokala nätverk.</p>
+          <p><a href="diy/" target="_blank" rel="noopener">Så fungerar det · Bygg ditt eget Julhjul ↗</a></p>
+          <div class="screen-actions">
+            <button id="setup-wheel-back" type="button">Tillbaka</button>
+            <button id="setup-wheel-no" type="button" class="primary-action" data-remote-start>Nej, fortsätt med webbhjulet</button>
+            <button id="setup-wheel-yes" type="button">Ja, anslut mitt hjul</button>
+          </div>
+        </div>
+        <div id="setup-physical" class="physical-setup" hidden>
+          <form id="setup-physical-form" class="physical-connection">
+            <label for="setup-physical-address">Hjulets lokala adress</label>
+            <input id="setup-physical-address" type="text" placeholder="192.168.1.42" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required data-remote-start aria-describedby="setup-physical-help setup-physical-feedback">
+            <p id="setup-physical-help" class="field-help">Adressen skrivs ut i Arduino IDE:s seriella monitor. Ställ gärna fält 1 vid flärpen och testa att spelet visar samma fält.</p>
+            <p id="setup-physical-feedback" class="field-help" role="status"></p>
+            <div class="screen-actions">
+              <button id="setup-physical-back" type="button">Tillbaka</button>
+              <button id="setup-physical-test" type="button">Testa anslutning</button>
+              <button type="submit" class="primary-action">Fortsätt med fysiskt hjul</button>
+            </div>
+          </form>
         </div>
         <form id="setup-players" hidden>
           <label id="setup-player-label" for="setup-player-name">Spelare 1</label>
@@ -182,6 +210,7 @@
             <ol id="setup-summary-players" role="list" aria-label="Sittordning medurs runt bordet"></ol>
           </div>
           <p id="setup-summary-first" class="field-help"></p>
+          <p id="setup-summary-physical" class="field-help" hidden>Ni spelar med det fysiska Julhjulet.</p>
           <div class="screen-actions"><button id="setup-summary-back" type="button">Tillbaka</button><button id="setup-start" type="button" class="primary-action" data-remote-start>STARTA SPELET!</button></div>
         </div>
         <button id="setup-cancel" type="button" class="quiet-action">Avbryt nytt spel</button>
@@ -241,6 +270,12 @@
             <button type="submit">Spara</button>
           </div>
           <p>Belöningssnurr och manuella överhoppningar räknas inte. Vid gränsen bedöms kvarvarande hemliga uppdrag och sedan avslutas spelet.</p>
+        </form>
+        <form id="physical-settings" class="physical-connection" hidden>
+          <label for="physical-settings-address">Det fysiska hjulets adress</label>
+          <input id="physical-settings-address" type="text" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="physical-settings-feedback">
+          <p id="physical-settings-feedback" class="field-help" role="status"></p>
+          <button type="submit">Spara hjulets adress</button>
         </form>
         <div class="settings-game-actions"><button id="new-game" type="button">Nytt spel</button><button id="reset-game" type="button" class="secondary-action">Återställ spelet</button></div>
         <button id="leave-room" type="button" class="secondary-action" hidden>Till startskärmen / byt rum</button>

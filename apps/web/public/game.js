@@ -1,5 +1,6 @@
 ﻿const game = createGame();
 const savedSession = RoomManager.enabled && !RoomManager.code ? null : GameStorage.load();
+let physicalWheelAddress = savedSession?.physicalWheelAddress ?? null;
 let restoringSession = false;
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');
@@ -463,7 +464,7 @@ function advanceNormalTurn(manuallySkipped = null) {
     AudioManager.play('spinReady');
     if (!manuallySkipped) {
       showTurnSpeech();
-      spin.focus({ preventScroll: true });
+      focusSpinControl();
     }
   }
   saveSession();
@@ -619,7 +620,8 @@ function resumeNormalTurn(message) {
   if (!showReadySecret()) {
     if (!turnCompleted) showNextTurnHeading();
     AudioManager.play(turnCompleted ? 'gameResumed' : 'spinReady');
-    (turnCompleted ? next : spin).focus({ preventScroll: true });
+    if (turnCompleted) next.focus({ preventScroll: true });
+    else focusSpinControl();
   }
   saveSession();
 }
@@ -641,11 +643,13 @@ function assessSecret(success) {
   setWheelFields(rewardWheelFields(reward));
   renderPlayers();
   document.querySelector('#category').textContent = 'Belöningssnurr';
-  result.textContent = `Snurra! Den som hjulet stannar på ger ett paket till ${reward.owner}.`;
+  result.textContent = physicalWheelAddress
+    ? `Ett snurr på det fysiska hjulet lottar vem som ger ett paket till ${reward.owner}.`
+    : `Snurra! Den som hjulet stannar på ger ett paket till ${reward.owner}.`;
   spin.disabled = false;
   showNextTurnHeading();
   AudioManager.play('rewardStart');
-  spin.focus({ preventScroll: true });
+  focusSpinControl();
   saveSession();
 }
 
@@ -680,8 +684,9 @@ function saveSession() {
   updateSkipButton();
   if (RoomManager.enabled && !RoomManager.code) return;
   if (restoringSession) return;
+  syncPhysicalWheel();
   GameStorage.save({
-    version: 1, game, pendingEvent, lastEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
+    version: 1, game, pendingEvent, lastEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending, physicalWheelAddress,
     readingSecret: secretToReveal?.owner ?? null,
     wheel: getWheelSnapshot(), setup: setupDraft,
     ui: {
@@ -741,7 +746,7 @@ function initializeSession() {
     turnHeading.textContent = turnHeadings[turnHeadingIndex];
   }
   document.querySelector('#event-card').dataset.category = ui.categoryId;
-  document.querySelector('#category').textContent = ui.category.replace('🎁 Neutralt', '👍 Neutralt').replace('👍 Bra', '🎁 Bra');
+  document.querySelector('#category').textContent = ui.category.replace(/(?:🎁|👍) Neutralt/, '✨ Neutralt').replace('👍 Bra', '🎁 Bra');
   result.textContent = pendingEvent ? eventDescription(pendingEvent, false) : ui.result;
   if (!pendingEvent) {
     const oldPrompt = `${game.current}, klicka i mitten för att snurra.`;
@@ -783,11 +788,25 @@ function openSettings() {
   document.querySelector('#reset-confirmation').hidden = true;
   document.querySelector('#spin-limit').value = game.spinLimit;
   document.querySelector('#spin-limit').setCustomValidity('');
+  document.querySelector('#physical-settings').hidden = !physicalWheelAddress;
+  document.querySelector('#physical-settings-address').value = physicalWheelAddress ?? '';
+  document.querySelector('#physical-settings-feedback').textContent = '';
   settingsDialog.showModal();
   AudioManager.play('modalOpen');
   document.querySelector('#new-game').disabled = Boolean(getWheelSnapshot().motion);
 }
 document.querySelector('#manage-settings').addEventListener('click', openSettings);
+document.querySelector('#physical-settings').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!physicalWheelAddress) return;
+  const address = readPhysicalWheelInput(document.querySelector('#physical-settings-address'),
+    document.querySelector('#physical-settings-feedback'));
+  if (!address) return;
+  stopPhysicalWheelPoll();
+  physicalWheelAddress = address;
+  settingsDialog.close();
+  saveSession();
+});
 document.querySelector('#close-settings').addEventListener('click', () => settingsDialog.close());
 document.querySelector('#reset-game').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = false;
@@ -795,13 +814,14 @@ document.querySelector('#reset-game').addEventListener('click', () => {
 document.querySelector('#cancel-reset').addEventListener('click', () => {
   document.querySelector('#reset-confirmation').hidden = true;
 });
-function resetGameSession(names, packages, limit = 100, avatars) {
+function resetGameSession(names, packages, limit = 100, avatars, wheelAddress = null) {
   restoringSession = true;
   playerSpeech.textContent = '';
   recentlySkipped = [];
   showNextTurnHeading();
   AudioManager.stopAll();
   AudioManager.play('gameReset');
+  physicalWheelAddress = wheelAddress;
   resetWheel();
   Object.assign(game, createGame(names, avatars));
   game.spinLimit = limit;
@@ -841,7 +861,7 @@ window.addEventListener('beforeunload', () => saveSession());
 
 function canSkipPlayer() {
   return wheelMode === 'normal' && !game.finished && !spin.disabled && !pendingEvent
-    && !turnCompleted && !resumePending && !secretToReveal && !game.secretReward && !secretAssessment.open;
+    && !turnCompleted && !resumePending && !secretToReveal && !game.secretReward && !secretAssessment.open && !physicalWheelMoving;
 }
 
 function updateSkipButton() {
@@ -851,6 +871,7 @@ function updateSkipButton() {
 
 skipPlayer.addEventListener('click', () => {
   if (!canSkipPlayer()) return;
+  stopPhysicalWheelPoll();
   const name = game.current;
   game.skipProtected[name] = true;
   countStat(game, name, 'manualSkips');

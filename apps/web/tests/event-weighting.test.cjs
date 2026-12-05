@@ -17,7 +17,7 @@ function drawRate(category) {
   }
   return draws/1000;
 }
-assert.equal(categories[0].icon,'👍');
+assert.equal(categories[0].icon,'✨');
 assert.equal(categories[1].icon,'🎁');
 assert.equal(drawRate(categories[0]),0.95,'Yellow strongly favors distribution at start');
 assert.equal(drawRate(categories[1]),0.95,'Green strongly favors distribution at start');

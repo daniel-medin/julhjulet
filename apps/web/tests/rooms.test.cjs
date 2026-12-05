@@ -30,6 +30,7 @@ assert.equal(p.run('setupDraft.players.length'),0,'New rooms have no prefilled p
 p=page({rooms:true,storage:p.storage,hash:`#room=${code}`});
 assert.equal(p.run('setupDraft.players.length'),0,'An empty draft stays empty after refresh');
 p.get('#setup-welcome-next').click();
+p.get('#setup-wheel-no').click();
 assert.equal(p.get('#active-room-code').textContent,`Rum: ${code}`);
 p.get('#setup-players-next').click();
 assert.equal(p.run('setupDraft.step'),1,'Empty player list cannot start a game');

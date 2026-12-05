@@ -2,11 +2,11 @@
 
 Se [spellogiken](../../logik.md) för en samlad förklaring av sannolikheter, uppdragsval, turordning, överhoppningsskydd, spionrundor, tröstpriser och statistik. Spelkod, HTML och resurser finns i [`public/`](public/).
 
-Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält: fyra gula, fyra gröna, tre röda och ett svart med en vit spionikon.
+Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält med stjärnor, paket, dödskallar och julspionen. Stjärnorna, paketen och dödskallarna kommer från [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) under [MIT-licensen](public/wheel-icons/LICENSE).
 
-- **Gult – neutralt 👍:** flytta paket, öppna dem eller byt plats.
+- **Gult – neutralt ✨:** flytta paket, öppna dem eller byt plats.
 - **Grönt – bra 🎁:** ta paket, få ett fördelaktigt platsbyte eller andra fördelar som passar spelets läge.
-- **Rött – dåligt ☠:** ge bort paket, lägg tillbaka dem i mitten eller stå över kommande turer.
+- **Rött – dåligt ☠️:** ge bort paket, lägg tillbaka dem i mitten eller stå över kommande turer.
 - **Svart – hemligt uppdrag 🕵:** genomför ett hemligt uppdrag inom en runda för chans till en belöningssnurr.
 
 Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 hemliga uppdrag**, totalt 150, i `events.js`. När hjulet stannat väljs vanliga händelser som går att utföra med aktuella paketantal och deltagare. Samma händelse kan återkomma. En namngiven annan spelare väljs bland de andra deltagare som uppdraget fungerar med.
@@ -21,7 +21,9 @@ Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumsk
 
 Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`.
 
-Välj **Inställningar → Nytt spel** för fem steg: välkomstskärm, spelare i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. I spelarsteget skriver ni ett namn, väljer en av 16 avatarer och trycker på **Lägg till spelare**. Ändra sittordningen med upp- och nedpilarna vid varje spelare. Sammanfattningen visar avatarerna medurs runt bordet, med paket och rundor i mitten. Avatarerna syns även vid den aktuella spelaren och i turordningen under spelet. [Critters av DiceBear, CC0 1.0](https://www.dicebear.com/styles/critters/)
+Efter välkomstskärmen ställer guiden frågan **Har ni ett fysiskt Julhjul?** Välj **Ja, anslut mitt hjul** för att ange ESP32:ns lokala adress i nästa steg. **Testa anslutning** visar fältet vid flärpen så att ni kan kontrollera kalibreringen. När spelet väntar på ett snurr gäller nästa stopp från det fysiska hjulet. Belöningssnurr lottar mellan de spelare som kan ge ett paket när det fysiska hjulet stannar. Adressen sparas i det aktuella rummet och går att ändra under **Inställningar**. [Bygg ett fysiskt Julhjul och programmera ESP32:n](https://daniel-medin.github.io/julhjulet/diy/)
+
+Välj **Inställningar → Nytt spel** för att gå igenom välkomstskärmen, hjulvalet, spelarna i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. I spelarsteget skriver ni ett namn, väljer en av 16 avatarer och trycker på **Lägg till spelare**. Ändra sittordningen med upp- och nedpilarna vid varje spelare. Sammanfattningen visar avatarerna medurs runt bordet, med paket och rundor i mitten. Avatarerna syns även vid den aktuella spelaren och i turordningen under spelet. [Critters av DiceBear, CC0 1.0](https://www.dicebear.com/styles/critters/)
 
 Nya rum börjar med en tom spelarlista. Rundantalet är förifyllt med **100**, kan vara 1–10000 och blir spelets snurrgräns. Rekommendationen är 100 rundor för tio personer, ungefär tio snurr var. En runda i denna inställning betyder ett vanligt spelsnurr för en spelare; belöningssnurr räknas inte. Tillbaka låter er ändra tidigare steg. Det pågående spelet ersätts först när ni startar; Avbryt behåller det. Guidens utkast sparas vid omladdning. Äldre guider uppgraderas med bevarade namn.
 
@@ -162,6 +164,8 @@ Lika resultat delar utmärkelsen. Utmärkelser utan någon registrerad händelse
 `node tests/responsive.cjs` kör riktiga Chromium-kontroller av 19 skärmar/tillstånd vid 320×740, 390×844, 768×1024, 844×390, 1024×768, 1280×720 och 1920×1080. Testet kontrollerar bland annat horisontellt sidöverflöde, dialogernas gränser, spelarraden med 20 personer och identisk hjulfysik mellan skärmstorlekar samt fortsatt snurr vid storleksbyte. Det använder Node.js 22+ och installerad Chrome/Edge utan npm-beroenden. Ange `CHROME_PATH` för annan Chromium-installation. Körningen använder en egen tillfällig webbläsarprofil och lokal testserver och påverkar inte er sparning.
 
 `node tests/remote.cjs` skickar pil- och mellanslagstryck i Chromium och går igenom spelguiden, hjulknappen, spelarval, mobilmenyn, dialoger och Wrapped.
+
+`node tests/physical-wheel.cjs` kör ett rum i Chromium mot en simulerad ESP32 och kontrollerar anslutning, avläst fält, snurrräknare, återanslutning och att ett separat rum kan välja webbhjulet.
 
 `node tests/browser-matches.cjs` spelar tio matcher à 100 vanliga snurr i riktig lokal Chromium, med nio spelare och 36 paket. Minskad rörelse ger samma fysik utan realtidsanimationerna; spionernas lästid snabbas förbi och testspelaren bekräftar slutöppningen. Paketens totalsumma och giltiga tillstånd kontrolleras genom matcherna. Rådata sparas i `rapporter/testmatcher-2026-12-01.json`; den läsbara rapporten finns i [rapporter/testmatcher-2026-12-01.md](rapporter/testmatcher-2026-12-01.md). Testet kan inte kontrollera fysisk uppackning. `node tests/final-opening.test.cjs` kontrollerar slutsteget, bekräftelse, refresh, fortsättning och äldre sparningar. Rapporter och testverktyg följer inte med till GitHub Pages.
 

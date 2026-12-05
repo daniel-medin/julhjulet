@@ -103,6 +103,7 @@ assert.match(p.get('#wrapped-note').textContent,/100/);
 assert.equal(p.run('buildWrapped(game).filter(x=>x.winners.length).length'),0);
 p.get('#wrapped-new-game').click();
 p.get('#setup-welcome-next').click();
+p.get('#setup-wheel-no').click();
 p.get('#setup-players').emit('submit');
 p.get('#setup-package-count').value='12';
 p.get('#setup-packages').emit('submit');

@@ -24,8 +24,12 @@ document.addEventListener('keydown', event => {
 });
 matchMedia('(max-width: 600px)').addEventListener?.('change', () => setHeaderMenu(false));
 
-const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary'];
-const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Hur många rundor?', 'Är alla redo?'];
+// De tidigare stegens id:n används i sparade guider.
+const setupWheelChoiceStep = 5;
+const setupPhysicalStep = 6;
+const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary', 'wheel-choice', 'physical'];
+const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!',
+  'Hur många rundor?', 'Är alla redo?', 'Har ni ett fysiskt Julhjul?', 'Anslut det fysiska hjulet'];
 const santaFlight = document.querySelector('#santa-flight');
 const santaMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let santaStep = null;
@@ -298,6 +302,7 @@ function renderSetupSummary() {
   document.querySelector('#setup-summary-packages').textContent = packageCount;
   document.querySelector('#setup-summary-spins').textContent = spinLimit;
   document.querySelector('#setup-summary-first').textContent = `${players[0].name} börjar. Sedan går turen medurs. Alla startar med noll paket.`;
+  document.querySelector('#setup-summary-physical').hidden = !setupDraft.physicalWheelAddress;
 }
 
 function renderSetup() {
@@ -308,13 +313,19 @@ function renderSetup() {
   AudioManager.syncLobbyMusic(true);
   setupPanels.forEach((panel, index) => { document.querySelector(`#setup-${panel}`).hidden = index !== setupDraft.step; });
   syncSantaFlight();
-  document.querySelector('#setup-step').textContent = `Steg ${setupDraft.step + 1} av ${setupPanels.length}`;
+  const hasPhysicalStep = setupDraft.step === setupPhysicalStep || Boolean(setupDraft.physicalWheelAddress);
+  const order = [0, setupWheelChoiceStep, ...(hasPhysicalStep ? [setupPhysicalStep] : []), 1, 2, 3, 4];
+  document.querySelector('#setup-step').textContent = `Steg ${order.indexOf(setupDraft.step) + 1} av ${order.length}`;
   const title = document.querySelector('#setup-title');
   title.textContent = setupTitles[setupDraft.step];
   const intro = document.querySelector('#setup-intro');
   intro.textContent = ['Lite tur, några hemligheter och massor av julstämning.',
-    'Lägg till minst två spelare, en i taget i sittordning medurs.', '', '', 'Ta en sista titt innan första snurret.'][setupDraft.step];
+    'Lägg till minst två spelare, en i taget i sittordning medurs.', '', '', 'Ta en sista titt innan första snurret.', '', ''][setupDraft.step];
   intro.hidden = !intro.textContent;
+  if (setupDraft.step === setupPhysicalStep) {
+    document.querySelector('#setup-physical-address').value = setupDraft.physicalWheelInput ?? setupDraft.physicalWheelAddress ?? '';
+    document.querySelector('#setup-physical-feedback').textContent = '';
+  }
   if (setupDraft.step === 1) renderSetupPlayers();
   const countControl = setupDraft.step === 2 ? packageCount : setupDraft.step === 3 ? roundCount : null;
   countControl?.restore();
@@ -350,9 +361,57 @@ function setupStep(step) {
 document.querySelector('#new-game').addEventListener('click', startNewGameWizard);
 document.querySelector('#end-new-game').addEventListener('click', startNewGameWizard);
 document.querySelector('#end-settings').addEventListener('click', openSettings);
-document.querySelector('#setup-welcome-next').addEventListener('click', () => setupStep(1));
-['players', 'packages', 'rounds', 'summary'].forEach((panel, index) => {
-  document.querySelector(`#setup-${panel}-back`).addEventListener('click', () => setupStep(index));
+document.querySelector('#setup-welcome-next').addEventListener('click', () => setupStep(setupWheelChoiceStep));
+document.querySelector('#setup-wheel-back').addEventListener('click', () => setupStep(0));
+document.querySelector('#setup-wheel-yes').addEventListener('click', () => setupStep(setupPhysicalStep));
+document.querySelector('#setup-wheel-no').addEventListener('click', () => {
+  setupDraft.physicalWheelAddress = null;
+  setupStep(1);
+});
+const setupPhysicalAddress = document.querySelector('#setup-physical-address');
+const setupPhysicalFeedback = document.querySelector('#setup-physical-feedback');
+document.querySelector('#setup-physical-back').addEventListener('click', () => setupStep(setupWheelChoiceStep));
+setupPhysicalAddress.addEventListener('input', () => {
+  setupPhysicalFeedback.textContent = '';
+  setupDraft.physicalWheelInput = setupPhysicalAddress.value;
+  saveSession();
+});
+document.querySelector('#setup-physical-test').addEventListener('click', async event => {
+  const value = setupPhysicalAddress.value;
+  const draft = setupDraft;
+  const button = event.currentTarget;
+  const address = readPhysicalWheelInput(setupPhysicalAddress, setupPhysicalFeedback);
+  if (!address) return;
+  button.disabled = true;
+  setupPhysicalFeedback.textContent = 'Testar anslutningen …';
+  let message;
+  try {
+    const status = await readPhysicalWheel(address);
+    message = status.moving ? 'Hjulet svarar och snurrar. Testa igen när det har stannat.'
+      : `Hjulet svarar. Fält ${status.field} står vid flärpen.`;
+  } catch {
+    message = 'Hjulet svarade inte. Kontrollera adressen och Wi-Fi, och tillåt lokal nätverksåtkomst om webbläsaren frågar.';
+  } finally {
+    button.disabled = false;
+  }
+  if (setupDraft === draft && setupDraft?.step === setupPhysicalStep && setupPhysicalAddress.value === value) {
+    setupPhysicalFeedback.textContent = message;
+  }
+});
+document.querySelector('#setup-physical-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const address = readPhysicalWheelInput(setupPhysicalAddress, setupPhysicalFeedback);
+  if (address) {
+    setupDraft.physicalWheelAddress = address;
+    setupDraft.physicalWheelInput = setupPhysicalAddress.value;
+    setupStep(1);
+  }
+});
+document.querySelector('#setup-players-back').addEventListener('click', () => {
+  setupStep(setupDraft.physicalWheelAddress ? setupPhysicalStep : setupWheelChoiceStep);
+});
+['packages', 'rounds', 'summary'].forEach((panel, index) => {
+  document.querySelector(`#setup-${panel}-back`).addEventListener('click', () => setupStep(index + 1));
 });
 document.querySelector('#setup-player-name').addEventListener('input', event => {
   document.querySelector('#setup-player-error').textContent = '';
@@ -396,8 +455,8 @@ document.querySelector('#setup-start').addEventListener('click', () => {
   if (setupDraft?.step !== 4) return;
   const names = setupDraft.players.map(player => player.name);
   const avatars = Object.fromEntries(setupDraft.players.map(({ name, avatar }) => [name, avatar]));
-  resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars);
-  spin.focus({ preventScroll: true });
+  resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars, setupDraft.physicalWheelAddress);
+  focusSpinControl();
   AudioManager.play('newGameStarted');
   AudioManager.play('spinReady', { strength: 0.6 });
 });

@@ -1,5 +1,5 @@
 const categories = [
-  { id: "neutral", label: "👍 Neutralt", color: "#e8c650", icon: "👍", events: [
+  { id: "neutral", label: "✨ Neutralt", color: "#e8c650", icon: "✨", events: [
     { title: "Express åt höger", text: "Skicka ett valfritt paket åt höger.", actions: [{"type":"move","from":"self","to":"right"}] },
     { title: "Express åt vänster", text: "Skicka ett valfritt paket åt vänster.", actions: [{"type":"move","from":"self","to":"left"}] },
     { title: "Paketparad åt höger", text: "Alla skickar ett paket åt höger samtidigt.", actions: [{"type":"pass","direction":1}] },
@@ -63,7 +63,7 @@ const categories = [
     { title: "Riv upp och snurra om", text: "Öppna ett paket om du har något inslaget. Sedan får du snurra igen!", actions: [{"type":"open","who":"self"}], effect: "repeat" },
     { title: "Stolbyte på beställning", text: "Byt plats med {other}. Lämna paketen på platserna!", actions: [{"type":"seats","with":"other"}] },
   ] },
-  { id: "bad", label: "☠ Dåligt", color: "#b83c3c", icon: "☠", events: [
+  { id: "bad", label: "☠️ Dåligt", color: "#b83c3c", icon: "☠️", events: [
     { title: "Julpost åt höger", text: "Ge ett paket till personen till höger.", actions: [{"type":"move","from":"self","to":"right"}] },
     { title: "Julpost åt vänster", text: "Ge ett paket till personen till vänster.", actions: [{"type":"move","from":"self","to":"left"}] },
     { title: "Någon får en extra klapp", text: "Ge ett valfritt paket till {other}.", actions: [{"type":"move","from":"self","to":"other"}] },

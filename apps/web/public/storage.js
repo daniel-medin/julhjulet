@@ -47,6 +47,7 @@ const GameStorage = {
 
   validSession(session) {
     if (!session || session.version !== 1 || !this.validGame(session.game)) return false;
+    if (session.physicalWheelAddress != null && !validPhysicalWheelEndpoint(session.physicalWheelAddress)) return false;
     const { game, pendingEvent, lastEvent, wheel, ui } = session;
     if (lastEvent != null) {
       const { state, actor, description, log } = lastEvent;
@@ -59,7 +60,9 @@ const GameStorage = {
     }
     if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
     const setup = session.setup;
-    if (setup != null && (setup.stepsVersion !== 3 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 4
+    if (setup?.physicalWheelAddress != null && !validPhysicalWheelEndpoint(setup.physicalWheelAddress)) return false;
+    if (setup?.physicalWheelInput != null && (typeof setup.physicalWheelInput !== 'string' || setup.physicalWheelInput.length > 160)) return false;
+    if (setup != null && (setup.stepsVersion !== 3 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 6
       || !Array.isArray(setup.players) || typeof setup.playerName !== 'string' || setup.playerName.length > 30 || !validAvatar(setup.avatar)
       || typeof setup.packageCount !== 'string' || setup.packageCount.length > 20
       || typeof setup.roundCount !== 'string' || setup.roundCount.length > 20
@@ -69,9 +72,9 @@ const GameStorage = {
       if (!setup.players.every(player => player && typeof player.name === 'string' && player.name.trim()
         && player.name.length <= 30 && validAvatar(player.avatar))) return false;
       const names = setup.players.map(player => player.name.toLocaleLowerCase('sv'));
-      if ((setup.step >= 2 && names.length < 2) || new Set(names).size !== names.length) return false;
+      if ((setup.step >= 2 && setup.step <= 4 && names.length < 2) || new Set(names).size !== names.length) return false;
     }
-    if (setup?.step >= 3 && (!Number.isInteger(Number(setup.packageCount))
+    if (setup?.step >= 3 && setup.step <= 4 && (!Number.isInteger(Number(setup.packageCount))
       || Number(setup.packageCount) < 1 || Number(setup.packageCount) > 999)) return false;
     if (setup?.step === 4 && (!Number.isInteger(Number(setup.roundCount)) || Number(setup.roundCount) !== setup.spinLimit)) return false;
     if (!game.players.includes(session.nextStart)

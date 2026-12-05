@@ -3,6 +3,15 @@ const pointer = document.querySelector('.pointer');
 const spinLabel = document.querySelector('.spin-label');
 const spinComment = document.querySelector('#spin-comment');
 const context = wheel.getContext('2d');
+const wheelIcons = {};
+for (const [category, filename] of Object.entries({
+  neutral: 'sparkles.png', good: 'gift.png', bad: 'skull.png', secret: 'julspion.webp',
+})) {
+  const image = document.createElement('img');
+  image.addEventListener('load', drawWheel, { once: true });
+  image.src = `wheel-icons/${filename}`;
+  wheelIcons[category] = image;
+}
 
 function selectField(angle) {
   return Math.floor(((360 - angle % 360) % 360) / (360 / count));
@@ -50,7 +59,7 @@ function resetWheel() {
 
 function normalWheelFields() {
   return Array.from({ length: 12 }, (_, index) => index === 11
-    ? { id: 'secret', label: 'Hemligt uppdrag', color: '#080808', icon: 'spy' }
+    ? { id: 'secret', label: 'Hemligt uppdrag', color: '#080808', icon: '🕵️' }
     : categories[index % categories.length]);
 }
 
@@ -59,36 +68,6 @@ function setWheelFields(fields) {
   wheelFields = [...fields];
   count = fields.length;
   drawWheel();
-}
-
-function drawSpyIcon() {
-  context.fillStyle = '#fff';
-  context.beginPath();
-  context.moveTo(-29, -22);
-  context.lineTo(-20, -49);
-  context.lineTo(0, -42);
-  context.lineTo(20, -49);
-  context.lineTo(29, -22);
-  context.closePath();
-  context.fill();
-  context.fillRect(-40, -23, 80, 9);
-  context.beginPath();
-  context.arc(0, 4, 23, 0, Math.PI);
-  context.fill();
-  context.fillRect(-24, -6, 48, 10);
-  context.beginPath();
-  context.moveTo(-17, 23);
-  context.lineTo(-40, 40);
-  context.lineTo(-40, 51);
-  context.lineTo(40, 51);
-  context.lineTo(40, 40);
-  context.lineTo(17, 23);
-  context.lineTo(0, 36);
-  context.closePath();
-  context.fill();
-  context.fillStyle = '#080808';
-  context.fillRect(-17, -3, 12, 7);
-  context.fillRect(5, -3, 12, 7);
 }
 
 function drawWheel() {
@@ -117,15 +96,16 @@ function drawWheel() {
     context.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    if (category.icon === 'spy') drawSpyIcon();
-    else if (category.name) {
+    if (category.name) {
       context.font = 'bold 30px Arial, sans-serif';
       context.fillText(category.name, 0, 0, 255);
     } else {
       context.shadowColor = '#11160f50';
       context.shadowBlur = 7;
       context.shadowOffsetY = 3;
-      context.fillText(category.icon, 0, 0);
+      const icon = wheelIcons[category.id];
+      if (icon?.naturalWidth) context.drawImage(icon, -48, -48, 96, 96);
+      else context.fillText(category.icon, 0, 0);
     }
     context.restore();
   }
@@ -219,7 +199,7 @@ function stepWheel(state, seconds, geometry) {
 }
 
 spin.addEventListener('click', () => {
-  if (spin.disabled) return;
+  if (spin.disabled || physicalWheelAddress) return;
   if (!game.initialized) {
     openPackages(true);
     return;
@@ -231,18 +211,31 @@ spin.addEventListener('click', () => {
   spinWheel();
 });
 
-function spinWheel(resumed = null) {
-  const wheelHadFocus = document.activeElement === spin;
+function startWheelTurn(countTurn) {
   spin.disabled = true;
   playerSpeech.textContent = '';
   recentlySkipped = [];
   managePlayers.disabled = true;
-  if (!resumed && wheelMode === 'normal') {
+  if (countTurn && wheelMode === 'normal') {
     recordPlayedTurn(game);
     game.spinsPlayed++;
     countStat(game, game.current, 'spins');
   }
   renderPlayers();
+}
+
+function applyPhysicalWheelResult(fieldNumber) {
+  const field = wheelMode === 'reward'
+    ? wheelFields[Math.floor(Math.random() * wheelFields.length)]
+    : wheelFields[fieldNumber - 1];
+  startWheelTurn(true);
+  handleWheelResult(field);
+  if (!next.disabled) (document.querySelector('#event-choice') ?? next).focus({ preventScroll: true });
+}
+
+function spinWheel(resumed = null) {
+  const wheelHadFocus = document.activeElement === spin;
+  startWheelTurn(!resumed);
   AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
   result.textContent = '';
   let soundReady = false;
@@ -274,7 +267,7 @@ function spinWheel(resumed = null) {
   const generation = ++spinGeneration;
   saveSession();
   const step = 1 / 240;
-  const commentInterval = 1820;
+  const commentInterval = 2366;
   let previousTime = performance.now();
   let nextCommentAt = previousTime + commentInterval;
   let accumulator = 0;

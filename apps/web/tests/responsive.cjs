@@ -39,7 +39,8 @@ async function checkScreens() {
   if (getComputedStyle(setup).backgroundImage !== 'none' || Math.abs(page.clientWidth - document.documentElement.clientWidth) > 1) {
     throw new Error('Setup must use a full-width page background');
   }
-  document.querySelector('#setup-welcome-next').click(); check('players');
+  document.querySelector('#setup-welcome-next').click(); check('wheel choice');
+  document.querySelector('#setup-wheel-no').click(); check('players');
   for (const name of defaultPlayers) {
     input('#setup-player-name', name);
     document.querySelector('#setup-players').requestSubmit();
