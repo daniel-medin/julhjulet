@@ -307,6 +307,7 @@ function spinWheel(resumed = null) {
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
       if (now >= nextCommentAt) {
         showSpinComment();
+        AudioManager.play('spinComment', { strength: 0.75 });
         nextCommentAt = now + commentInterval;
       }
       if (now - lastSaveTime >= 250) {

@@ -117,6 +117,8 @@ Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med 
 
 Tomma ljudplatser, saknade filer och blockerad uppspelning stoppar inte spelet. Hjulet väntar aldrig på att ljud ska bli klart.
 
+Varje frasbyte medan hjulet snurrar får ett kort triangelslag. [Musical, Percussion, Triangle, Single Hit från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/24979820-e350-47bc-aadd-d375b7067977/)
+
 Spionloopen är ett utdrag ur [Snooping in Drawers av The Fly Guy Five](https://www.epidemicsound.com/music/tracks/72439c2b-8fa5-4081-9365-d67354992787/). Hurraropet i spionbelöningen och finalfanfarens mix kommer från [Small Group, Hooray](https://www.epidemicsound.com/sound-effects/tracks/a1c00384-e9fa-4e29-b24d-c941766befd8/). Övriga effekter är syntetiserade för Julhjulet.
 
 Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd bestämmer snurrens längd och viloläge. Ingen kategori, snurrtid eller antal varv väljs i förväg. Hjulet kan gunga tillbaka om den sista spiken inte orkar förbi flärpen. Först när det står stilla läses kategorin av och en händelse slumpas ur den kategorin.
