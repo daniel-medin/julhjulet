@@ -551,6 +551,24 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
   font: 16px/1.4 Arial, sans-serif;
 }
 .room-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.room-diy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #e7c982;
+  border-radius: 999px;
+  background: #e7c98216;
+  color: #fff0c8;
+  font-size: .875rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+.room-diy-link:hover { background: #e7c982; color: #123c31; }
+.room-diy-link:hover span { transform: rotate(-16deg); }
+[data-tv="tizen"] .room-diy-link,
+.welcome:has(> #room-screen[hidden]) .room-diy-link { display: none; }
 #header-menu-toggle { display: none; }
 #game-header-menu { display: contents; }
 .welcome:has(> #play-screen[hidden]) :is(.game-title, .header-actions),
@@ -877,6 +895,7 @@ dialog button { min-width: 44px; }
   .room-header { position: relative; }
   .room-header-actions { display: contents; }
   .marker-toggle { margin-inline-start: auto; }
+  .welcome:has(> #room-screen:not([hidden])) :is(.room-brand, .room-diy-link) { order: -1; }
   #active-room-code { order: 1; }
   .welcome:has(> #play-screen:not([hidden])) #header-menu-toggle {
     display: grid;
