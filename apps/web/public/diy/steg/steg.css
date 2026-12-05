@@ -1,0 +1,46 @@
+.guide-hero > .page { padding-block: clamp(35px, 6vw, 75px); }
+.guide-hero h1 { font-size: clamp(2.85rem, 6vw, 5.2rem); }
+.guide-hero h1 em { display: inline; }
+.guide-hero p:last-child { max-width: 57ch; margin-bottom: 0; color: #e8e4d7; }
+.guide { padding-block: 28px clamp(35px, 6vw, 80px); }
+.guide-status:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  padding: clamp(14px, 3vw, 24px);
+  background: #e9ebdb;
+  border: 1px solid #bec7aa;
+  border-radius: 6px;
+}
+.guide-status p { margin: 0; }
+#step-progress-text { font-weight: 750; }
+.guide-status progress { display: block; width: min(250px, 100%); height: 12px; margin-block: 7px; accent-color: #356444; }
+.save-note { color: var(--muted); font-size: .83rem; }
+.resume-link, .chapter-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.resume-link { font-weight: 750; }
+.chapter-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 42px; }
+.chapter-nav a { padding: 5px 13px; border: 1px solid var(--line); border-radius: 5px; background: #fffaf0; text-decoration: none; font-size: .83rem; }
+.chapter-nav a:hover { background: #eee6d4; }
+.guide-chapter { margin-bottom: clamp(36px, 6vw, 68px); }
+.guide-chapter > h2, .guide-references h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.guide-steps { list-style: none; padding: 0; margin: 16px 0 0; }
+.guide-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 18px clamp(20px, 6vw, 66px); align-items: center; border-top: 1px solid var(--line); padding-block: 22px; scroll-margin-block-start: 20px; }
+.guide-step:target { background: #f0dfb633; }
+.guide-copy h3 { display: flex; align-items: baseline; gap: 10px; }
+.guide-number { font: 800 .85rem/1.1 system-ui, sans-serif; color: #773b26; min-width: 2ch; }
+.guide-copy p { margin: .55em 0; }
+.step-check { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; width: fit-content; padding: 4px 12px; border: 1px solid #aaa98e; border-radius: 5px; background: #fffaf0; cursor: pointer; font-size: .9rem; }
+.step-check input { width: 18px; height: 18px; margin: 0; accent-color: #356444; }
+.step-check:has(input:checked) { background: #e1e9d8; border-color: #849a70; }
+.step-check:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+.guide-figure { width: min(100%, 440px); justify-self: center; background: #eee6d4; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.guide-figure canvas { display: block; width: 100%; aspect-ratio: 400 / 210; }
+.guide-figure figcaption { margin: 0; padding: 9px 13px; border-top: 1px solid var(--line); color: #495347; }
+.guide-references { border-top: 1px solid var(--line); padding-top: 26px; }
+.guide-references ul { padding-inline-start: 22px; }
+
+@media (max-width: 700px) {
+  .guide-step { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

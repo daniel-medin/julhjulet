@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163629">
+  <meta name="description" content="Bygg ett fysiskt Julhjul i 60 illustrerade steg, från första pennstrecket till varje kabel och ett fungerande Wi-Fi-test.">
+  <title>60 byggsteg för ditt Julhjul</title>
+  <link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="stylesheet" href="../diy.css">
+  <link rel="stylesheet" href="steg.css">
+  <script type="module" src="guide.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="page masthead-inner">
+      <a href="../../" aria-label="Till Julhjulet"><img src="../../julhjulet-logo.webp" width="147" height="49" alt="Julhjulet"></a>
+      <nav aria-label="Byggguiden">
+        <a href="../">← Till översikten</a>
+        <a href="../#delar">Inköpslista</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero guide-hero" aria-labelledby="sidtitel">
+      <div class="page">
+        <p class="eyebrow">Julhjulets byggguide</p>
+        <h1 id="sidtitel">Bygg Julhjulet <em>steg för steg.</em></h1>
+        <p>Från första markeringen på träskivan till sista kabeln. Bocka av ett moment när kontrollen stämmer.</p>
+      </div>
+    </section>
+    <div class="page guide" id="guide">
+      <noscript><p>Slå på JavaScript för att se den detaljerade checklistan och illustrationerna. <a href="../">Översikten</a> går att läsa direkt.</p></noscript>
+      <div class="guide-status" id="guide-status" hidden>
+        <div>
+          <p id="step-progress-text" role="status"></p>
+          <progress id="step-progress" aria-label="Avklarade byggsteg" value="0" max="60"></progress>
+          <p class="save-note" id="save-note">Dina kryss sparas i den här webbläsaren.</p>
+        </div>
+        <a class="resume-link" id="resume-step" href="#forberedelser">Gå till nästa steg →</a>
+      </div>
+      <nav class="chapter-nav" id="chapters" aria-label="Byggmoment"></nav>
+      <div id="build-steps"></div>
+      <aside class="guide-references" aria-labelledby="referenser">
+        <h2 id="referenser">Referenser på arbetsbänken</h2>
+        <ul>
+          <li><a href="https://learn.adafruit.com/breadboards-for-beginners/breadboards">Så är hålen i kopplingsdäcket förbundna</a></li>
+          <li><a href="https://download.mikroe.com/documents/datasheets/AS5600%20Datasheet.pdf#page=33">AS5600-datablad för placering och luftgap</a></li>
+          <li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">Installera ESP32-stödet i Arduino IDE</a></li>
+          <li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/cdc_dfu_flash.html">USB och seriell monitor på ESP32-C3</a></li>
+          <li><a href="../julhjulet_diy/julhjulet_diy.ino" download>Hämta Arduino-sketchen</a></li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+  <footer class="footer"><div class="page"><a href="../">← Till översikten</a></div></footer>
+</body>
+</html>
