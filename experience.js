@@ -1,4 +1,29 @@
 let setupDraft = null;
+const headerMenuToggle = document.querySelector('#header-menu-toggle');
+let headerMenuOpen = false;
+
+function setHeaderMenu(open) {
+  headerMenuOpen = open;
+  headerMenuToggle.setAttribute('aria-expanded', String(open));
+}
+
+headerMenuToggle.addEventListener('click', () => setHeaderMenu(!headerMenuOpen));
+document.querySelector('.header-actions').addEventListener('click', event => {
+  if (!headerMenuOpen || !event.target.closest('button')) return;
+  setHeaderMenu(false);
+  headerMenuToggle.focus({ preventScroll: true });
+}, true);
+document.addEventListener('click', event => {
+  if (headerMenuOpen && !event.target.closest('#header-menu-toggle, #game-header-menu')) setHeaderMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (!headerMenuOpen || event.key !== 'Escape') return;
+  event.preventDefault();
+  setHeaderMenu(false);
+  headerMenuToggle.focus({ preventScroll: true });
+});
+matchMedia('(max-width: 600px)').addEventListener?.('change', () => setHeaderMenu(false));
+
 const setupPanels = ['welcome', 'players', 'packages', 'rounds', 'summary'];
 const setupTitles = ['Välkommen till Julhjulet!', 'Vilka firar jul med oss?', 'Fram med julklapparna!', 'Hur många rundor?', 'Är alla redo?'];
 const santaFlight = document.querySelector('#santa-flight');

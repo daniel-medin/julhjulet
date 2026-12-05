@@ -4,6 +4,7 @@ let restoringSession = false;
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');
 const eventReveal = document.querySelector('#event-reveal');
+const eventCard = document.querySelector('#event-card');
 const next = document.querySelector('#next');
 const managePlayers = document.querySelector('#manage-players');
 const playersDialog = document.querySelector('#players-dialog');
@@ -24,6 +25,7 @@ let wheelMode = 'normal';
 let resumePending = false;
 let draftPlayers = [];
 let pendingEvent = null;
+let recentlySkipped = [];
 let turnHeadingIndex = -1;
 let lastEvent = null;
 let nextStart = followingPlayer(game);
@@ -67,18 +69,29 @@ function renderTurnOrder(activePlayer) {
     game.players.forEach(name => {
       const item = node('li');
       item.append(node('span', name), node('small'), avatarImage(playerAvatar(game, name)));
-      item.title = name;
       list.append(item);
     });
     list.dataset.order = order;
   }
   list.dataset.active = activePlayer;
+  const turnState = pendingEvent?.state ?? game;
+  const skippedThisTurn = new Set(turnState.turnSkipped);
+  const missionOwners = new Set(game.secretMissions.map(mission => mission.owner));
   game.players.forEach((name, index) => {
     const item = list.children[index];
-    item.dataset.active = String(name === activePlayer);
-    item.setAttribute('aria-current', name === activePlayer ? 'true' : 'false');
+    const active = name === activePlayer;
+    const standsOver = skippedThisTurn.has(name) || (turnState.skips[name] > 0 && !turnState.skipProtected[name]);
+    const stoodOver = !active && recentlySkipped.includes(name);
+    const hasMission = missionOwners.has(name);
+    item.dataset.active = String(active);
+    item.dataset.skipped = String(standsOver || stoodOver);
+    item.dataset.secret = String(hasMission);
+    item.setAttribute('aria-current', String(active));
     item.children[1].textContent = `📦 ${game.counts[name]}`;
-    item.setAttribute('aria-label', `${name}, ${game.counts[name]} paket${name === activePlayer ? ', din tur' : ''}`);
+    const skipStatus = standsOver ? ', står över' : stoodOver ? ', stod över' : '';
+    const missionStatus = hasMission ? ', hemligt uppdrag' : '';
+    item.title = `${name}${skipStatus}${missionStatus}`;
+    item.setAttribute('aria-label', `${name}, ${game.counts[name]} paket${active ? ', din tur' : ''}${skipStatus}${missionStatus}`);
   });
   positionTurnOutline();
 }
@@ -89,11 +102,12 @@ function positionTurnOutline() {
   if (!item) return;
   const outline = document.querySelector('#turn-outline');
   outline.style.width = `${item.offsetWidth}px`;
-  outline.style.transform = `translateX(${item.offsetLeft}px)`;
+  outline.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
   const strip = document.querySelector('#turn-scroll');
-  const right = item.offsetLeft + item.offsetWidth;
-  if (item.offsetLeft < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) {
-    strip.scrollTo({ left: Math.max(0, item.offsetLeft < strip.scrollLeft ? item.offsetLeft - 8 : right - strip.clientWidth + 8),
+  const left = Math.min(item.offsetLeft, Math.max(strip.scrollLeft, item.offsetLeft + item.offsetWidth - strip.clientWidth + 8));
+  const top = Math.min(item.offsetTop, Math.max(strip.scrollTop, item.offsetTop + item.offsetHeight - strip.clientHeight + 8));
+  if (left !== strip.scrollLeft || top !== strip.scrollTop) {
+    strip.scrollTo({ left, top,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 }
@@ -273,12 +287,12 @@ function showEvent(category) {
   document.querySelector('#event-card').dataset.category = category.id;
   renderEvent();
   revealEventText();
-  renderPlayers();
   saveSession();
 }
 
 function renderEvent() {
   const plan = pendingEvent;
+  eventCard.dataset.mission = 'true';
   if (!plan.waiting && !plan.done) advancePlayablePlan(plan);
   const pair = choosesTwoPlayers(plan.event);
   // Båda deltagarna är redan givna när ett av de här uppdragen har två alternativ.
@@ -292,7 +306,7 @@ function renderEvent() {
     ?? 'Juluppdrag';
   eventChoiceRow.replaceChildren();
   eventChoiceRow.hidden = !plan.waiting;
-  result.textContent = eventDescription(plan);
+  result.textContent = eventDescription(plan, false);
   next.disabled = false;
   const waiting = plan.waiting;
   if (waiting) {
@@ -315,6 +329,7 @@ function renderEvent() {
     select.value = '';
     eventChoiceRow.append(label, select);
   }
+  renderTurnOrder(game.current);
   renderEventDetails();
 }
 
@@ -359,6 +374,8 @@ function renderEventDetails() {
     content.append(node('p', 'Gör valet för att se paketantal och sittordning efter slaget.'));
   } else {
     if (pendingEvent) {
+      const description = eventDescription(pendingEvent);
+      if (description !== result.textContent) content.append(node('p', description));
       content.append(node('p', 'Paket och sittordning efter slaget. Ändringarna sparas när ni trycker på Nästa.'));
     } else {
       content.append(node('p', `Senaste vanliga slaget för ${lastEvent.actor}`), node('p', lastEvent.description));
@@ -383,6 +400,7 @@ function showNextTurnHeading() {
 }
 
 function showTurnNotice(message = '') {
+  eventCard.dataset.mission = 'false';
   document.querySelector('#event-card').dataset.category = 'neutral';
   document.querySelector('#category').textContent = '';
   result.textContent = message;
@@ -425,8 +443,10 @@ next.addEventListener('click', () => {
 function advanceNormalTurn(manuallySkipped = null) {
   playerSpeech.textContent = '';
   if (maybeFinishGame()) return;
+  const bypassed = game.turnSkipped;
   completeSecretRoundProgress(game, nextStart, game.turnSkipped);
   const skipped = startTurn(game, nextStart);
+  recentlySkipped = [...new Set([...recentlySkipped, ...bypassed, ...skipped, manuallySkipped].filter(Boolean))];
   skipped.forEach(name => completeSecretTurn(game, name));
   if (skipped.length) AudioManager.play('skippedTurn');
   nextStart = followingPlayer(game);
@@ -436,8 +456,7 @@ function advanceNormalTurn(manuallySkipped = null) {
   next.disabled = true;
   spin.disabled = false;
   managePlayers.disabled = false;
-  const skippedText = skippedTurnsText(skipped);
-  showTurnNotice(`${manuallySkipped ? manuallySkipped + ' hoppades över. ' : ''}${skippedText}`.trim());
+  showTurnNotice();
   if (!showReadySecret()) {
     showNextTurnHeading();
     AudioManager.play('spinReady');
@@ -463,15 +482,16 @@ function commitPendingEvent() {
   if (actorCount === 0) countStat(pendingEvent.state, pendingEvent.actor, 'emptyEnds');
   if (actorCount === Math.max(...Object.values(pendingEvent.state.counts)) && actorCount > 0) countStat(pendingEvent.state, pendingEvent.actor, 'richEnds');
   Object.assign(game, pendingEvent.state);
-  result.textContent = eventDescription(pendingEvent);
+  result.textContent = eventDescription(pendingEvent, false);
   nextStart = pendingEvent.nextStart;
   nextName = pendingEvent.next;
   const { players, counts, skips, middle, total } = pendingEvent.state;
   lastEvent = {
-    actor: pendingEvent.actor, description: result.textContent, log: pendingEvent.log,
+    actor: pendingEvent.actor, description: eventDescription(pendingEvent), log: pendingEvent.log,
     state: { players: [...players], counts: { ...counts }, skips: { ...skips }, middle, total },
   };
   pendingEvent = null;
+  eventCard.dataset.mission = 'false';
   turnCompleted = true;
   renderPlayers();
   renderEventDetails();
@@ -517,7 +537,7 @@ function beginSecretMission() {
   document.querySelector('#category').textContent = 'Hemligt uppdrag';
   result.textContent = 'HEMLIGT UPPDRAG – alla andra tittar bort!';
   secretToReveal = assignSecretMission(game);
-  AudioManager.syncSecretMusic(game.secretMissions.length > 0);
+  renderPlayers();
   if (!secretToReveal) {
     AudioManager.play('secretAlreadyActive');
     finishSecretTurn('Du har redan ett hemligt uppdrag. Fortsätt med det tills rundan är klar.');
@@ -665,6 +685,7 @@ function saveSession() {
       result: result.textContent ?? '', nextLabel: next.textContent ?? '',
       spinDisabled: spin.disabled, nextDisabled: next.disabled, playersDisabled: managePlayers.disabled,
       eventChoice: document.querySelector('#event-choice')?.value ?? null,
+      recentlySkipped,
       turnHeading: turnHeadingIndex,
       wrappedPage,
     },
@@ -697,6 +718,8 @@ function initializeSession() {
   }
   restoringSession = true;
   Object.assign(game, savedSession.game);
+  const ui = savedSession.ui;
+  if (Array.isArray(ui.recentlySkipped)) recentlySkipped = game.players.filter(name => ui.recentlySkipped.includes(name));
   pendingEvent = savedSession.pendingEvent;
   lastEvent = savedSession.lastEvent ?? null;
   nextStart = savedSession.nextStart;
@@ -708,18 +731,19 @@ function initializeSession() {
   setWheelFields(game.secretReward ? rewardWheelFields(game.secretReward) : normalWheelFields());
   restoreWheel(savedSession.wheel);
   renderPlayers();
-  const ui = savedSession.ui;
   if (Number.isInteger(ui.turnHeading) && ui.turnHeading >= 0 && ui.turnHeading < turnHeadings.length) {
     turnHeadingIndex = ui.turnHeading;
     turnHeading.textContent = turnHeadings[turnHeadingIndex];
   }
   document.querySelector('#event-card').dataset.category = ui.categoryId;
   document.querySelector('#category').textContent = ui.category.replace('🎁 Neutralt', '👍 Neutralt').replace('👍 Bra', '🎁 Bra');
-  result.textContent = pendingEvent ? eventDescription(pendingEvent) : ui.result;
+  result.textContent = pendingEvent ? eventDescription(pendingEvent, false) : ui.result;
   if (!pendingEvent) {
     const oldPrompt = `${game.current}, klicka i mitten för att snurra.`;
-    if (ui.result.endsWith(oldPrompt)) showTurnNotice(ui.result.slice(0, -oldPrompt.length).trim());
-    if (ui.result === 'Allt är klart! Första spelaren kan snurra.') showTurnNotice();
+    if (ui.result.endsWith(oldPrompt)
+      || ui.result.startsWith('Tidigare turstraff: ')
+      || game.players.some(name => ui.result.startsWith(`${name} hoppades över.`))
+      || ui.result === 'Allt är klart! Första spelaren kan snurra.') showTurnNotice();
   }
   spin.disabled = ui.spinDisabled;
   next.disabled = ui.nextDisabled;
@@ -769,6 +793,7 @@ document.querySelector('#cancel-reset').addEventListener('click', () => {
 function resetGameSession(names, packages, limit = 100, avatars) {
   restoringSession = true;
   playerSpeech.textContent = '';
+  recentlySkipped = [];
   showNextTurnHeading();
   AudioManager.stopAll();
   AudioManager.play('gameReset');

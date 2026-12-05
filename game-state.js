@@ -207,7 +207,7 @@ function choosesTwoPlayers(event) {
   return first?.type === 'choose' && first.key === 'a' && second?.type === 'choose' && second.key === 'b';
 }
 
-function eventDescription(plan) {
+function eventDescription(plan, includeTurnDetails = true) {
   let text = plan.text;
   if (choosesTwoPlayers(plan.event) && plan.refs.a) {
     const { a, b } = plan.refs;
@@ -217,7 +217,7 @@ function eventDescription(plan) {
       : `${a} och ${b} ger dig varsitt paket.`;
   }
   const effect = plan.event.effect;
-  if (!plan.done && effect !== 'skip' && effect !== 'target') return text;
+  if (!includeTurnDetails || (!plan.done && effect !== 'skip' && effect !== 'target')) return text;
   const state = plan.state;
   const start = eventNextStart(plan);
   const turn = nextTurn(state, start);

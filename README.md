@@ -13,9 +13,9 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 
 ## Starta och spela
 
-Fallande snö visas på alla skärmar och samlas längst ned innan den tonar bort. Använd **Snö** i sidhuvudet för att slå av eller på effekten. Webbläsaren sparar ditt val. Innan du gjort ett val följer snön systemets inställning för minskad rörelse. [Snowstorm](https://github.com/scottschiller/Snowstorm)
+Fallande snö visas på alla skärmar. Flingorna ritas på en gemensam yta och snön pausas när fliken är dold. Använd **Snö** i sidhuvudet för att slå av eller på effekten. Webbläsaren sparar ditt val. Innan du gjort ett val följer snön systemets inställning för minskad rörelse. Effekten är inspirerad av [Snowstorm](https://github.com/scottschiller/Snowstorm).
 
-Ljudet är på som standard. Använd **Ljud** bredvid **Snö** i sidhuvudet för att stänga av musik, ljudeffekter och hjulets tick. Webbläsaren kommer ihåg valet. Julmusiken spelas på startskärmen och i spelguiden tills spelet startar. Om webbläsaren blockerar automatisk uppspelning kommer musiken igång efter första klicket. Bakgrundsmusiken pausas när fliken tappar fokus. [Christmas Wonders av Howard Harper-Barnes](https://www.epidemicsound.com/music/tracks/91671945-29f8-37fe-aa62-9343f269f6a0/)
+Ljudet är på som standard. Använd **Ljud** bredvid **Snö** i sidhuvudet för att stänga av musik, ljudeffekter och hjulets tick. Webbläsaren kommer ihåg valet. Julmusiken spelas på startskärmen och i spelguiden tills spelet startar. Om webbläsaren blockerar automatisk uppspelning kommer musiken igång efter första klicket. Bakgrundsmusiken pausas när fliken tappar fokus.
 
 Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumskoden visas i guidens sidhuvud. Under spelet hittar du den i **Inställningar**. Spara koden för att kunna fortsätta senare via **Gå in**. Koden består av sex tecken med stora och små bokstäver samt siffror. Stora och små bokstäver måste stämma. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum vid omladdning.
 
@@ -27,13 +27,13 @@ Nya rum börjar med en tom spelarlista. Rundantalet är förifyllt med **100**, 
 
 I paketsteget visar reglaget en pakethög som växer när ni höjer antalet. I rundsteget vrids ett litet hjul när antalet ändras. På en TV-fjärrkontroll ändrar vänster och höger antalet i båda stegen. Om bara OK finns, håll nere OK för att bläddra mellan antal och tryck kort för att gå vidare. Fältet **Exakt antal** kan användas för upp till 999 paket eller 10 000 rundor.
 
-Tomten flyger förbi efter 30 sekunder i spelar-, paket- och rundstegen. I paketsteget flyger han åt andra hållet. Animeringen är avstängd vid minskad rörelse, och tomtens skratt följer ljudreglaget. [Ho Ho Ho 02 från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/663a9e50-01c4-4f7a-94a2-0f872a5ad140/)
+Tomten flyger förbi efter 30 sekunder i spelar-, paket- och rundstegen. I paketsteget flyger han åt andra hållet. Animeringen är avstängd vid minskad rörelse, och tomtens skratt följer ljudreglaget.
 
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
 3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Daniel 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
-4. Medan hjulet snurrar växlar korta kommentarer vid sidan av hjulet. När det stannar får uppdraget en egen rubrik och texten kommer fram med en kort bokstavseffekt. Om uppdraget kräver ett val visas det direkt vid hjulet. Gör uppdraget runt bordet och tryck på **Nästa** i mitten av hjulet för att registrera ändringarna och gå vidare till nästa tur. **Detaljer om slaget** visar paketantal och sittordning efter uppdraget.
-5. När nästa spelare får turen visar hjulet **Snurra** igen och en slumpad replik visas vid spelarens avatar. Knappen glittrar till med ett kort [handklocksljud från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/204565d6-d5e5-467b-bbe4-69e4645e07ab/). Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
+4. Medan hjulet snurrar växlar korta kommentarer vid sidan av hjulet. När det stannar visar tomten uppdragets rubrik och instruktioner i en pratbubbla. Texten kommer fram med en kort bokstavseffekt. Om uppdraget kräver ett val visas det direkt vid hjulet. Gör uppdraget runt bordet och tryck på **Nästa** i mitten av hjulet för att registrera ändringarna och gå vidare till nästa tur. **Detaljer om slaget** visar paketantal och sittordning efter uppdraget.
+5. När nästa spelare får turen visar hjulet **Snurra** igen och en slumpad replik visas vid spelarens avatar. Knappen glittrar till med ett kort handklocksljud. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
 **Hoppa över spelare** i sidhuvudet lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket ändras inte och ingen spelsnurr förbrukas. Personen skyddas mot ytterligare automatisk överhoppning tills den har snurrat. Den manuella knappen kan fortfarande användas av sällskapet om personen är fortsatt frånvarande. Hemliga uppdrags rundor hanteras även vid manuell överhoppning.
 
@@ -61,7 +61,7 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 
 **Stå över nästa tur** registreras på personen när händelsen bekräftas. Straff kan inte staplas och ”stå över två turer” finns inte längre. Efter en automatisk överhoppning skyddas spelaren tills den faktiskt påbörjat ett vanligt spelsnurr. Även uttryckliga hoppuppdrag och namngivna turöverlämningar måste respektera skyddet; annars väljs ett annat spelbart uppdrag. Belöningssnurr och att bara bli näst på tur tar inte bort skyddet. Förhandsvisningar ändrar inga straff. Om ett hopp passerar någon med ett väntande straff räknas det som samma överhoppning, inte en extra senare. Straff och skydd följer personen vid ändrad sittordning och sparas vid refresh. Äldre sparningar uppgraderas och gamla flertursstraff begränsas till en tur. Väntande straff visas under Paket och Spelare.
 
-Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Endast uttryckliga turordningsuppdrag får hoppa i ordningen; paketuppdrag lämnar turen vidare som vanligt. När tidigare turstraff verkställs visas berörda namn. Uppdraget att hoppa över två andra kräver minst tre spelare och att båda kan hoppas över. Passerade spelare räknas rätt i spionrundan även när hoppet går ett helt varv tillbaka till samma spelare.
+Spelarkorten under hjulet får en svagt röd ton när en spelare står över och en mörkare bakgrund när spelaren har ett hemligt uppdrag. I **Detaljer om slaget** visas vilka som hoppas över och vem som får nästa snurr. Endast uttryckliga turordningsuppdrag får hoppa i ordningen. Paketuppdrag lämnar turen vidare som vanligt. Uppdraget att hoppa över två andra kräver minst tre spelare och att båda kan hoppas över. Passerade spelare räknas rätt i spionrundan även när hoppet går ett helt varv tillbaka till samma spelare.
 
 Under hela spelet finns **Detaljer om slaget** i sidhuvudet före **Spelare**. Mellan turerna visas det senaste vanliga slaget. När ett uppdrag gäller två andra spelare och bara två kan väljas visas deras namn direkt. Finns fler alternativ väljer ni en spelare i taget. Uppdrag, val och de senaste detaljerna sparas vid omladdning. Paketantal och turordning ändras när du trycker på **Nästa**.
 
@@ -104,10 +104,10 @@ Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med 
 - `volume`: 0 för tyst, 0.5 för halv volym, 1 för full volym. `AudioManager.setVolume(0.5)` ändrar även volymen på ljud som redan spelas.
 - `newPlayer`, `nextPlayer`, `playerRemoved`, `playerOrderChanged` och `playersSaved`: spelarhantering och turbyten.
 - `spinStart`, `stopNeutral`, `stopGood`, `stopBad` och `stopSecret`: vanlig snurr och respektive hjulstopp.
-  - 👍 Tummen får ett neutralt ping. [Ping, Select](https://www.epidemicsound.com/sound-effects/tracks/3297dd2d-1f6c-45e8-9c9a-283f34f161b5/)
-  - 🎁 Paketet får ett kort gruppjubel. [British, Cheer 14](https://www.epidemicsound.com/sound-effects/tracks/486818d0-c420-4d90-9c9b-3c98e27af430/)
-  - ☠ Dödskallen får kusliga stråkar. [Strings, Horror 02](https://www.epidemicsound.com/sound-effects/tracks/6f6c942d-8fbe-46fd-91bb-3ad8499fa93e/)
-  - 🕵 Spionen får en mystisk orkesterjingel. [Revealing A Clue 02](https://www.epidemicsound.com/sound-effects/tracks/5b5a3e14-83ea-49cd-bd51-b68f02c7722b/)
+  - 👍 Tummen får ett neutralt ping.
+  - 🎁 Paketet får ett kort gruppjubel.
+  - ☠ Dödskallen får kusliga stråkar.
+  - 🕵 Spionen får en mystisk orkesterjingel.
 - `secretReveal`, `secretAccepted`, `secretAssessment`, `secretSuccess` och `secretFailure`: de hemliga uppdragens flöde.
 - `secretRoundMusic`: loopas så länge minst ett hemligt uppdrag är aktivt. Den startar inte om när skärmen uppdateras och stoppas när det sista uppdraget avslutas eller dess ägare tas bort.
 - `rewardStart`, `rewardSpin`, `rewardStop`, `rewardUnavailable` och `packageTransfer`: belöningshjulet.
@@ -117,15 +117,13 @@ Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med 
 
 Tomma ljudplatser, saknade filer och blockerad uppspelning stoppar inte spelet. Hjulet väntar aldrig på att ljud ska bli klart.
 
-Varje frasbyte medan hjulet snurrar får ett kort triangelslag. [Musical, Percussion, Triangle, Single Hit från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/24979820-e350-47bc-aadd-d375b7067977/)
-
-Spionloopen är ett utdrag ur [Snooping in Drawers av The Fly Guy Five](https://www.epidemicsound.com/music/tracks/72439c2b-8fa5-4081-9365-d67354992787/). Hurraropet i spionbelöningen och finalfanfarens mix kommer från [Small Group, Hooray](https://www.epidemicsound.com/sound-effects/tracks/a1c00384-e9fa-4e29-b24d-c941766befd8/). Övriga effekter är syntetiserade för Julhjulet.
+När ett hemligt uppdrag lyckas hörs ett hurrarop. Spelet avslutas med en fanfar.
 
 Varje snurr får en slumpad startfart. Friktion och flärpens fjädermotstånd bestämmer snurrens längd och viloläge. Ingen kategori, snurrtid eller antal varv väljs i förväg. Hjulet kan gunga tillbaka om den sista spiken inte orkar förbi flärpen. Först när det står stilla läses kategorin av och en händelse slumpas ur den kategorin.
 
 Spikar böjer flärpen och ger tickljud när de släpper dess spets. Ljudet skapas i webbläsaren efter klicket. Vid minskad rörelse beräknas samma fysik direkt utan animerad snurr, flärprörelse eller tickljud. Tab och Enter fungerar för knapparna. Modalerna har tangentbordsfokus och kan stängas med Escape.
 
-Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är **responsiv för mobil, surfplatta, dator och tv**. På mindre skärmar staplas spelarinformation, hjul och uppdrag; spelarraden ligger kvar vid nederkanten och kan rullas i sidled. Dialoger hålls inom skärmen och kan rullas vid behov. Guider, slutsida och Wrapped följer sidans naturliga höjd. Hjul, flärp och mittknapp skalas tillsammans. Fysiken använder en fast referensgeometri, så skärmstorlek och orienteringsbyte inte ändrar snurrens regler. Tizen-integration ingår inte.
+Öppna `index.html` lokalt i en webbläsare. Projektet använder vanilla HTML, CSS och JavaScript utan ramverk, pakethanterare, byggsteg eller externa beroenden. Layouten är **responsiv för mobil, surfplatta, dator och tv**. Spelarkorten visas i tre kolumner på mellanstora skärmar. På små skärmar visas två kolumner, och spelknapparna samt Snö och Ljud finns i hamburgermenyn. Dialoger hålls inom skärmen och kan rullas vid behov. Guider, slutsida och Wrapped följer sidans naturliga höjd. Hjul, flärp och mittknapp skalas tillsammans. Fysiken använder en fast referensgeometri, så skärmstorlek och orienteringsbyte inte ändrar snurrens regler. Tizen-integration ingår inte.
 
 Kör `node tests/wheel.test.cjs`, `node tests/game.test.cjs`, `node tests/secret.test.cjs`, `node tests/secret-flow.test.cjs`, `node tests/audio.test.cjs`, `node tests/start.test.cjs` och `node tests/storage.test.cjs` för kontroller av fysik (även namnledet med en enda givare), händelser, paketantal, platsbyten, turordning, hemliga uppdrag, ljud, startflöde, återläsning och återställning. Node.js behövs inte för att spela eller publicera.
 

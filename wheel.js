@@ -235,6 +235,7 @@ function spinWheel(resumed = null) {
   const wheelHadFocus = document.activeElement === spin;
   spin.disabled = true;
   playerSpeech.textContent = '';
+  recentlySkipped = [];
   managePlayers.disabled = true;
   if (!resumed && wheelMode === 'normal') {
     recordPlayedTurn(game);
@@ -307,7 +308,6 @@ function spinWheel(resumed = null) {
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
       if (now >= nextCommentAt) {
         showSpinComment();
-        AudioManager.play('spinComment', { strength: 0.375 });
         nextCommentAt = now + commentInterval;
       }
       if (now - lastSaveTime >= 250) {

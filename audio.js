@@ -17,7 +17,6 @@
     spinReady: 'sounds/spin-ready.mp3',
     skippedTurn: 'sounds/skip.mp3',
     spinStart: 'sounds/spin.mp3',
-    spinComment: 'sounds/spin-comment.mp3',
     wheelTick: '',
     stopNeutral: 'sounds/wheel-stop-neutral.mp3',
     stopGood: 'sounds/wheel-stop-cheer.mp3',

@@ -12,10 +12,11 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
     return {
       tagName, style: {}, textContent: '', value: '', listeners: {}, children: [], dataset: {},
       disabled: false, hidden: false, open: false,
-      clientWidth: 484, width: 800, offsetHeight: 500, offsetTop: -20, offsetWidth: 12, offsetLeft: 0, scrollLeft: 0,
+      clientWidth: 484, clientHeight: 64, width: 800, offsetHeight: tagName === 'li' ? 50 : 500,
+      offsetTop: 0, offsetWidth: 12, offsetLeft: 0, scrollLeft: 0, scrollTop: 0,
       getContext: () => drawing,
       setAttribute() {}, focus() {}, scrollIntoView() {}, setCustomValidity() {}, reportValidity() {},
-      scrollTo({left}) { this.scrollLeft = left; },
+      scrollTo({left, top}) { this.scrollLeft = left; this.scrollTop = top; },
       append(...items) { this.children.push(...items); items.forEach(item => { if (item?.id) elements.set('#' + item.id, item); }); },
       removeChild(item) { this.children.splice(this.children.indexOf(item), 1); },
       replaceChildren() { this.children.forEach(item => { if (item?.id && elements.get('#' + item.id) === item) elements.delete('#' + item.id); }); this.children = []; },

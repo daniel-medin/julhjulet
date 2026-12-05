@@ -55,6 +55,19 @@ async function checkScreens() {
   const wheelBox = document.querySelector('.wheel').getBoundingClientRect();
   if (Math.abs(wheelBox.width - wheelBox.height) > 1 || wheelBox.right > innerWidth + 1) throw new Error('Wheel must fit and stay circular');
   const detailsButton = document.querySelector('#show-event-details');
+  const menuToggle = document.querySelector('#header-menu-toggle');
+  const compact = innerWidth <= 600;
+  const openMenu = () => {
+    if (compact && menuToggle.getAttribute('aria-expanded') === 'false') menuToggle.click();
+  };
+  if (compact) {
+    if (!menuToggle.getClientRects().length || detailsButton.getClientRects().length) throw new Error('Small screens must start with a collapsed hamburger menu');
+    openMenu();
+    menuToggle.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
+    if (detailsButton.getClientRects().length || document.activeElement !== menuToggle) throw new Error('Escape must close the hamburger menu and restore focus');
+    openMenu();
+    if (!document.querySelector('#sound-toggle').getClientRects().length) throw new Error('Sound must be accessible in the open hamburger menu');
+  } else if (menuToggle.getClientRects().length) throw new Error('Large screens must keep the header buttons visible');
   if (!detailsButton.getClientRects().length || detailsButton.nextElementSibling !== managePlayers
     || !detailsButton.closest('header') || eventDetails.open) throw new Error('Details must be available before Players in the header');
   const beforeScroll = scrollY;
@@ -67,6 +80,7 @@ async function checkScreens() {
   if (Math.abs(scrollY - beforeScroll) > 1) throw new Error('Turn strip must not scroll the entire page');
   for (const id of ['manage-settings','manage-players','manage-packages']) {
     if(id==='manage-players') {updatePlayers(game,['X'.repeat(30),...game.players.slice(1)]);renderPlayers();}
+    openMenu();
     document.querySelector('#' + id).click();
     const dialog = document.querySelector('dialog[open]');
     if (id === 'manage-settings') document.querySelector('#reset-game').click();
@@ -78,19 +92,23 @@ async function checkScreens() {
   }
   pendingEvent = createEventPlan(game,categories[1].events[0],followingPlayer(game));
   renderEvent();
+  const missionSanta = document.querySelector('.mission-santa');
+  await missionSanta.querySelector('img').decode();
+  if (!missionSanta.getClientRects().length || result.closest('.event-dialogue') !== document.querySelector('#category').parentElement) throw new Error('Santa must present both the mission title and instructions');
   if (turnHeading.textContent !== followingHeading) throw new Error('The turn heading must remain stable while an event is pending');
   if (document.querySelector('#category').textContent !== pendingEvent.event.title
     || !eventReveal.hidden) throw new Error('Reduced motion must show the mission title and instructions immediately');
   const nextBox = next.getBoundingClientRect();
   if (next.textContent !== 'Nästa' || !nextBox.width || spin.getClientRects().length || eventDetails.open || document.querySelector('dialog[open]')) throw new Error('Normal stops must replace Snurra with Nästa without a dialog');
   if (Math.abs(nextBox.left + nextBox.width / 2 - wheelBox.left - wheelBox.width / 2) > 1) throw new Error('Nästa must be centered on the wheel');
+  openMenu();
   detailsButton.focus();
   detailsButton.click(); check('event details');
   const expectedNext = pendingEvent.next;
   const middleBefore = game.middle;
   if (!eventDetails.open) throw new Error('Event details did not open');
   eventDetails.querySelector('button').click();
-  if (eventDetails.open || document.activeElement !== detailsButton) throw new Error('Closing details must restore focus to the header button');
+  if (eventDetails.open || document.activeElement !== (compact ? menuToggle : detailsButton)) throw new Error('Closing details must restore focus to the header button');
   next.click();
   if (pendingEvent || game.current !== expectedNext || game.middle !== middleBefore - 1) throw new Error('Nästa must register the mission and advance the turn');
   if (turnHeading.textContent === followingHeading) throw new Error('Nästa must give the following turn a different heading');
@@ -98,10 +116,11 @@ async function checkScreens() {
   if (turnLines.length !== 200 || new Set(turnLines).size !== 200 || !turnLines.includes(playerSpeech.textContent)
     || playerSpeech.previousElementSibling.id !== 'player') throw new Error('Nästa must show one of 200 different lines by the new player');
   check('turn speech');
+  if (next.getClientRects().length || !spin.getClientRects().length || document.activeElement !== spin) throw new Error('Snurra must return with focus for the following turn');
+  openMenu();
   detailsButton.click();
   if (!eventDetails.open || !eventDetails.querySelector('#event-content').textContent.includes('Senaste vanliga slaget')) throw new Error('The previous event must remain available between turns');
   eventDetails.querySelector('button').click();
-  if (next.getClientRects().length || !spin.getClientRects().length || document.activeElement !== spin) throw new Error('Snurra must return with focus for the following turn');
   beginSecretMission(); check('private prompt');
   const scene = document.querySelector('.secret-scene');
   const portrait = scene.querySelector('img');
@@ -133,7 +152,10 @@ async function checkScreens() {
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   check('20 players');
   const strip=document.querySelector('#turn-scroll').getBoundingClientRect(), outline=document.querySelector('#turn-outline').getBoundingClientRect();
-  if(outline.left<strip.left-2 || outline.right>strip.right+2)throw new Error('Active player must stay visible');
+  if(outline.left<strip.left-2 || outline.right>strip.right+2 || outline.top<strip.top-2 || outline.bottom>strip.bottom+2)throw new Error('Active player must stay visible');
+  const playerCards = [...document.querySelectorAll('#turn-list li')];
+  const columns = compact ? 2 : innerWidth <= 1100 ? 3 : playerCards.length;
+  if (playerCards.filter(card => card.offsetTop === playerCards[0].offsetTop).length !== columns) throw new Error('Player cards must wrap at the correct breakpoint');
   return checks.length;
 }
 
@@ -188,6 +210,7 @@ async function runInBrowser(task) {
     assert.equal(await evaluate('new Set(spinComments).size'),200);
     const firstComment = await evaluate('spinComment.textContent');
     assert(await evaluate('spinComments.includes(spinComment.textContent) && !!spinComment.getClientRects().length'));
+    assert.equal(await evaluate("document.querySelector('.mission-santa').getClientRects().length"), 0, 'Santa only appears after a spin');
     await page('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     const duringResize=await evaluate("new Promise(resolve=>requestAnimationFrame(()=>resolve({moving:!!activeSpin,sameSpin:activeSpin===window.resizeSpin,spins:game.spinsPlayed,geometry:window.spinGeometry,markerWidth:document.querySelector('#turn-outline').style.width,playerWidth:document.querySelector('#turn-list').children[0].offsetWidth+'px'})))");
     assert(duringResize.moving);assert.equal(duringResize.spins,1);assert.deepEqual(duringResize.geometry,geometry);

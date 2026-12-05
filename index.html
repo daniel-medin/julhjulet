@@ -20,27 +20,29 @@
     <script src="wrapped.js" defer></script>
     <script src="share.js" defer></script>
     <script src="wheel.js" defer></script>
-    <script src="snowstorm.js" defer></script>
     <script src="snow.js" defer></script>
   </head>
   <body>
     <main class="welcome">
-      <div id="snow-layer" aria-hidden="true" hidden><div id="snow-drift"></div></div>
+      <div id="snow-layer" aria-hidden="true" hidden><canvas></canvas></div>
       <header id="room-header" class="room-header">
         <span class="room-brand"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></span>
         <h1 class="game-title"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></h1>
         <div class="room-header-actions">
           <strong id="active-room-code" hidden></strong>
-          <div class="header-actions">
-            <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
-            <button id="show-event-details" type="button" aria-haspopup="dialog" aria-controls="event-details">Detaljer om slaget</button>
-            <button id="manage-players" type="button">Spelare</button>
-            <button id="manage-packages" type="button">Paket</button>
-            <button id="manage-settings" type="button">Inställningar</button>
-          </div>
-          <div class="header-switches">
-            <button type="button" id="snow-toggle" role="switch" aria-checked="false">Snö</button>
-            <button type="button" id="sound-toggle" role="switch" aria-checked="true">Ljud</button>
+          <button id="header-menu-toggle" type="button" aria-label="Spelmeny" aria-controls="game-header-menu" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+          <div id="game-header-menu">
+            <div class="header-actions">
+              <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
+              <button id="show-event-details" type="button" aria-haspopup="dialog" aria-controls="event-details">Detaljer om slaget</button>
+              <button id="manage-players" type="button">Spelare</button>
+              <button id="manage-packages" type="button">Paket</button>
+              <button id="manage-settings" type="button">Inställningar</button>
+            </div>
+            <div class="header-switches">
+              <button type="button" id="snow-toggle" role="switch" aria-checked="false">Snö</button>
+              <button type="button" id="sound-toggle" role="switch" aria-checked="true">Ljud</button>
+            </div>
           </div>
         </div>
       </header>
@@ -87,17 +89,20 @@
         <div class="game-task">
         <p id="spin-comment"></p>
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
-          <p id="category">Dags för julklappsspel</p>
-          <div class="event-copy">
-            <p id="result" role="status">Klicka på Snurra för att ange antalet paket och börja.</p>
-            <p id="event-reveal" aria-hidden="true" hidden></p>
+          <span class="mission-santa"><img src="santa-sleigh.webp" width="900" height="300" alt="Tomten"></span>
+          <div class="event-dialogue">
+            <p id="category">Dags för julklappsspel</p>
+            <div class="event-copy">
+              <p id="result" role="status">Klicka på Snurra för att ange antalet paket och börja.</p>
+              <p id="event-reveal" aria-hidden="true" hidden></p>
+            </div>
           </div>
         </div>
         <div id="event-choice-row" class="event-choice-row" hidden></div>
         </div>
       </section>
       <nav class="turn-strip" aria-label="Spelare i turordning">
-        <div id="turn-scroll" tabindex="0" aria-label="Spelarlistan, rulla i sidled för fler spelare">
+        <div id="turn-scroll" tabindex="0" aria-label="Spelarlistan i turordning">
           <ol id="turn-list"></ol>
           <span id="turn-outline" aria-hidden="true"></span>
         </div>
