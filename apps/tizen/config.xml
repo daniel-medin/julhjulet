@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="https://daniel-medin.github.io/julhjulet/tizen"
-        version="0.1.4" viewmodes="maximized" width="1920" height="1080">
+        version="0.1.5" viewmodes="maximized" width="1920" height="1080">
   <tizen:application id="JulHjulet1.TV" package="JulHjulet1" required_version="9.0"/>
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.all"/>

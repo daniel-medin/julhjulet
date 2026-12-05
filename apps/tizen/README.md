@@ -17,7 +17,7 @@ Använd den lokala Apps2Samsung-installationen och TV-certifikatet från [Medins
 ```powershell
 $cli = 'C:\sökväg\till\apps2samsung-cli.exe'
 $tvIp = 'TV:ns IP-adress'
-$wgt = (Resolve-Path 'apps/tizen/dist/Julhjulet-0.1.4.wgt').Path
+$wgt = (Resolve-Path 'apps/tizen/dist/Julhjulet-0.1.5.wgt').Path
 & $cli install $wgt --tv $tvIp --launch
 ```
 
