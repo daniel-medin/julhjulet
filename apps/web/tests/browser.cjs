@@ -1,4 +1,4 @@
-﻿const fs = require('node:fs');
+const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -62,7 +62,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
   if (rooms) sandbox.window.location = { hash, reload() { this.reloaded = true; } };
   const run = source => vm.runInNewContext(source, sandbox);
   for (const file of ['events.js', 'game-state.js', 'storage.js', 'rooms.js', 'audio.js', 'turn-lines.js', 'turn-headings.js', 'spin-comments.js', 'game.js', 'experience.js', 'wrapped.js', 'wheel.js']) {
-    run(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+    run(fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8'));
   }
   return { elements, frames, sandbox, get, run, storage, clock,
     emitWindow(type) { windowListeners[type]?.forEach(listener => listener()); },

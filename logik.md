@@ -325,6 +325,6 @@ Layouten är responsiv för mobil, surfplatta, dator och tv. På mindre skärmar
 | `wrapped.js` | Definitioner och presentation av de 30 utmärkelserna. |
 | `audio.js` | Alla ljud och ljudinställningar. |
 
-Tester för reglerna finns i `tests/`, bland annat `event-weighting.test.cjs`, `turn-fairness.test.cjs`, `end-balance.test.cjs`, `skip-copy.test.cjs`, `secret-flow.test.cjs` och `storage.test.cjs`. `autoplay.cjs` testspelar med simulerat gränssnitt och snabbare klocka; det är inte ett verkligt spelpass i webbläsaren.
+Webbappens tester för reglerna finns i [`apps/web/tests/`](apps/web/tests/), bland annat `event-weighting.test.cjs`, `turn-fairness.test.cjs`, `end-balance.test.cjs`, `skip-copy.test.cjs`, `secret-flow.test.cjs` och `storage.test.cjs`. `autoplay.cjs` testspelar med simulerat gränssnitt och snabbare klocka; det är inte ett verkligt spelpass i webbläsaren.
 
-Dokumentationen ligger i repositoryt. GitHub Pages publicerar bara de uttryckligen valda sajtresurserna, så denna fil följer inte med i webbplatsens `_site`-paket.
+GitHub Pages publicerar bara innehållet i `apps/web/public/` via `_site`.

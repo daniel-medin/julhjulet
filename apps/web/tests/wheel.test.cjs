@@ -21,9 +21,9 @@ const browser = {
     },
   },
 };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../events.js'), 'utf8'), browser);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'events.js'), 'utf8'), browser);
 vm.runInNewContext("const spin = document.querySelector('#spin'); const managePlayers = document.querySelector('#manage-players'); const result = document.querySelector('#result'); function showEvent() {} function initializeSession() {}", browser);
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../wheel.js'), 'utf8'), browser);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'wheel.js'), 'utf8'), browser);
 
 const geometry = {
   orbit: 386 * 484 / 800,

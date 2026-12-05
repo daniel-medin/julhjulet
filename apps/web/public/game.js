@@ -546,12 +546,16 @@ function beginSecretMission() {
   openSecretReading(secretToReveal);
 }
 
+function secretReaderName(name, prefix = 'Spelare') {
+  return /^\d+$/.test(name) ? `${prefix} ${name}` : name;
+}
+
 function openSecretReading(mission) {
   secretToReveal = mission;
   spin.disabled = true;
   managePlayers.disabled = true;
   next.disabled = true;
-  document.querySelector('#secret-prompt').textContent = `${mission.owner} ska läsa. Alla andra tittar bort!`;
+  document.querySelector('#secret-prompt').textContent = `${secretReaderName(mission.owner)} ska läsa. Alla andra tittar bort!`;
   document.querySelector('#secret-description').textContent = '';
   document.querySelector('#secret-description').hidden = true;
   document.querySelector('#secret-read').hidden = true;
@@ -565,7 +569,7 @@ secretReadyButton.addEventListener('click', () => {
   AudioManager.play('secretReveal');
   AudioManager.playMission(secretToReveal.text);
   secretReadyButton.hidden = true;
-  document.querySelector('#secret-prompt').textContent = `Endast ${secretToReveal.owner} läser nu.`;
+  document.querySelector('#secret-prompt').textContent = `Endast ${secretReaderName(secretToReveal.owner, 'spelare')} läser nu.`;
   const description = document.querySelector('#secret-description');
   description.textContent = `${secretToReveal.text} Du har en runda på dig. Avslöja inte uppdraget!`;
   description.hidden = false;

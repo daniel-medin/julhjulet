@@ -67,6 +67,6 @@ Tio matcher räcker för dessa funktionskontroller, men är inte bevis för en v
 
 ## Kör om testet
 
-Kör `node tests/browser-matches.cjs` med Node.js 22+ och installerad Chrome/Edge. `CHROME_PATH` kan ange en annan Chromium-installation. Körningen använder egen tillfällig profil och egen lokal server; den rör inte riktiga spelrum.
+Kör `node tests/browser-matches.cjs` från `apps/web/` med Node.js 22+ och installerad Chrome/Edge. `CHROME_PATH` kan ange en annan Chromium-installation. Körningen använder egen tillfällig profil och egen lokal server; den rör inte riktiga spelrum.
 
 Rådata och slumpfrön finns i [testmatcher-2026-12-01.json](testmatcher-2026-12-01.json).

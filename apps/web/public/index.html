@@ -20,6 +20,7 @@
     <script src="wrapped.js" defer></script>
     <script src="share.js" defer></script>
     <script src="wheel.js" defer></script>
+    <script src="remote.js" defer></script>
     <script src="snow.js" defer></script>
   </head>
   <body>
@@ -44,6 +45,7 @@
               <button type="button" id="sound-toggle" role="switch" aria-checked="true">Ljud</button>
             </div>
           </div>
+          <button type="button" id="marker-toggle" class="marker-toggle" role="switch" aria-checked="false">Markör</button>
         </div>
       </header>
       <section id="room-screen" class="experience-screen room-screen" aria-labelledby="room-title">
@@ -58,7 +60,7 @@
           <p class="eyebrow">Er kväll. Ert rum. Er julhistoria.</p>
           <h2>Samla gänget.</h2>
           <p>Skapa ett rum för att börja. Spara rumskoden om ni vill fortsätta senare.</p>
-          <button id="create-room" type="button" class="primary-action">Skapa rum ✨</button>
+          <button id="create-room" type="button" class="primary-action" data-remote-start>Skapa rum ✨</button>
           <form id="join-room">
             <label for="room-code">Har ni redan en kod?</label>
             <div class="room-code-row"><input id="room-code" type="text" minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ab3xY7" required aria-describedby="room-code-help"><button type="submit" class="primary-action">Gå in →</button></div>
@@ -80,11 +82,11 @@
         <div class="wheel">
           <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
           <span class="pointer" aria-hidden="true"></span>
-          <button id="spin" class="wheel-action" type="button" aria-label="Snurra julhjulet">
+          <button id="spin" class="wheel-action" type="button" aria-label="Snurra julhjulet" data-remote-start>
             <span class="spin-label">Snurra</span>
             <span class="spin-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></span>
           </button>
-          <button id="next" class="wheel-action" type="button" disabled>Nästa</button>
+          <button id="next" class="wheel-action" type="button" data-remote-start disabled>Nästa</button>
         </div>
         <div class="game-task">
         <p id="spin-comment"></p>
@@ -102,7 +104,7 @@
         </div>
       </section>
       <nav class="turn-strip" aria-label="Spelare i turordning">
-        <div id="turn-scroll" tabindex="0" aria-label="Spelarlistan i turordning">
+        <div id="turn-scroll" tabindex="-1" aria-label="Spelarlistan i turordning">
           <ol id="turn-list"></ol>
           <span id="turn-outline" aria-hidden="true"></span>
         </div>
@@ -119,11 +121,11 @@
         <div id="setup-welcome">
           <div class="welcome-gifts" aria-hidden="true">🎁 ✨ 🎁</div>
           <p>Samla gänget, lägg julklapparna på bordet och gör er redo för en jul med oväntade vändningar.</p>
-          <button id="setup-welcome-next" type="button" class="primary-action">OK, nu kör vi!</button>
+          <button id="setup-welcome-next" type="button" class="primary-action" data-remote-start>OK, nu kör vi!</button>
         </div>
         <form id="setup-players" hidden>
           <label id="setup-player-label" for="setup-player-name">Spelare 1</label>
-          <input id="setup-player-name" type="text" maxlength="30" placeholder="Namn" autocomplete="off">
+          <input id="setup-player-name" type="text" maxlength="30" placeholder="Namn" autocomplete="off" data-remote-start>
           <fieldset class="setup-avatar-field">
             <legend>Välj avatar</legend>
             <div id="setup-avatars"></div>
@@ -178,7 +180,7 @@
             <ol id="setup-summary-players" role="list" aria-label="Sittordning medurs runt bordet"></ol>
           </div>
           <p id="setup-summary-first" class="field-help"></p>
-          <div class="screen-actions"><button id="setup-summary-back" type="button">Tillbaka</button><button id="setup-start" type="button" class="primary-action">STARTA SPELET!</button></div>
+          <div class="screen-actions"><button id="setup-summary-back" type="button">Tillbaka</button><button id="setup-start" type="button" class="primary-action" data-remote-start>STARTA SPELET!</button></div>
         </div>
         <button id="setup-cancel" type="button" class="quiet-action">Avbryt nytt spel</button>
       </section>
@@ -192,15 +194,15 @@
             <div class="consolation-card"><p id="consolation-text"></p><p>Revansch nästa jul? Självklart!</p></div>
             <p id="end-stats"></p>
           </div>
-          <div class="standings-card"><h3>Paketligan</h3><div id="end-standings"></div><p id="end-middle"></p></div>
+          <div class="standings-card"><h3>Paketligan</h3><div id="end-standings"></div><p id="end-middle" tabindex="0"></p></div>
         </div>
-        <div class="end-footer"><p>Vi ses nästa jul! <span aria-hidden="true">✨</span></p><div class="screen-actions"><button id="end-settings" type="button">Inställningar</button><button id="end-new-game" type="button">Spela igen</button><button id="share-results" type="button">Dela resultatet</button><button id="end-wrapped" type="button" class="primary-action">Julhjulet Wrapped →</button></div></div>
+        <div class="end-footer"><p>Vi ses nästa jul! <span aria-hidden="true">✨</span></p><div class="screen-actions"><button id="end-settings" type="button">Inställningar</button><button id="end-new-game" type="button">Spela igen</button><button id="share-results" type="button">Dela resultatet</button><button id="end-wrapped" type="button" class="primary-action" data-remote-start>Julhjulet Wrapped →</button></div></div>
       </section>
       <section id="wrapped-screen" class="experience-screen wrapped-screen" aria-labelledby="wrapped-title" hidden>
         <p class="eyebrow">En jul att minnas</p>
         <h2 id="wrapped-title" tabindex="-1">Julhjulet Wrapped</h2>
         <p id="wrapped-progress" class="screen-intro" aria-live="polite"></p>
-        <div id="wrapped-scroll" tabindex="0" aria-label="Alla 30 Wrapped-utmärkelser, rulla ned för fler">
+        <div id="wrapped-scroll" tabindex="0" data-remote-start aria-label="Alla 30 Wrapped-utmärkelser, rulla ned för fler">
           <div id="wrapped-cards"></div>
           <h3 class="wrapped-more-title">Och kvällens övriga 25 utmärkelser…</h3>
           <dl id="wrapped-more"></dl>
@@ -253,9 +255,9 @@
         <h2 id="final-opening-title">Öppna alla paket! 🎁</h2>
         <p>Snurren är slut och alla paket är utdelade. Nu öppnar alla sina paket som fortfarande är inslagna, även tröstpriserna.</p>
         <p id="final-opening-prizes"></p>
-        <div class="dialog-scroll"><ul id="final-opening-counts"></ul></div>
+        <div class="dialog-scroll" tabindex="0" aria-label="Paket kvar att öppna"><ul id="final-opening-counts"></ul></div>
         <p>När alla paket är öppnade är det dags att hylla kvällens vinnare!</p>
-        <div class="dialog-actions"><button id="confirm-final-opening" type="button">Alla paket är öppnade – visa resultatet</button></div>
+        <div class="dialog-actions"><button id="confirm-final-opening" type="button" autofocus>Alla paket är öppnade – visa resultatet</button></div>
       </dialog>
       <dialog id="event-details" aria-labelledby="event-details-title">
         <h2 id="event-details-title">Detaljer om slaget</h2>
@@ -288,7 +290,7 @@
             <button type="submit">Starta med dessa paket</button>
           </div>
         </form>
-        <div id="package-counts" class="dialog-scroll"></div>
+        <div id="package-counts" class="dialog-scroll" tabindex="0" aria-label="Paket per spelare"></div>
         <div class="dialog-actions"><button id="close-packages" type="button">Stäng</button></div>
       </dialog>
       <dialog id="secret-dialog" aria-labelledby="secret-title" aria-describedby="secret-prompt">
@@ -301,7 +303,7 @@
             <p id="secret-prompt">Alla andra tittar bort!</p>
             <button id="secret-ready" type="button">Visa mitt uppdrag</button>
             <p id="secret-description" hidden></p>
-            <button id="secret-read" type="button" hidden>Jag har läst – dölj uppdraget</button>
+            <button id="secret-read" type="button" hidden>Jag har läst, dölj uppdraget!</button>
           </div>
         </div>
       </dialog>

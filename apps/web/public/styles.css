@@ -550,7 +550,7 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 }
 #active-room-code { font-family: Consolas, monospace; }
 .header-switches { display: flex; align-items: center; gap: 12px; }
-.header-switches button {
+:is(.header-switches button, .marker-toggle) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -561,7 +561,7 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
   font: inherit;
   cursor: pointer;
 }
-.header-switches button::after {
+:is(.header-switches button, .marker-toggle)::after {
   content: '';
   width: 34px;
   height: 20px;
@@ -569,7 +569,7 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
   border-radius: 999px;
   background: radial-gradient(circle at 9px center, currentColor 5px, transparent 6px);
 }
-.header-switches button[aria-checked="true"]::after {
+:is(.header-switches button, .marker-toggle)[aria-checked="true"]::after {
   background: radial-gradient(circle at 23px center, #123c31 5px, transparent 6px), #e7c982;
 }
 .experience-screen.setup-screen {
@@ -800,7 +800,6 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 
 .turn-strip { grid-area: turns; min-width: 0; }
 #turn-scroll { position: relative; height: 64px; overflow-x: auto; overflow-y: hidden; padding: 4px 0; scrollbar-width: thin; }
-#turn-scroll:focus-visible { outline: 2px solid #e7c982; outline-offset: 3px; }
 #turn-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(100px, 1fr); gap: 8px; position: relative; margin: 0; padding: 0; list-style: none; }
 #turn-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 3px 8px; height: 50px; min-width: 0; padding: 5px 10px; border-radius: 9px; background: #08281e99; color: #d5dfd4; font: 18px/1.1 Arial, sans-serif; transition: color 350ms ease, background 350ms ease; }
 #turn-list li > span { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -823,6 +822,11 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 }
 
 button { min-height: 44px; touch-action: manipulation; }
+:where(button, a[href], input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+:root[data-remote-navigation][data-remote-marker="off"] :focus-visible { outline: none !important; }
 dialog button { min-width: 44px; }
 .experience-screen > *, .results-grid > * { min-width: 0; }
 .experience-screen::before { top: 8px; right: 8px; font-size: 48px; }
@@ -857,6 +861,7 @@ dialog button { min-width: 44px; }
   h2 { font-size: 34px; }
   .room-header { position: relative; }
   .room-header-actions { display: contents; }
+  .marker-toggle { margin-inline-start: auto; }
   #active-room-code { order: 1; }
   .welcome:has(> #play-screen:not([hidden])) #header-menu-toggle {
     display: grid;
@@ -869,6 +874,7 @@ dialog button { min-width: 44px; }
     color: #123c31;
     font: 24px/1 Arial, sans-serif;
     cursor: pointer;
+    order: 2;
   }
   #header-menu-toggle:focus-visible { outline: 3px solid white; outline-offset: 3px; }
   .welcome:has(> #play-screen:not([hidden])) #game-header-menu {
@@ -911,6 +917,7 @@ dialog button { min-width: 44px; }
 }
 
 @media (max-width: 380px) {
+  .room-header { column-gap: 8px; }
   .welcome:has(> #room-screen:not([hidden])) .room-header { gap: 8px; }
   .welcome:has(> #room-screen:not([hidden])) .header-switches { gap: 6px; }
   .welcome:has(> #room-screen:not([hidden])) .header-switches button { gap: 4px; padding-inline: 0; }

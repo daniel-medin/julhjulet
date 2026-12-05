@@ -319,7 +319,7 @@ function spinWheel(resumed = null) {
       setActiveSpin(null);
       handleWheelResult(wheelFields[selectField(rotation)]);
       if (wheelHadFocus && !next.disabled && (document.activeElement === document.body || document.activeElement === spin)) {
-        next.focus({ preventScroll: true });
+        (document.querySelector('#event-choice') ?? next).focus({ preventScroll: true });
       }
     }
   }

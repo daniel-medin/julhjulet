@@ -1,4 +1,4 @@
-﻿const assert = require('node:assert/strict');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -34,7 +34,7 @@ function environment({ audioContext = true, rejectPlayback = false, musicStorage
     sandbox.localStorage = musicStorage;
   }
   if (audioContext) sandbox.AudioContext = Context;
-  for (const file of ['events.js', 'audio.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), sandbox);
+  for (const file of ['events.js', 'audio.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8'), sandbox);
   return { manager: vm.runInNewContext('AudioManager', sandbox), sandbox, sounds, gains, sources, lifecycle, contexts: () => contexts };
 }
 
@@ -46,7 +46,7 @@ function environment({ audioContext = true, rejectPlayback = false, musicStorage
     if (name === 'wheelTick') assert.equal(file, '', 'Keep the synthetic wheel tick');
     else {
       assert.match(file, /^sounds\/[\w-]+\.mp3$/);
-      assert(fs.statSync(path.join(__dirname, '..', file)).size > 0, name);
+      assert(fs.statSync(path.join(__dirname, '..', 'public', file)).size > 0, name);
     }
   }
   assert.equal(manager.play('spinStart').file, manager.events.spinStart);
@@ -160,7 +160,7 @@ function environment({ audioContext = true, rejectPlayback = false, musicStorage
   assert.equal(firstTab.manager.music, firstTrack, 'Focus reuses the previously paused track');
   assert(!firstTrack.paused);
   for (const file of ['game.js', 'wheel.js', 'rooms.js', 'experience.js', 'wrapped.js']) {
-    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8');
     for (const match of source.matchAll(/AudioManager\.play\('([^']+)'/g)) assert(Object.hasOwn(manager.events, match[1]), match[1]);
     assert(!source.includes('new Audio(') && !source.includes('AudioContext'), 'Audio APIs belong to the manager');
   }

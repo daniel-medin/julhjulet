@@ -1,0 +1,165 @@
+const assert = require('node:assert/strict');
+const { runInBrowser } = require('./responsive.cjs');
+
+runInBrowser(async ({ page, evaluate }) => {
+  const keys = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Tab: 9, ' ': 32 };
+  const press = async key => {
+    const options = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: keys[key] };
+    await page('Input.dispatchKeyEvent', { ...options, type: 'rawKeyDown' });
+    await page('Input.dispatchKeyEvent', { ...options, type: 'keyUp' });
+  };
+  const focused = () => evaluate('document.activeElement.id');
+  const focus = id => evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`);
+  const waitFor = async condition => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await evaluate(`typeof RoomManager !== 'undefined' && (${condition})`)) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw new Error(`Timed out: ${condition}`);
+  };
+
+  await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await press('ArrowDown');
+  assert.equal(await focused(), 'create-room');
+  const outline = () => evaluate('getComputedStyle(document.activeElement).outlineStyle');
+  const marker = () => evaluate("document.querySelector('#marker-toggle').getAttribute('aria-checked')");
+  assert.equal(await marker(), 'false');
+  assert.equal(await outline(), 'none');
+  await press('Tab');
+  assert.notEqual(await outline(), 'none', 'Tab keeps its regular keyboard focus indicator');
+  await focus('marker-toggle');
+  await press(' ');
+  assert.equal(await marker(), 'true');
+  await focus('create-room');
+  await press(' ');
+  await waitFor("RoomManager.code && typeof setupDraft !== 'undefined' && setupDraft?.step === 0");
+  assert.equal(await marker(), 'true', 'The marker preference survives a room reload');
+  await press('ArrowDown');
+  assert.equal(await focused(), 'setup-welcome-next');
+  await press(' ');
+  await press('ArrowDown');
+  assert.equal(await focused(), 'setup-player-name');
+  await page('Input.insertText', { text: 'Anna Maria' });
+  await press('ArrowDown');
+  assert.match(await focused(), /^setup-avatar-/);
+  const firstAvatar = await focused();
+  await press('ArrowRight');
+  assert.match(await focused(), /^setup-avatar-/);
+  assert.notEqual(await focused(), firstAvatar);
+  await press(' ');
+  assert.equal(await evaluate("document.querySelector('#setup-player-name').value"), 'Anna Maria');
+  await evaluate("document.querySelector('#setup-players').requestSubmit(); document.querySelector('#setup-player-name').value='Bo'; document.querySelector('#setup-players').requestSubmit()");
+  await focus('setup-players-next');
+  await press(' ');
+  assert.equal(await focused(), 'setup-package-slider');
+  const oldPackages = await evaluate('packageCount.slider.valueAsNumber');
+  await press('ArrowRight');
+  assert.equal(await evaluate('packageCount.slider.valueAsNumber'), oldPackages + 1);
+  const spaceKey = { key: ' ', code: 'Space', windowsVirtualKeyCode: 32 };
+  await page('Input.dispatchKeyEvent', { ...spaceKey, type: 'rawKeyDown' });
+  await new Promise(resolve => setTimeout(resolve, 500));
+  await page('Input.dispatchKeyEvent', { ...spaceKey, type: 'keyUp' });
+  assert((await evaluate('packageCount.slider.valueAsNumber')) > oldPackages + 1);
+  assert.equal(await focused(), 'setup-package-slider');
+  await press(' ');
+  assert.equal(await focused(), 'setup-round-slider');
+  const oldRounds = await evaluate('roundCount.slider.valueAsNumber');
+  await press('ArrowLeft');
+  assert.equal(await evaluate('roundCount.slider.valueAsNumber'), oldRounds - 1);
+  await press(' ');
+  await press('ArrowDown');
+  assert.equal(await focused(), 'setup-start');
+  await press(' ');
+  assert.equal(await focused(), 'spin');
+  assert.notEqual(await outline(), 'none');
+  await press('ArrowDown');
+  assert.notEqual(await focused(), 'turn-scroll', 'Player cards are never arrow targets');
+  await focus('spin');
+
+  await evaluate('Math.random=()=>0.5');
+  await press(' ');
+  await waitFor('!activeSpin && !next.disabled');
+  assert.equal(await focused(), 'next');
+  await press(' ');
+  assert.equal(await focused(), 'spin');
+
+  await evaluate(`resetGameSession(['Anna','Bo','Carin'],12);
+    game.middle=10;game.counts.Bo=1;game.counts.Carin=1;
+    pendingEvent=createEventPlan(game,categories[1].events[6],'Bo');
+    spin.disabled=true;renderEvent();`);
+  await focus('event-choice');
+  await press('ArrowDown');
+  assert.equal(await evaluate("document.querySelector('#event-choice').value"), 'Bo');
+  await press(' ');
+  assert.equal(await focused(), 'next');
+  await press(' ');
+  assert.equal(await evaluate('game.counts.Anna'), 1);
+  assert.equal(await focused(), 'spin');
+
+  await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await focus('header-menu-toggle');
+  await press(' ');
+  assert(await evaluate('headerMenuOpen'));
+  await press('ArrowDown');
+  assert.equal(await focused(), 'show-event-details');
+  await press(' ');
+  assert(await evaluate('eventDetails.open && !headerMenuOpen'));
+  await press('ArrowUp');
+  assert(await evaluate('eventDetails.contains(document.activeElement)'));
+  for (let step = 0; step < 12 && !(await evaluate("document.activeElement.matches('#event-details button')")); step++) {
+    await press('ArrowDown');
+  }
+  assert(await evaluate("document.activeElement.matches('#event-details button')"));
+  await press(' ');
+  assert.equal(await focused(), 'header-menu-toggle');
+  assert.equal(await evaluate('eventDetails.open'), false);
+
+  await press(' ');
+  for (let step = 0; step < 8 && (await focused()) !== 'manage-settings'; step++) await press('ArrowDown');
+  assert.equal(await focused(), 'manage-settings');
+  await press(' ');
+  assert(await evaluate('settingsDialog.open && !headerMenuOpen'));
+  for (let step = 0; step < 12 && (await focused()) !== 'close-settings'; step++) await press('ArrowDown');
+  assert.equal(await focused(), 'close-settings');
+  await press(' ');
+  assert.equal(await evaluate('settingsDialog.open'), false);
+
+  await evaluate('beginSecretMission()');
+  const reader = await evaluate('secretToReveal.owner');
+  const prompt = () => evaluate("document.querySelector('#secret-prompt').textContent");
+  assert.equal(await prompt(), `${reader} ska läsa. Alla andra tittar bort!`);
+  assert.equal(await focused(), 'secret-ready');
+  await press(' ');
+  assert.equal(await prompt(), `Endast ${reader} läser nu.`);
+  assert.equal(await focused(), 'secret-read');
+  assert.equal(await evaluate('document.activeElement.textContent'), 'Jag har läst, dölj uppdraget!');
+  await press(' ');
+  assert.equal(await focused(), 'next');
+  await press(' ');
+  await evaluate('game.secretMissions.forEach(mission=>mission.remaining=[]);showReadySecret()');
+  await press('ArrowRight');
+  assert.equal(await focused(), 'secret-yes');
+  await press('ArrowLeft');
+  assert.equal(await focused(), 'secret-no');
+  await press(' ');
+  assert.equal(await evaluate('secretAssessment.open'), false);
+
+  await evaluate('game.spinsPlayed=game.spinLimit;maybeFinishGame()');
+  await focus('confirm-final-opening');
+  await press(' ');
+  await press('ArrowDown');
+  assert.equal(await focused(), 'end-wrapped');
+  await press(' ');
+  await press('ArrowDown');
+  assert.equal(await focused(), 'wrapped-scroll');
+  const beforeScroll = await evaluate('scrollY');
+  await press('ArrowDown');
+  assert((await evaluate('scrollY')) > beforeScroll);
+  for (let step = 0; step < 20 && (await focused()) === 'wrapped-scroll'; step++) await press('ArrowDown');
+  assert.match(await focused(), /^(wrapped-results|share-wrapped|wrapped-new-game)$/);
+  await evaluate("resetGameSession(['1','Oskar'],12);beginSecretMission()");
+  assert.equal(await prompt(), 'Spelare 1 ska läsa. Alla andra tittar bort!');
+  await press(' ');
+  assert.equal(await prompt(), 'Endast spelare 1 läser nu.');
+  console.log('OK: Real arrows and Space navigate setup, sliders, wheel, player choices, compact menu, dialogs and Wrapped.');
+}).catch(error => { console.error(error); process.exitCode = 1; });

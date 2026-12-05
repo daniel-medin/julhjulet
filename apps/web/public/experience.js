@@ -111,7 +111,7 @@ function setupCount({ name, key, initial, sliderLimit, max, label, animate, next
   });
   slider.addEventListener('input', () => choose(Number(slider.value)));
   slider.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' && event.key !== 'Select') return;
+    if (event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select') return;
     event.preventDefault();
     if (event.repeat || holdTimer !== null) return;
     holdChanged = false;
@@ -123,7 +123,7 @@ function setupCount({ name, key, initial, sliderLimit, max, label, animate, next
     }, 450);
   });
   slider.addEventListener('keyup', event => {
-    if ((event.key !== 'Enter' && event.key !== 'Select') || holdTimer === null) return;
+    if ((event.key !== ' ' && event.key !== 'Enter' && event.key !== 'Select') || holdTimer === null) return;
     event.preventDefault();
     stopHold();
     if (!holdChanged) form.requestSubmit();
@@ -397,6 +397,7 @@ document.querySelector('#setup-start').addEventListener('click', () => {
   const names = setupDraft.players.map(player => player.name);
   const avatars = Object.fromEntries(setupDraft.players.map(({ name, avatar }) => [name, avatar]));
   resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars);
+  spin.focus({ preventScroll: true });
   AudioManager.play('newGameStarted');
   AudioManager.play('spinReady', { strength: 0.6 });
 });

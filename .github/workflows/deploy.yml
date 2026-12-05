@@ -30,9 +30,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir _site
-          cp index.html share.html styles.css events.js game-state.js storage.js rooms.js game.js experience.js wrapped.js share.js audio.js turn-lines.js turn-headings.js spin-comments.js wheel.js snow.js santa-sleigh.webp julhjulet-logo.webp julspion.webp _site/
-          cp -R avatars _site/
-          if [ -d sounds ]; then cp -R sounds _site/; fi
+          cp -R apps/web/public/. _site/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4
         with:

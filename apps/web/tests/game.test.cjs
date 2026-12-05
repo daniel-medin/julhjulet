@@ -1,10 +1,10 @@
-﻿const assert = require('node:assert/strict');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const sandbox = { assert };
 for (const file of ['events.js', 'game-state.js']) {
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), sandbox);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8'), sandbox);
 }
 vm.runInNewContext(`
 function check(state) {
