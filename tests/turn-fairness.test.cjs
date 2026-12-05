@@ -98,7 +98,7 @@ p.storage.set(p.run('GameStorage.key'),JSON.stringify(saved));
 p=page({storage:p.storage});
 assert.equal(p.run('GameStorage.error'),null);
 assert.equal(p.run('pendingEvent.next'),'B');
-p.get('#next').click();p.get('#event-confirm').click();p.get('#next').click();
+p.get('#next').click();
 assert.equal(p.run('game.current'),'B');
 assert.equal(p.run('game.counts.E'),1,'A legacy preview transfers its gift only once');
 console.log('OK: Single automatic skip, protection across penalties/jumps/reloads/rewards, original next player after every seat swap, no gift-related jumps, and correct spy rounds.');

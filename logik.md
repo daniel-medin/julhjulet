@@ -145,7 +145,7 @@ Appen känner endast till **antal paket per spelare och i mitten**. Den känner 
 - Vid insamling och återutdelning används de insamlade paketen. Paket som redan låg i mitten blandas inte in.
 - Ett byte av ett paket var påverkar statistiken för givning/mottagande men lämnar antalen oförändrade.
 
-Paketförändringar, uppdragens turstraff och platsbyten räknas först ut i en förhandsvisning. **Bekräfta händelsen** för över förhandsvisningen till det riktiga spelet. Att öppna eller stänga modalrutan genomför inte uppdraget. Val och förhandsvisningar kan återläsas efter refresh utan att överföringen registreras dubbelt.
+Paketförändringar, turstraff och platsbyten räknas först ut i en förhandsvisning. **Detaljer om slaget** visar ändringarna, och obligatoriska val visas vid hjulet. **Nästa** i mitten av hjulet för över förhandsvisningen till spelet och går vidare till nästa tur när eventuella spionuppdrag eller slutöppningen har hanterats. Val och förhandsvisningar kan återläsas efter omladdning utan att överföringen registreras dubbelt.
 
 Summan av alla spelares paket och mitten ska alltid vara lika med startantalet, som är 1–999 paket.
 

@@ -17,20 +17,20 @@ saveSession();
 `);
 p = page({ storage:p.storage });
 p.get('#next').click();
-p.get('#event-confirm').click();
 assert.equal(p.run("playerStats(game,'A').given"), 1);
 assert.equal(p.run("playerStats(game,'B').swaps"), 1);
 assert.equal(p.run("playerStats(game,'A').gained"), 0, 'Equal swap has gross movement but no net gain');
-p.get('#event-confirm').click();
+p.get('#next').click();
 assert.equal(p.run("playerStats(game,'A').given"), 1, 'Repeated confirmation cannot double count');
 p = page({ storage:p.storage });
 assert.equal(p.run("playerStats(game,'B').received"), 1);
 p.sandbox.assert = assert;
 p.run(`
+game.current='A';
 function commitTest(actions, other='B') {
   pendingEvent=createEventPlan(game,{text:'Test',actions},other);
   advancePlayablePlan(pendingEvent);
-  document.querySelector('#event-confirm').click();
+  commitPendingEvent();
 }
 commitTest([{type:'seats',with:'other'}],'C');
 assert.equal(playerStats(game,'A').seats,1);

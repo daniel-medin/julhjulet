@@ -45,12 +45,12 @@ async function playMatch(seed) {
       report[success?'secretSuccesses':'secretFailures']++;
       document.querySelector(success?'#secret-yes':'#secret-no').click();continue;
     }
-    if(eventDialog.open){
+    if(pendingEvent){
       if(pendingEvent.waiting){const options=pendingEvent.waiting.options;document.querySelector('#event-choice').value=options[Math.floor(decisions()*options.length)];}
       else if(pendingEvent.done){report.missions++;if(pendingEvent.event.actions.some(a=>a.type==='open'||a.type==='openAll'))report.openingMissions++;}
-      document.querySelector('#event-confirm').click();continue;
+      check(!next.disabled,'Pending event has no active button');next.click();continue;
     }
-    if(pendingEvent || resumePending || (turnCompleted && wheelMode!=='reward')){check(!next.disabled,'Turn transition blocked: '+JSON.stringify({spins:game.spinsPlayed,current:game.current,pending:!!pendingEvent,resumePending,turnCompleted,wheelMode,final:finalOpening.open,secret:secretDialog.open,assessment:secretAssessment.open}));next.click();continue;}
+    if(resumePending || (turnCompleted && wheelMode!=='reward')){check(!next.disabled,'Turn transition blocked: '+JSON.stringify({spins:game.spinsPlayed,current:game.current,resumePending,turnCompleted,wheelMode,final:finalOpening.open,secret:secretDialog.open,assessment:secretAssessment.open}));next.click();continue;}
     check(!spin.disabled,'No actionable button');
     const reward=wheelMode==='reward';
     report[reward?'rewardSpins':'normalSpins']++;

@@ -49,12 +49,21 @@ async function checkScreens() {
   input('#setup-package-count', '36'); document.querySelector('#setup-packages').requestSubmit(); check('rounds');
   document.querySelector('#setup-rounds').requestSubmit(); check('summary');
   document.querySelector('#setup-start').click();
+  if (result.getClientRects().length) throw new Error('The task card must be hidden before the first spin');
   result.textContent = '2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto. Gör uppdraget runt bordet och bekräfta sedan händelsen.';
   check('board');
   const wheelBox = document.querySelector('.wheel').getBoundingClientRect();
   if (Math.abs(wheelBox.width - wheelBox.height) > 1 || wheelBox.right > innerWidth + 1) throw new Error('Wheel must fit and stay circular');
+  const detailsButton = document.querySelector('#show-event-details');
+  if (!detailsButton.getClientRects().length || detailsButton.nextElementSibling !== managePlayers
+    || !detailsButton.closest('header') || eventDetails.open) throw new Error('Details must be available before Players in the header');
   const beforeScroll = scrollY;
-  document.querySelector('#skip-player').click();
+  const firstHeading = turnHeading.textContent;
+  if (!skipPlayer.getClientRects().length || skipPlayer.nextElementSibling !== detailsButton) throw new Error('Skip must appear before Details in the header');
+  skipPlayer.click();
+  const followingHeading = turnHeading.textContent;
+  if (!turnHeadings.includes(firstHeading) || !turnHeadings.includes(followingHeading)
+    || followingHeading === firstHeading) throw new Error('The turn heading must change when a player is skipped');
   if (Math.abs(scrollY - beforeScroll) > 1) throw new Error('Turn strip must not scroll the entire page');
   for (const id of ['manage-settings','manage-players','manage-packages']) {
     if(id==='manage-players') {updatePlayers(game,['X'.repeat(30),...game.players.slice(1)]);renderPlayers();}
@@ -68,15 +77,56 @@ async function checkScreens() {
     check(id); dialog.close();
   }
   pendingEvent = createEventPlan(game,categories[1].events[0],followingPlayer(game));
-  advancePlayablePlan(pendingEvent); renderEvent(); eventDialog.showModal(); check('event dialog'); eventDialog.close(); pendingEvent = null;
+  renderEvent();
+  if (turnHeading.textContent !== followingHeading) throw new Error('The turn heading must remain stable while an event is pending');
+  if (document.querySelector('#category').textContent !== pendingEvent.event.title
+    || !eventReveal.hidden) throw new Error('Reduced motion must show the mission title and instructions immediately');
+  const nextBox = next.getBoundingClientRect();
+  if (next.textContent !== 'Nästa' || !nextBox.width || spin.getClientRects().length || eventDetails.open || document.querySelector('dialog[open]')) throw new Error('Normal stops must replace Snurra with Nästa without a dialog');
+  if (Math.abs(nextBox.left + nextBox.width / 2 - wheelBox.left - wheelBox.width / 2) > 1) throw new Error('Nästa must be centered on the wheel');
+  detailsButton.focus();
+  detailsButton.click(); check('event details');
+  const expectedNext = pendingEvent.next;
+  const middleBefore = game.middle;
+  if (!eventDetails.open) throw new Error('Event details did not open');
+  eventDetails.querySelector('button').click();
+  if (eventDetails.open || document.activeElement !== detailsButton) throw new Error('Closing details must restore focus to the header button');
+  next.click();
+  if (pendingEvent || game.current !== expectedNext || game.middle !== middleBefore - 1) throw new Error('Nästa must register the mission and advance the turn');
+  if (turnHeading.textContent === followingHeading) throw new Error('Nästa must give the following turn a different heading');
+  if (result.getClientRects().length) throw new Error('An ordinary turn handoff must not show a spin reminder');
+  if (turnLines.length !== 200 || new Set(turnLines).size !== 200 || !turnLines.includes(playerSpeech.textContent)
+    || playerSpeech.previousElementSibling.id !== 'player') throw new Error('Nästa must show one of 200 different lines by the new player');
+  check('turn speech');
+  detailsButton.click();
+  if (!eventDetails.open || !eventDetails.querySelector('#event-content').textContent.includes('Senaste vanliga slaget')) throw new Error('The previous event must remain available between turns');
+  eventDetails.querySelector('button').click();
+  if (next.getClientRects().length || !spin.getClientRects().length || document.activeElement !== spin) throw new Error('Snurra must return with focus for the following turn');
   beginSecretMission(); check('private prompt');
+  const scene = document.querySelector('.secret-scene');
+  const portrait = scene.querySelector('img');
+  await portrait.decode();
+  const checkSecretFrame = () => {
+    const box = scene.getBoundingClientRect();
+    if (Math.abs(box.left + box.width / 2 - innerWidth / 2) > 2
+      || Math.abs(box.top + box.height / 2 - innerHeight / 2) > 2) throw new Error('Spy scene must be centered');
+  };
+  checkSecretFrame();
+  const secretText = document.querySelector('#secret-description');
+  if (!secretText.hidden || secretText.textContent) throw new Error('The task must stay private until revealed');
   document.querySelector('#secret-ready').click(); check('private text');
+  checkSecretFrame();
   document.querySelector('#secret-read').click();
+  if (!secretText.hidden || secretText.textContent) throw new Error('The task must clear when leaving the spy screen');
   game.secretMissions.forEach(m => {m.remaining=[];});showReadySecret(); check('assessment');
   secretAssessment.close();game.secretMissions=[];
   game.spinsPlayed=game.spinLimit;maybeFinishGame();check('final opening');
   document.querySelector('#confirm-final-opening').click();check('results');
+  document.querySelector('#share-results').click();check('share results');
+  document.querySelector('#share-dialog').close();
   document.querySelector('#end-wrapped').click();check('wrapped');
+  document.querySelector('#share-wrapped').click();check('share wrapped');
+  document.querySelector('#share-dialog').close();
   if(document.querySelectorAll('.wrapped-card').length!==5 || document.querySelectorAll('.wrapped-stat-row').length!==25) throw new Error('Wrapped content lost');
   resetGameSession(Array.from({length:20},(_,i)=>'Spelare ' + (i+1)),36);
   game.current=game.players[19]; renderPlayers();
@@ -131,13 +181,51 @@ async function runInBrowser(task) {
       process.stdout.write(`OK: ${width}x${height}, ${count} screens/states, wheel physics unchanged.\n`);
     }
     await page('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
-    await evaluate("resetGameSession(['A','B'],12);const beforeResizeStep=stepWheel;stepWheel=(state,seconds,geometry)=>{window.spinGeometry=geometry;return beforeResizeStep(state,seconds,geometry);};spin.click();window.resizeSpin=activeSpin;new Promise(resolve=>requestAnimationFrame(resolve))");
+    const speechDuringSpin = await evaluate("resetGameSession(['A','B'],12);const beforeResizeStep=stepWheel;stepWheel=(state,seconds,geometry)=>{window.spinGeometry=geometry;return beforeResizeStep(state,seconds,geometry);};showTurnSpeech();spin.click();window.resizeSpin=activeSpin;new Promise(resolve=>requestAnimationFrame(()=>resolve(playerSpeech.textContent)))");
+    assert.equal(speechDuringSpin, '', 'The line goes away as soon as the next spin starts');
+    assert.deepEqual(await evaluate("[spinLabel.textContent, result.getClientRects().length]"), ['...', 0], 'The center dots must stay visible and the event card hidden during the spin');
+    assert.equal(await evaluate('spinComments.length'),200);
+    assert.equal(await evaluate('new Set(spinComments).size'),200);
+    const firstComment = await evaluate('spinComment.textContent');
+    assert(await evaluate('spinComments.includes(spinComment.textContent) && !!spinComment.getClientRects().length'));
     await page('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     const duringResize=await evaluate("new Promise(resolve=>requestAnimationFrame(()=>resolve({moving:!!activeSpin,sameSpin:activeSpin===window.resizeSpin,spins:game.spinsPlayed,geometry:window.spinGeometry,markerWidth:document.querySelector('#turn-outline').style.width,playerWidth:document.querySelector('#turn-list').children[0].offsetWidth+'px'})))");
     assert(duringResize.moving);assert.equal(duringResize.spins,1);assert.deepEqual(duringResize.geometry,geometry);
     assert(duringResize.sameSpin);assert.equal(duringResize.markerWidth,duringResize.playerWidth);
+    const nextComment = await evaluate(`new Promise(resolve => {
+      const first = ${JSON.stringify(firstComment)};
+      function tick() {
+        if (!activeSpin || spinComment.textContent !== first) resolve(spinComment.textContent);
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })`);
+    assert(nextComment && nextComment !== firstComment,'A longer spin must rotate to another comment');
     await evaluate('resetWheel()');
+    assert.equal(await evaluate('spinLabel.textContent'), 'Snurra', 'The label should return after reset');
+    assert.equal(await evaluate('spinComment.textContent'), '', 'Reset must clear the spin comment');
     process.stdout.write('OK: Resize during a moving wheel preserves the active spin and physics.\n');
+    const reveal = await evaluate(`(() => {
+      resetGameSession(['A','B'],12);
+      showEvent(categories[1]);
+      return {
+        animating: !eventReveal.hidden,
+        scrambled: eventReveal.textContent !== result.textContent,
+        title: document.querySelector('#category').textContent,
+        expectedTitle: pendingEvent.event.title,
+        instruction: result.textContent
+      };
+    })()`);
+    assert(reveal.animating && reveal.scrambled);
+    assert.equal(reveal.title,reveal.expectedTitle);
+    const revealedInstruction = await evaluate(`new Promise(resolve => {
+      function tick() {
+        if (eventReveal.hidden) resolve(result.textContent);
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })`);
+    assert.equal(revealedInstruction,reveal.instruction,'The scramble must leave the actual instruction intact');
     await send('Browser.close').catch(()=>{});
   } finally {
     ws?.close();browser?.kill();server.close();

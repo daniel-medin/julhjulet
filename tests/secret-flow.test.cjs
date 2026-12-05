@@ -10,8 +10,7 @@ function setup(names) {
 }
 function confirmNormal(p) {
   p.run(`pendingEvent=createEventPlan(game,categories[1].events[0],followingPlayer(game));spin.disabled=true;managePlayers.disabled=true;next.disabled=false;`);
-  p.get('#next').click();
-  p.get('#event-confirm').click();
+  p.run('renderEvent(); next.click()');
 }
 for (const names of [['A','B'], ['A','B','C'], ['Daniel','Ylva','Milla','Oto','Aoi','Inger','Kenth','Joel','Eri']]) {
   let p = setup(names);
@@ -20,7 +19,6 @@ for (const names of [['A','B'], ['A','B','C'], ['Daniel','Ylva','Milla','Oto','A
     confirmNormal(p);
     if (i < names.length - 1) {
       assert(!p.get('#secret-assessment').open, 'Do not assess early');
-      p.get('#next').click();
     }
   }
   assert(p.get('#secret-assessment').open, 'Prompt immediately when last mission is confirmed, before another Next click');
@@ -34,7 +32,7 @@ for (const names of [['A','B'], ['A','B','C'], ['Daniel','Ylva','Milla','Oto','A
   assert.equal(p.run('game.current'), names[0]);
 }
 const reward = setup(['A','B','C']);
-confirmNormal(reward);reward.get('#next').click();confirmNormal(reward);
+confirmNormal(reward);confirmNormal(reward);
 assert(reward.get('#secret-assessment').open);
 reward.get('#secret-yes').click();
 assert.equal(reward.run('wheelMode'), 'reward');
@@ -45,7 +43,7 @@ assert(!reward.get('#spin').disabled);
 assert.equal(reward.run('game.counts.A'), 1);
 const extra = setup(['A','B','C']);
 extra.run("pendingEvent=createEventPlan(game,{text:'Igen',actions:[],effect:'repeat'},'A');next.disabled=false;");
-extra.get('#next').click();extra.get('#event-confirm').click();extra.get('#next').click();
+extra.run('renderEvent(); next.click()');
 assert.equal(extra.run('game.current'), 'B');
 assert(!extra.get('#secret-assessment').open, 'Extra spin must not skip the remaining participant');
 confirmNormal(extra);extra.get('#next').click();confirmNormal(extra);
@@ -53,12 +51,10 @@ assert(extra.get('#secret-assessment').open);
 const skipped = setup(['A','B','C']);
 skipped.run('game.skips.C=1');
 confirmNormal(skipped);
-assert(!skipped.get('#secret-assessment').open);
-skipped.get('#next').click();
 assert(skipped.get('#secret-assessment').open, 'Skipped last participant completes round');
 const jumped = setup(['A','B','C','D']);
 jumped.run("pendingEvent=createEventPlan(game,categories[0].events[27],'A');next.disabled=false;");
-jumped.get('#next').click();jumped.get('#event-confirm').click();jumped.get('#next').click();
+jumped.run('renderEvent(); next.click()');
 assert(jumped.get('#secret-assessment').open, 'Explicit jump completes bypassed participants');
 const simultaneous = setup(['A','B']);
 simultaneous.run('beginSecretMission()');

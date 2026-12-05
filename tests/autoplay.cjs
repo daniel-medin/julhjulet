@@ -32,7 +32,7 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
   function state() {
     return p.run(`({ game: cloneGame(game), mode: wheelMode, completed: turnCompleted,
       resume: resumePending, nextStart, pending: pendingEvent ? {
-        done: pendingEvent.done, waiting: pendingEvent.waiting, text: pendingEvent.text,
+        done: pendingEvent.done, waiting: pendingEvent.waiting, text: pendingEvent.text, nextStart: pendingEvent.nextStart,
         preview: cloneGame(pendingEvent.state)
       } : null, motion: activeSpin ? {...activeSpin} : null,
       reading: secretToReveal?.owner ?? null, fields: wheelFields.map(field => field.name ?? field.id),
@@ -204,7 +204,11 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
         record('secret-assessment', { owner, success });
         continue;
       }
-      if (p.get('#event-dialog').open) {
+      if (current.pending) {
+        if (report.normalSpins % 10 === 0 && !checkpoints.has(`event-${report.normalSpins}`)) {
+          checkpoints.add(`event-${report.normalSpins}`);
+          reload('väntande uppdrag');
+        }
         if (current.pending.waiting) {
           const options = current.pending.waiting.options;
           const choice = options[Math.floor(decisions() * options.length)];
@@ -215,14 +219,12 @@ function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } 
           assert(current.pending.done);
           noteCompleted(current.game.current);
           record('mission-confirmed', { actor: current.game.current, mission: current.pending.text });
-        }
-        p.get('#event-confirm').click();
-        continue;
-      }
-      if (current.pending) {
-        if (report.normalSpins % 10 === 0 && !checkpoints.has(`event-${report.normalSpins}`)) {
-          checkpoints.add(`event-${report.normalSpins}`);
-          reload('väntande uppdrag');
+          const preview = current.pending.preview;
+          if (preview.spinsPlayed < preview.spinLimit &&
+            !preview.secretMissions.some(mission => mission.remaining.every(name => name === preview.current))) {
+            noteAdvance({ game: preview, nextStart: current.pending.nextStart, completed: true });
+            continue;
+          }
         }
         p.get('#next').click();
         continue;

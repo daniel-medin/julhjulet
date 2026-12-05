@@ -47,7 +47,16 @@ const GameStorage = {
 
   validSession(session) {
     if (!session || session.version !== 1 || !this.validGame(session.game)) return false;
-    const { game, pendingEvent, wheel, ui } = session;
+    const { game, pendingEvent, lastEvent, wheel, ui } = session;
+    if (lastEvent != null) {
+      const { state, actor, description, log } = lastEvent;
+      if (typeof actor !== 'string' || typeof description !== 'string'
+        || !Array.isArray(log) || !log.every(line => typeof line === 'string')
+        || !Array.isArray(state?.players) || !state.counts || !state.skips
+        || !Number.isInteger(state.middle) || !Number.isInteger(state.total)
+        || !state.players.every(name => typeof name === 'string'
+          && Number.isInteger(state.counts[name]) && Number.isInteger(state.skips[name]))) return false;
+    }
     if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
     const setup = session.setup;
     if (setup != null && (setup.stepsVersion !== 3 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 4
@@ -55,7 +64,7 @@ const GameStorage = {
       || typeof setup.packageCount !== 'string' || setup.packageCount.length > 20
       || typeof setup.roundCount !== 'string' || setup.roundCount.length > 20
       || !Number.isInteger(setup.spinLimit) || setup.spinLimit < 1 || setup.spinLimit > 10000
-      || wheel?.motion || session.readingSecret || ui?.eventOpen)) return false;
+      || wheel?.motion || session.readingSecret)) return false;
     if (setup) {
       if (!setup.players.every(player => player && typeof player.name === 'string' && player.name.trim()
         && player.name.length <= 30 && validAvatar(player.avatar))) return false;
@@ -73,7 +82,7 @@ const GameStorage = {
       || !wheel || !Number.isFinite(wheel.rotation)
       || !ui || !['neutral', 'good', 'bad', 'secret'].includes(ui.categoryId)
       || !['category', 'result', 'nextLabel'].every(key => typeof ui[key] === 'string' && ui[key].length <= 5000)
-      || !['eventOpen', 'spinDisabled', 'nextDisabled', 'playersDisabled'].every(key => typeof ui[key] === 'boolean')) return false;
+      || !['spinDisabled', 'nextDisabled', 'playersDisabled'].every(key => typeof ui[key] === 'boolean')) return false;
     if (wheel.motion && (!game.initialized || !Number.isFinite(wheel.motion.angle)
       || !Number.isFinite(wheel.motion.velocity) || Math.abs(wheel.motion.velocity) > 2000
       || typeof wheel.motion.resting !== 'boolean')) return false;

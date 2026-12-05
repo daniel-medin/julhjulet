@@ -26,7 +26,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
       close() { this.open = false; this.emit('close'); },
     };
   }
-  const dialogs = ['players-dialog', 'packages-dialog', 'event-dialog', 'secret-dialog', 'secret-assessment', 'settings-dialog', 'final-opening'];
+  const dialogs = ['event-details', 'players-dialog', 'packages-dialog', 'secret-dialog', 'secret-assessment', 'settings-dialog', 'final-opening'];
   const get = selector => {
     if (!elements.has(selector)) {
       const item = element();
@@ -60,7 +60,7 @@ function page({ storage = new Map(), storageBlocked = false, reducedMotion = tru
   };
   if (rooms) sandbox.window.location = { hash, reload() { this.reloaded = true; } };
   const run = source => vm.runInNewContext(source, sandbox);
-  for (const file of ['events.js', 'game-state.js', 'storage.js', 'rooms.js', 'audio.js', 'game.js', 'experience.js', 'wrapped.js', 'wheel.js']) {
+  for (const file of ['events.js', 'game-state.js', 'storage.js', 'rooms.js', 'audio.js', 'turn-lines.js', 'turn-headings.js', 'spin-comments.js', 'game.js', 'experience.js', 'wrapped.js', 'wheel.js']) {
     run(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
   }
   return { elements, frames, sandbox, get, run, storage, clock,

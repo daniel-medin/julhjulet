@@ -16,9 +16,9 @@ function drain(p) {
       p.get('#secret-ready').click(); p.get('#secret-read').click(); continue;
     }
     if (p.get('#secret-assessment').open) { p.get('#secret-no').click(); continue; }
-    if (p.get('#event-dialog').open) {
+    if (p.run('pendingEvent?.waiting')) {
       p.run("if(pendingEvent.waiting)document.querySelector('#event-choice').value=pendingEvent.waiting.options[0]");
-      p.get('#event-confirm').click(); continue;
+      p.get('#next').click(); continue;
     }
     if (p.run('pendingEvent !== null || resumePending || turnCompleted') && !p.get('#next').disabled) { p.get('#next').click(); continue; }
     return;
@@ -118,9 +118,9 @@ assert.equal(p.run('game.secretMissions.length'), 0);
 
 p = setup();
 p.run("game.spinsPlayed=1;pendingEvent=createEventPlan(game,categories[1].events[0],'B');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;");
-p.get('#next').click();
+p.run('renderEvent()');
 p.get('#manage-settings').click();p.get('#spin-limit').value='2';p.get('#spin-settings').emit('submit');
-p.get('#event-confirm').click();
+p.get('#next').click();
 assert.equal(p.run('game.spinLimit'), 2, 'Pending preview must not overwrite settings');
 assert.equal(p.run('game.spinsPlayed'), 1);
 

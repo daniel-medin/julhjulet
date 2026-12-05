@@ -114,4 +114,3 @@ document.querySelector('#recover-legacy').addEventListener('click', () => {
   try { RoomManager.enter(RoomManager.create(savedSession), true); } catch (error) { roomError(error); }
 });
 document.querySelector('#leave-room').addEventListener('click', leaveRoom);
-document.querySelector('#room-badge').addEventListener('click', () => openSettings());

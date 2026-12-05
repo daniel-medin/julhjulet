@@ -12,23 +12,28 @@
     <script src="storage.js" defer></script>
     <script src="rooms.js" defer></script>
     <script src="audio.js" defer></script>
+    <script src="turn-lines.js" defer></script>
+    <script src="turn-headings.js" defer></script>
+    <script src="spin-comments.js" defer></script>
     <script src="game.js" defer></script>
     <script src="experience.js" defer></script>
     <script src="wrapped.js" defer></script>
+    <script src="share.js" defer></script>
     <script src="wheel.js" defer></script>
     <script src="snowstorm.js" defer></script>
     <script src="snow.js" defer></script>
   </head>
   <body>
     <main class="welcome">
-      <div id="snow-layer" aria-hidden="true" hidden></div>
+      <div id="snow-layer" aria-hidden="true" hidden><div id="snow-drift"></div></div>
       <header id="room-header" class="room-header">
         <span class="room-brand"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></span>
         <h1 class="game-title"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></h1>
         <div class="room-header-actions">
           <strong id="active-room-code" hidden></strong>
           <div class="header-actions">
-            <button id="room-badge" type="button" hidden></button>
+            <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
+            <button id="show-event-details" type="button" aria-haspopup="dialog" aria-controls="event-details">Detaljer om slaget</button>
             <button id="manage-players" type="button">Spelare</button>
             <button id="manage-packages" type="button">Paket</button>
             <button id="manage-settings" type="button">Inställningar</button>
@@ -65,27 +70,31 @@
       <div id="play-screen" hidden>
       <section class="game-panel" aria-label="Julklappsspelet">
         <div class="game-info">
-        <p class="eyebrow">Nu är det din tur</p>
-        <h2 id="player"><img id="player-avatar" class="player-avatar" alt=""><span id="player-name-display">Daniel</span><span id="player-packages" aria-hidden="true"></span></h2>
-        <p id="next-player" class="next-player"></p>
+        <p id="turn-heading" class="eyebrow">Nu är det din tur</p>
+        <h2 id="player"><img id="player-avatar" class="player-avatar" alt=""><span id="player-name-display">Daniel</span></h2>
+        <p id="player-speech" role="status"></p>
         <p id="package-status"></p>
         <p id="spin-progress">Spelsnurr: 0 / 100</p>
         </div>
         <div class="wheel">
           <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
           <span class="pointer" aria-hidden="true"></span>
-          <button id="spin" type="button" aria-label="Snurra julhjulet">SNURRA</button>
+          <button id="spin" class="wheel-action" type="button" aria-label="Snurra julhjulet">
+            <span class="spin-label">Snurra</span>
+            <span class="spin-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></span>
+          </button>
+          <button id="next" class="wheel-action" type="button" disabled>Nästa</button>
         </div>
         <div class="game-task">
+        <p id="spin-comment"></p>
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
           <p id="category">Dags för julklappsspel</p>
-          <p id="result" role="status">Klicka på SNURRA för att ange antalet paket och börja.</p>
+          <div class="event-copy">
+            <p id="result" role="status">Klicka på Snurra för att ange antalet paket och börja.</p>
+            <p id="event-reveal" aria-hidden="true" hidden></p>
+          </div>
         </div>
-        <div class="turn-actions">
-          <button id="next" type="button" disabled>Klart – nästa tur</button>
-          <button id="skip-player" type="button" title="Hoppa över den aktuella spelaren mellan spelsnurr">Hoppa över spelare</button>
-        </div>
-        <p class="legend"><span>👍 Neutralt</span><span>🎁 Bra</span><span>☠ Dåligt</span><span>🕵 Hemligt</span></p>
+        <div id="event-choice-row" class="event-choice-row" hidden></div>
         </div>
       </section>
       <nav class="turn-strip" aria-label="Spelare i turordning">
@@ -181,7 +190,7 @@
           </div>
           <div class="standings-card"><h3>Paketligan</h3><div id="end-standings"></div><p id="end-middle"></p></div>
         </div>
-        <div class="end-footer"><p>Vi ses nästa jul! <span aria-hidden="true">✨</span></p><div class="screen-actions"><button id="end-settings" type="button">Inställningar</button><button id="end-new-game" type="button">Spela igen</button><button id="end-wrapped" type="button" class="primary-action">Julhjulet Wrapped →</button></div></div>
+        <div class="end-footer"><p>Vi ses nästa jul! <span aria-hidden="true">✨</span></p><div class="screen-actions"><button id="end-settings" type="button">Inställningar</button><button id="end-new-game" type="button">Spela igen</button><button id="share-results" type="button">Dela resultatet</button><button id="end-wrapped" type="button" class="primary-action">Julhjulet Wrapped →</button></div></div>
       </section>
       <section id="wrapped-screen" class="experience-screen wrapped-screen" aria-labelledby="wrapped-title" hidden>
         <p class="eyebrow">En jul att minnas</p>
@@ -193,9 +202,25 @@
           <dl id="wrapped-more"></dl>
         </div>
         <p id="wrapped-note"></p>
-        <div class="wrapped-footer"><button id="wrapped-results" type="button">Till paketligan</button><button id="wrapped-new-game" type="button" class="primary-action">Nytt spel</button></div>
+        <div class="wrapped-footer"><button id="wrapped-results" type="button">Till paketligan</button><button id="share-wrapped" type="button">Dela Wrapped</button><button id="wrapped-new-game" type="button" class="primary-action">Nytt spel</button></div>
       </section>
       <noscript>Aktivera JavaScript för att snurra hjulet.</noscript>
+      <dialog id="share-dialog" aria-labelledby="share-title">
+        <h2 id="share-title">Dela Julhjulet</h2>
+        <p id="share-description">Alla som har länken kan se spelarnamnen och det du delar.</p>
+        <div id="share-options">
+          <label for="share-url">Delningslänk</label>
+          <input id="share-url" type="url" readonly>
+          <div class="share-actions">
+            <button type="button" id="share-copy">Kopiera länk</button>
+            <button type="button" id="share-native" hidden>Dela via enheten</button>
+            <a id="share-whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a id="share-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">X</a>
+          </div>
+        </div>
+        <p id="share-status" class="field-help" role="status"></p>
+        <form method="dialog" class="dialog-actions"><button type="submit" class="secondary-action">Stäng</button></form>
+      </dialog>
       <p id="storage-warning" role="status" hidden></p>
       <dialog id="settings-dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Inställningar</h2>
@@ -228,6 +253,11 @@
         <p>När alla paket är öppnade är det dags att hylla kvällens vinnare!</p>
         <div class="dialog-actions"><button id="confirm-final-opening" type="button">Alla paket är öppnade – visa resultatet</button></div>
       </dialog>
+      <dialog id="event-details" aria-labelledby="event-details-title">
+        <h2 id="event-details-title">Detaljer om slaget</h2>
+        <div id="event-content" class="dialog-scroll" tabindex="0"><p>Här visas detaljerna när hjulet har stannat.</p></div>
+        <form method="dialog" class="dialog-actions"><button type="submit" autofocus>Stäng</button></form>
+      </dialog>
       <dialog id="players-dialog" aria-labelledby="players-title">
         <h2 id="players-title">Spelare</h2>
         <p>Upp och Ned ändrar sittordningen; paketen följer personen. Minst två spelare behövs. Tas någon bort går dennes paket till mitten.</p>
@@ -257,21 +287,19 @@
         <div id="package-counts" class="dialog-scroll"></div>
         <div class="dialog-actions"><button id="close-packages" type="button">Stäng</button></div>
       </dialog>
-      <dialog id="event-dialog" aria-labelledby="event-title">
-        <h2 id="event-title">Utför händelsen</h2>
-        <p id="event-instruction"></p>
-        <div id="event-content" class="dialog-scroll"></div>
-        <div class="dialog-actions">
-          <button id="close-event" type="button">Fortsätt senare</button>
-          <button id="event-confirm" type="button">Bekräfta händelsen</button>
+      <dialog id="secret-dialog" aria-labelledby="secret-title" aria-describedby="secret-prompt">
+        <div class="secret-scene">
+          <div class="secret-portrait" aria-hidden="true">
+            <img src="julspion.webp" alt="" width="640" height="640">
+          </div>
+          <div class="secret-story">
+            <h2 id="secret-title">Hemligt uppdrag</h2>
+            <p id="secret-prompt">Alla andra tittar bort!</p>
+            <button id="secret-ready" type="button">Visa mitt uppdrag</button>
+            <p id="secret-description" hidden></p>
+            <button id="secret-read" type="button" hidden>Jag har läst – dölj uppdraget</button>
+          </div>
         </div>
-      </dialog>
-      <dialog id="secret-dialog" aria-labelledby="secret-title">
-        <h2 id="secret-title">HEMLIGT UPPDRAG</h2>
-        <p id="secret-prompt">Alla andra tittar bort!</p>
-        <button id="secret-ready" type="button">Okej, ingen tittar. Jag är redo för uppdraget!</button>
-        <p id="secret-description" hidden></p>
-        <button id="secret-read" type="button" hidden>Jag har läst – dölj uppdraget</button>
       </dialog>
       <dialog id="secret-assessment" aria-labelledby="secret-question">
         <h2 id="secret-question"></h2>

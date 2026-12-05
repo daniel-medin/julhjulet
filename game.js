@@ -3,11 +3,15 @@ const savedSession = GameStorage.load();
 let restoringSession = false;
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');
+const eventReveal = document.querySelector('#event-reveal');
 const next = document.querySelector('#next');
 const managePlayers = document.querySelector('#manage-players');
 const playersDialog = document.querySelector('#players-dialog');
 const packagesDialog = document.querySelector('#packages-dialog');
-const eventDialog = document.querySelector('#event-dialog');
+const eventDetails = document.querySelector('#event-details');
+const eventChoiceRow = document.querySelector('#event-choice-row');
+const playerSpeech = document.querySelector('#player-speech');
+const turnHeading = document.querySelector('#turn-heading');
 const playerName = document.querySelector('#player-name');
 const secretDialog = document.querySelector('#secret-dialog');
 const secretReadyButton = document.querySelector('#secret-ready');
@@ -20,6 +24,8 @@ let wheelMode = 'normal';
 let resumePending = false;
 let draftPlayers = [];
 let pendingEvent = null;
+let turnHeadingIndex = -1;
+let lastEvent = null;
 let nextStart = followingPlayer(game);
 let nextName = nextTurn(game, nextStart).player;
 let turnCompleted = false;
@@ -42,17 +48,8 @@ function avatarImage(avatar) {
 function renderPlayers() {
   AudioManager.syncSecretMusic(game.secretMissions.length > 0);
   const displayPlayer = game.secretReward?.owner ?? game.current;
-  const count = game.counts[displayPlayer];
   document.querySelector('#player-avatar').src = `avatars/${playerAvatar(game, displayPlayer)}.png`;
   document.querySelector('#player-name-display').textContent = displayPlayer;
-  const packages = document.querySelector('#player-packages');
-  packages.textContent = '📦'.repeat(count);
-  packages.hidden = count === 0;
-  document.querySelector('#player').setAttribute('aria-label', `${displayPlayer}, ${count} paket`);
-  document.querySelector('#next-player').textContent = game.secretReward
-    ? 'Belöningssnurr · hjulet väljer givaren'
-    : game.finished ? 'Spelet är slut'
-    : `Näst på tur: ${nextName ?? 'avgörs av händelsen'}`;
   document.querySelector('#package-status').textContent = game.initialized
     ? `I mitten: ${game.middle} paket`
     : 'Börja med att ange antalet paket under Paket.';
@@ -192,7 +189,7 @@ document.querySelector('#save-players').addEventListener('click', () => {
   nextStart = followingPlayer(game);
   nextName = nextTurn(game, nextStart).player;
   renderPlayers();
-  result.textContent = `${game.current}, klicka i mitten för att snurra.`;
+  showTurnNotice();
   playersDialog.close();
   showReadySecret();
   saveSession();
@@ -227,8 +224,9 @@ document.querySelector('#package-setup').addEventListener('submit', event => {
   spin.disabled = false;
   renderPlayers();
   packagesDialog.close();
-  result.textContent = `${game.current}, klicka i mitten för att snurra.`;
+  showTurnNotice();
   if (shouldSpin) spin.click();
+  else AudioManager.play('spinReady');
   saveSession();
 });
 document.querySelector('#package-count').addEventListener('input', event => event.target.setCustomValidity(''));
@@ -273,43 +271,114 @@ function showEvent(category) {
   nextName = null;
   turnCompleted = false;
   document.querySelector('#event-card').dataset.category = category.id;
-  document.querySelector('#category').textContent = `${category.label}${pendingEvent.isFallback ? ' · Juluppdrag' : ''}`;
-  result.textContent = eventDescription(pendingEvent);
-  next.textContent = 'Utför händelsen';
-  next.disabled = false;
+  renderEvent();
+  revealEventText();
   renderPlayers();
   saveSession();
 }
 
 function renderEvent() {
   const plan = pendingEvent;
-  const content = document.querySelector('#event-content');
-  content.replaceChildren();
-  document.querySelector('#event-instruction').textContent = eventDescription(plan);
+  if (!plan.waiting && !plan.done) advancePlayablePlan(plan);
+  eventReveal.hidden = true;
+  const eventPool = plan.isFallback ? fallbackEvents : categories.find(category => category.id === document.querySelector('#event-card').dataset.category)?.events;
+  document.querySelector('#category').textContent = plan.event.title
+    ?? eventPool?.find(event => event.text === plan.event.text)?.title
+    ?? 'Juluppdrag';
+  eventChoiceRow.replaceChildren();
+  eventChoiceRow.hidden = !plan.waiting;
+  result.textContent = eventDescription(plan);
+  next.disabled = false;
   const waiting = plan.waiting;
   if (waiting) {
     const label = node('label', waiting.type === 'choose' ? 'Välj spelare' : 'Vill ni genomföra bytet?');
     label.htmlFor = 'event-choice';
     const select = node('select');
     select.id = 'event-choice';
+    select.required = true;
+    const placeholder = node('option', waiting.type === 'choose' ? 'Välj en spelare …' : 'Välj ja eller nej …');
+    placeholder.disabled = true;
+    placeholder.value = '';
+    select.append(placeholder);
     waiting.options.forEach(value => {
       const option = node('option', waiting.type === 'choose' ? `${value} · ${plan.state.counts[value]} paket` : value);
       option.value = value;
       select.append(option);
     });
-    content.append(label, select);
-    document.querySelector('#event-confirm').textContent = 'Fortsätt';
+    select.value = '';
+    eventChoiceRow.append(label, select);
+  }
+  renderEventDetails();
+}
+
+function revealEventText() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const event = pendingEvent;
+  const text = result.textContent;
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ';
+  const duration = 480;
+  const start = performance.now();
+  let lastFrame = -1;
+  eventReveal.hidden = false;
+
+  function revealFrame(now) {
+    const elapsed = Math.max(0, now - start);
+    if (pendingEvent !== event || eventReveal.hidden || elapsed >= duration) {
+      eventReveal.hidden = true;
+      return;
+    }
+    const frame = Math.floor(elapsed / 40);
+    if (frame !== lastFrame) {
+      const readable = Math.floor(text.length * elapsed / duration);
+      eventReveal.textContent = text.replace(/\p{L}/gu, (letter, index) => {
+        if (index < readable) return letter;
+        const scrambled = letters[(index * 7 + frame * 11) % letters.length];
+        return letter === letter.toUpperCase() ? scrambled : scrambled.toLowerCase();
+      });
+      lastFrame = frame;
+    }
+    requestAnimationFrame(revealFrame);
+  }
+  revealFrame(start);
+}
+
+function renderEventDetails() {
+  const content = document.querySelector('#event-content');
+  content.replaceChildren();
+  const event = pendingEvent ?? lastEvent;
+  if (!event) {
+    content.append(node('p', 'Här visas detaljerna när hjulet har stannat.'));
+  } else if (pendingEvent?.waiting) {
+    content.append(node('p', 'Gör valet för att se paketantal och sittordning efter slaget.'));
   } else {
-    content.append(node('p', 'Gör detta runt bordet. Bekräfta sedan för att registrera antalen och eventuell ny sittordning.'));
+    if (pendingEvent) {
+      content.append(node('p', 'Paket och sittordning efter slaget. Ändringarna sparas när ni trycker på Nästa.'));
+    } else {
+      content.append(node('p', `Senaste vanliga slaget för ${lastEvent.actor}`), node('p', lastEvent.description));
+    }
     const list = node('ul');
-    plan.log.forEach(line => list.append(node('li', line)));
+    event.log.forEach(line => list.append(node('li', line)));
     content.append(list);
     const counts = node('div');
-    renderCounts(counts, plan.state);
+    renderCounts(counts, event.state);
     content.append(counts);
-    document.querySelector('#event-confirm').textContent = 'Bekräfta händelsen';
   }
   content.scrollTop = 0;
+}
+
+function showTurnSpeech() {
+  playerSpeech.textContent = turnLines[Math.floor(Math.random() * turnLines.length)];
+}
+
+function showNextTurnHeading() {
+  turnHeadingIndex = (turnHeadingIndex + 1) % turnHeadings.length;
+  turnHeading.textContent = turnHeadings[turnHeadingIndex];
+}
+
+function showTurnNotice(message = '') {
+  document.querySelector('#event-card').dataset.category = 'neutral';
+  document.querySelector('#category').textContent = '';
+  result.textContent = message;
 }
 
 next.addEventListener('click', () => {
@@ -317,15 +386,29 @@ next.addEventListener('click', () => {
   if (resumePending) {
     resumePending = false;
     if (turnCompleted) advanceNormalTurn();
-    else resumeNormalTurn();
+    else {
+      resumeNormalTurn();
+      if (!spin.disabled) showTurnSpeech();
+    }
     return;
   }
   if (pendingEvent) {
-    if (!pendingEvent.waiting && !pendingEvent.done) advancePlayablePlan(pendingEvent);
-    renderEvent();
-    eventDialog.showModal();
-    AudioManager.play('modalOpen');
-    saveSession();
+    if (pendingEvent.waiting) {
+      const choice = document.querySelector('#event-choice');
+      if (!pendingEvent.waiting.options.includes(choice.value)) {
+        AudioManager.play('invalidInput');
+        choice.focus();
+        choice.reportValidity();
+        return;
+      }
+      advancePlayablePlan(pendingEvent, choice.value);
+      renderEvent();
+      (document.querySelector('#event-choice') ?? next).focus();
+      saveSession();
+    } else {
+      commitPendingEvent();
+      if (!maybeFinishGame() && !showReadySecret()) advanceNormalTurn();
+    }
     return;
   }
   if (!turnCompleted) return;
@@ -333,36 +416,33 @@ next.addEventListener('click', () => {
 });
 
 function advanceNormalTurn(manuallySkipped = null) {
+  playerSpeech.textContent = '';
   if (maybeFinishGame()) return;
   completeSecretRoundProgress(game, nextStart, game.turnSkipped);
   const skipped = startTurn(game, nextStart);
   skipped.forEach(name => completeSecretTurn(game, name));
   if (skipped.length) AudioManager.play('skippedTurn');
-  AudioManager.play('nextPlayer');
   nextStart = followingPlayer(game);
   nextName = nextTurn(game, nextStart).player;
   turnCompleted = false;
   renderPlayers();
   next.disabled = true;
-  next.textContent = 'Klart – nästa tur';
   spin.disabled = false;
   managePlayers.disabled = false;
-  document.querySelector('#category').textContent = 'Dags att snurra';
   const skippedText = skippedTurnsText(skipped);
-  result.textContent = `${manuallySkipped ? manuallySkipped + ' hoppades över. ' : ''}${skippedText}${game.current}, klicka i mitten för att snurra.`;
-  showReadySecret();
+  showTurnNotice(`${manuallySkipped ? manuallySkipped + ' hoppades över. ' : ''}${skippedText}`.trim());
+  if (!showReadySecret()) {
+    showNextTurnHeading();
+    AudioManager.play('spinReady');
+    if (!manuallySkipped) {
+      showTurnSpeech();
+      spin.focus({ preventScroll: true });
+    }
+  }
   saveSession();
 }
-document.querySelector('#event-confirm').addEventListener('click', () => {
-  if (!pendingEvent) return;
-  if (pendingEvent.waiting) {
-    advancePlayablePlan(pendingEvent, document.querySelector('#event-choice').value);
-    renderEvent();
-    (document.querySelector('#event-choice') ?? document.querySelector('#event-confirm')).focus();
-    saveSession();
-    return;
-  }
-  if (!pendingEvent.done) return;
+function commitPendingEvent() {
+  if (!pendingEvent?.done) return;
   AudioManager.play('eventConfirmed');
   if (game.middle !== pendingEvent.state.middle || game.players.some(name => game.counts[name] !== pendingEvent.state.counts[name])) {
     AudioManager.play('packagesChanged');
@@ -379,21 +459,24 @@ document.querySelector('#event-confirm').addEventListener('click', () => {
   result.textContent = eventDescription(pendingEvent);
   nextStart = pendingEvent.nextStart;
   nextName = pendingEvent.next;
+  const { players, counts, skips, middle, total } = pendingEvent.state;
+  lastEvent = {
+    actor: pendingEvent.actor, description: result.textContent, log: pendingEvent.log,
+    state: { players: [...players], counts: { ...counts }, skips: { ...skips }, middle, total },
+  };
   pendingEvent = null;
   turnCompleted = true;
   renderPlayers();
-  next.textContent = `Klart – ${nextName} snurrar`;
-  eventDialog.close();
+  renderEventDetails();
+  eventChoiceRow.hidden = true;
+  eventChoiceRow.replaceChildren();
   completeSecretTurn(game, game.current);
-  if (!maybeFinishGame()) showReadySecret();
-  saveSession();
+}
+document.querySelector('#show-event-details').addEventListener('click', () => {
+  eventDetails.showModal();
+  AudioManager.play('modalOpen');
 });
-document.querySelector('#close-event').addEventListener('click', () => {
-  eventDialog.close();
-  saveSession();
-});
-eventDialog.addEventListener('close', () => saveSession());
-document.querySelector('#event-content').addEventListener('change', () => saveSession());
+eventChoiceRow.addEventListener('change', () => saveSession());
 
 function handleWheelResult(field) {
   if (wheelMode === 'reward') finishSecretReward(field.name);
@@ -413,10 +496,9 @@ function finishSecretTurn(message) {
   turnCompleted = true;
   result.textContent = message;
   next.disabled = false;
-  next.textContent = `Klart – ${nextName} snurrar`;
   renderPlayers();
   completeSecretTurn(game, game.current);
-  if (!maybeFinishGame()) showReadySecret();
+  if (!maybeFinishGame() && !showReadySecret()) next.focus({ preventScroll: true });
   saveSession();
 }
 
@@ -493,7 +575,6 @@ function showReadySecret() {
 function resumeNormalTurn(message) {
   if (maybeFinishGame()) return;
   showPlayScreen();
-  AudioManager.play('gameResumed');
   wheelMode = 'normal';
   setWheelFields(normalWheelFields());
   next.disabled = !turnCompleted;
@@ -501,12 +582,13 @@ function resumeNormalTurn(message) {
   managePlayers.disabled = turnCompleted;
   if (!turnCompleted) nextStart = followingPlayer(game);
   nextName = nextTurn(game, nextStart).player;
-  next.textContent = `Klart – ${nextName} snurrar`;
   renderPlayers();
-  document.querySelector('#event-card').dataset.category = 'neutral';
-  document.querySelector('#category').textContent = 'Dags att snurra';
-  result.textContent = message ?? `${game.current}, klicka i mitten för att snurra.`;
-  showReadySecret();
+  showTurnNotice(message);
+  if (!showReadySecret()) {
+    if (!turnCompleted) showNextTurnHeading();
+    AudioManager.play(turnCompleted ? 'gameResumed' : 'spinReady');
+    (turnCompleted ? next : spin).focus({ preventScroll: true });
+  }
   saveSession();
 }
 
@@ -524,12 +606,14 @@ function assessSecret(success) {
     return;
   }
   wheelMode = 'reward';
-  AudioManager.play('rewardStart');
   setWheelFields(rewardWheelFields(reward));
   renderPlayers();
   document.querySelector('#category').textContent = 'Belöningssnurr';
   result.textContent = `Snurra! Den som hjulet stannar på ger ett paket till ${reward.owner}.`;
   spin.disabled = false;
+  showNextTurnHeading();
+  AudioManager.play('rewardStart');
+  spin.focus({ preventScroll: true });
   saveSession();
 }
 
@@ -544,7 +628,6 @@ function finishSecretReward(donor) {
   result.textContent = `${donor} ger ett paket till ${owner}!`;
   resumePending = true;
   next.disabled = false;
-  next.textContent = 'Fortsätt spelet';
   saveSession();
 }
 
@@ -566,7 +649,7 @@ function saveSession() {
   if (RoomManager.enabled && !RoomManager.code) return;
   if (restoringSession) return;
   GameStorage.save({
-    version: 1, game, pendingEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
+    version: 1, game, pendingEvent, lastEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending,
     readingSecret: secretToReveal?.owner ?? null,
     wheel: getWheelSnapshot(), setup: setupDraft,
     ui: {
@@ -574,7 +657,8 @@ function saveSession() {
       category: document.querySelector('#category').textContent ?? '',
       result: result.textContent ?? '', nextLabel: next.textContent ?? '',
       spinDisabled: spin.disabled, nextDisabled: next.disabled, playersDisabled: managePlayers.disabled,
-      eventOpen: eventDialog.open, eventChoice: document.querySelector('#event-choice')?.value ?? null,
+      eventChoice: document.querySelector('#event-choice')?.value ?? null,
+      turnHeading: turnHeadingIndex,
       wrappedPage,
     },
   });
@@ -589,8 +673,6 @@ function initializeSession() {
     const roomLabel = `Rum: ${RoomManager.code}`;
     document.querySelector('#active-room-code').hidden = false;
     document.querySelector('#active-room-code').textContent = roomLabel;
-    document.querySelector('#room-badge').hidden = false;
-    document.querySelector('#room-badge').textContent = roomLabel;
     document.querySelector('#leave-room').hidden = false;
     try {
       const arrival = JSON.parse(sessionStorage.getItem('julhjulet.room-arrival'));
@@ -609,6 +691,7 @@ function initializeSession() {
   restoringSession = true;
   Object.assign(game, savedSession.game);
   pendingEvent = savedSession.pendingEvent;
+  lastEvent = savedSession.lastEvent ?? null;
   nextStart = savedSession.nextStart;
   nextName = savedSession.nextName;
   turnCompleted = savedSession.turnCompleted;
@@ -619,20 +702,28 @@ function initializeSession() {
   restoreWheel(savedSession.wheel);
   renderPlayers();
   const ui = savedSession.ui;
+  if (Number.isInteger(ui.turnHeading) && ui.turnHeading >= 0 && ui.turnHeading < turnHeadings.length) {
+    turnHeadingIndex = ui.turnHeading;
+    turnHeading.textContent = turnHeadings[turnHeadingIndex];
+  }
   document.querySelector('#event-card').dataset.category = ui.categoryId;
   document.querySelector('#category').textContent = ui.category.replace('🎁 Neutralt', '👍 Neutralt').replace('👍 Bra', '🎁 Bra');
   result.textContent = pendingEvent ? eventDescription(pendingEvent) : ui.result;
-  next.textContent = ui.nextLabel;
+  if (!pendingEvent) {
+    const oldPrompt = `${game.current}, klicka i mitten för att snurra.`;
+    if (ui.result.endsWith(oldPrompt)) showTurnNotice(ui.result.slice(0, -oldPrompt.length).trim());
+    if (ui.result === 'Allt är klart! Första spelaren kan snurra.') showTurnNotice();
+  }
   spin.disabled = ui.spinDisabled;
   next.disabled = ui.nextDisabled;
   managePlayers.disabled = ui.playersDisabled;
+  if (!pendingEvent) renderEventDetails();
   if (savedSession.readingSecret) {
     openSecretReading(game.secretMissions.find(mission => mission.owner === savedSession.readingSecret));
-  } else if (pendingEvent && ui.eventOpen) {
+  } else if (pendingEvent) {
     renderEvent();
     const choice = document.querySelector('#event-choice');
     if (pendingEvent.waiting?.options.includes(ui.eventChoice)) choice.value = ui.eventChoice;
-    eventDialog.showModal();
   } else if (!savedSession.wheel.motion && !pendingEvent && !resumePending) {
     if (!maybeFinishGame()) showReadySecret();
   }
@@ -670,6 +761,8 @@ document.querySelector('#cancel-reset').addEventListener('click', () => {
 });
 function resetGameSession(names, packages, limit = 100, avatars) {
   restoringSession = true;
+  playerSpeech.textContent = '';
+  showNextTurnHeading();
   AudioManager.stopAll();
   AudioManager.play('gameReset');
   resetWheel();
@@ -679,6 +772,10 @@ function resetGameSession(names, packages, limit = 100, avatars) {
   setupDraft = null;
   showPlayScreen();
   pendingEvent = null;
+  lastEvent = null;
+  renderEventDetails();
+  eventChoiceRow.hidden = true;
+  eventChoiceRow.replaceChildren();
   secretToReveal = null;
   wheelMode = 'normal';
   resumePending = false;
@@ -695,10 +792,7 @@ function resetGameSession(names, packages, limit = 100, avatars) {
   spin.disabled = false;
   managePlayers.disabled = false;
   next.disabled = true;
-  next.textContent = 'Klart – nästa tur';
-  document.querySelector('#event-card').dataset.category = 'neutral';
-  document.querySelector('#category').textContent = 'Dags för julklappsspel';
-  result.textContent = game.initialized ? 'Allt är klart! Första spelaren kan snurra.' : 'Klicka på SNURRA för att ange antalet paket och börja.';
+  showTurnNotice(game.initialized ? '' : 'Klicka på Snurra för att ange antalet paket och börja.');
   renderPlayers();
   restoringSession = false;
   saveSession();
@@ -761,7 +855,6 @@ function maybeFinishGame() {
   spin.disabled = true;
   managePlayers.disabled = true;
   next.disabled = true;
-  next.textContent = 'Spelet är slut';
   document.querySelector('#event-card').dataset.category = 'neutral';
   document.querySelector('#category').textContent = 'Spelet är slut';
   result.textContent = `${game.spinsPlayed} spelsnurr är spelade! Se paketen under Paket, eller höj gränsen i Inställningar för att fortsätta.`;

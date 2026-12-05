@@ -1,5 +1,7 @@
 const wheel = document.querySelector('#wheel');
 const pointer = document.querySelector('.pointer');
+const spinLabel = document.querySelector('.spin-label');
+const spinComment = document.querySelector('#spin-comment');
 const context = wheel.getContext('2d');
 
 function selectField(angle) {
@@ -11,9 +13,26 @@ let count = wheelFields.length;
 let rotation = 0;
 let activeSpin = null;
 let spinGeneration = 0;
+let spinCommentIndex = 0;
 
 function getWheelSnapshot() {
   return { rotation: activeSpin?.angle ?? rotation, motion: activeSpin ? { ...activeSpin } : null };
+}
+
+function setActiveSpin(state) {
+  activeSpin = state;
+  const spinning = state !== null;
+  spinLabel.textContent = spinning ? '...' : 'Snurra';
+  spin.setAttribute('aria-busy', String(spinning));
+  spin.setAttribute('aria-label', spinning ? 'Hjulet snurrar' : 'Snurra julhjulet');
+  if (!spinning) spinComment.textContent = '';
+}
+
+function showSpinComment() {
+  const random = crypto.getRandomValues(new Uint32Array(1))[0];
+  const offset = 1 + random % (spinComments.length - 1);
+  spinCommentIndex = (spinCommentIndex + offset) % spinComments.length;
+  spinComment.textContent = spinComments[spinCommentIndex];
 }
 
 function restoreWheel(snapshot) {
@@ -24,7 +43,7 @@ function restoreWheel(snapshot) {
 
 function resetWheel() {
   spinGeneration++;
-  activeSpin = null;
+  setActiveSpin(null);
   restoreWheel({ rotation: 0 });
   setWheelFields(normalWheelFields());
 }
@@ -102,7 +121,12 @@ function drawWheel() {
     else if (category.name) {
       context.font = 'bold 30px Arial, sans-serif';
       context.fillText(category.name, 0, 0, 255);
-    } else context.fillText(category.icon, 0, 0);
+    } else {
+      context.shadowColor = '#11160f50';
+      context.shadowBlur = 7;
+      context.shadowOffsetY = 3;
+      context.fillText(category.icon, 0, 0);
+    }
     context.restore();
   }
 
@@ -208,7 +232,9 @@ spin.addEventListener('click', () => {
 });
 
 function spinWheel(resumed = null) {
+  const wheelHadFocus = document.activeElement === spin;
   spin.disabled = true;
+  playerSpeech.textContent = '';
   managePlayers.disabled = true;
   if (!resumed && wheelMode === 'normal') {
     recordPlayedTurn(game);
@@ -217,7 +243,7 @@ function spinWheel(resumed = null) {
   }
   renderPlayers();
   AudioManager.play(wheelMode === 'reward' ? 'rewardSpin' : 'spinStart');
-  result.textContent = 'Hjulet snurrar…';
+  result.textContent = '';
   let soundReady = false;
   AudioManager.prepare().then(ready => { soundReady = ready; });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -242,11 +268,14 @@ function spinWheel(resumed = null) {
   const releaseAngle = releasePhase * 180 / Math.PI;
   const releaseBend = flapperContact(releasePhase - 0.000001, geometry);
   const state = resumed ? { ...resumed } : { angle: rotation, velocity: 360 + Math.random() * 240, resting: false };
-  activeSpin = state;
+  setActiveSpin(state);
+  showSpinComment();
   const generation = ++spinGeneration;
   saveSession();
   const step = 1 / 240;
+  const commentInterval = 1820;
   let previousTime = performance.now();
+  let nextCommentAt = previousTime + commentInterval;
   let accumulator = 0;
   let lastRelease = -Infinity;
   let lastSaveTime = previousTime;
@@ -276,14 +305,21 @@ function spinWheel(resumed = null) {
     pointer.style.transform = `rotate(${reducedMotion ? 0 : contact ?? spring}deg)`;
 
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
+      if (now >= nextCommentAt) {
+        showSpinComment();
+        nextCommentAt = now + commentInterval;
+      }
       if (now - lastSaveTime >= 250) {
         saveSession();
         lastSaveTime = now;
       }
       requestAnimationFrame(frame);
     } else {
-      activeSpin = null;
+      setActiveSpin(null);
       handleWheelResult(wheelFields[selectField(rotation)]);
+      if (wheelHadFocus && !next.disabled && (document.activeElement === document.body || document.activeElement === spin)) {
+        next.focus({ preventScroll: true });
+      }
     }
   }
   requestAnimationFrame(frame);

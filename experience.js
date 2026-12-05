@@ -373,6 +373,7 @@ document.querySelector('#setup-start').addEventListener('click', () => {
   const avatars = Object.fromEntries(setupDraft.players.map(({ name, avatar }) => [name, avatar]));
   resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars);
   AudioManager.play('newGameStarted');
+  AudioManager.play('spinReady', { strength: 0.6 });
 });
 document.querySelector('#setup-cancel').addEventListener('click', () => {
   setupDraft = null;
@@ -407,5 +408,6 @@ function showGameResults() {
     row.append(node('span', `${entry.rank}. ${entry.name}`), node('strong', `${entry.count} 📦`));
     standings.append(row);
   });
-  document.querySelector('#end-title').focus();
+  document.querySelector('#end-title').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }

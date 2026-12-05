@@ -464,6 +464,7 @@ var snowStorm = (function(window, document) {
         s.active = 0;
         if (storm.snowStick) {
           s.stick();
+          if (storm.onFlakeLanded) storm.onFlakeLanded();
         } else {
           s.recycle();
         }

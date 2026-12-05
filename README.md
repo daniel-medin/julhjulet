@@ -13,11 +13,11 @@ Det finns **30 händelser per vanlig kategori**, **30 reservuppdrag** och **30 h
 
 ## Starta och spela
 
-Fallande snö visas på alla skärmar. Använd **Snö** i sidhuvudet för att slå av eller på effekten. Webbläsaren sparar ditt val. Innan du gjort ett val följer snön systemets inställning för minskad rörelse. [Snowstorm](https://github.com/scottschiller/Snowstorm)
+Fallande snö visas på alla skärmar och samlas längst ned innan den tonar bort. Använd **Snö** i sidhuvudet för att slå av eller på effekten. Webbläsaren sparar ditt val. Innan du gjort ett val följer snön systemets inställning för minskad rörelse. [Snowstorm](https://github.com/scottschiller/Snowstorm)
 
 Ljudet är på som standard. Använd **Ljud** bredvid **Snö** i sidhuvudet för att stänga av musik, ljudeffekter och hjulets tick. Webbläsaren kommer ihåg valet. Julmusiken spelas på startskärmen och i spelguiden tills spelet startar. Om webbläsaren blockerar automatisk uppspelning kommer musiken igång efter första klicket. Bakgrundsmusiken pausas när fliken tappar fokus. [Christmas Wonders av Howard Harper-Barnes](https://www.epidemicsound.com/music/tracks/91671945-29f8-37fe-aa62-9343f269f6a0/)
 
-Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumskoden visas i sidhuvudet redan i guiden och finns även i Inställningar. Spara koden för att kunna fortsätta senare via **Gå in**. Koden består av sex tecken med stora och små bokstäver samt siffror. Stora och små bokstäver måste stämma. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum vid omladdning.
+Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumskoden visas i guidens sidhuvud. Under spelet hittar du den i **Inställningar**. Spara koden för att kunna fortsätta senare via **Gå in**. Koden består av sex tecken med stora och små bokstäver samt siffror. Stora och små bokstäver måste stämma. **Till startskärmen / byt rum** sparar och lämnar rummet. Adressen med `#room=KOD` öppnar samma rum vid omladdning.
 
 Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Startskärmen erbjuder **Ge mitt tidigare spel en rumskod** när den tidigare gemensamma sparningen finns. Det kopierar spelet till ett rum och bevarar originalet. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`.
 
@@ -32,10 +32,10 @@ Tomten flyger förbi efter 30 sekunder i spelar-, paket- och rundstegen. I paket
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
 3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Daniel 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
-4. Tryck på **Utför händelsen**. Välj spelare eller ja/nej om instruktionen kräver ett val. Appen visar vad som ska göras och de nya antalen. Gör instruktionen runt bordet och tryck på **Bekräfta händelsen**. Först då registreras ändringarna.
-5. Tryck på **Klart** för att lämna över snurren. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
+4. Medan hjulet snurrar växlar korta kommentarer vid sidan av hjulet. När det stannar får uppdraget en egen rubrik och texten kommer fram med en kort bokstavseffekt. Om uppdraget kräver ett val visas det direkt vid hjulet. Gör uppdraget runt bordet och tryck på **Nästa** i mitten av hjulet för att registrera ändringarna och gå vidare till nästa tur. **Detaljer om slaget** visar paketantal och sittordning efter uppdraget.
+5. När nästa spelare får turen visar hjulet **Snurra** igen och en slumpad replik visas vid spelarens avatar. Knappen glittrar till med ett kort [handklocksljud från Epidemic Sound](https://www.epidemicsound.com/sound-effects/tracks/204565d6-d5e5-467b-bbe4-69e4645e07ab/). Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
-**Hoppa över spelare** lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket ändras inte och ingen spelsnurr förbrukas. Personen skyddas mot ytterligare automatisk överhoppning tills den har snurrat. Den manuella knappen kan fortfarande användas av sällskapet om personen är fortsatt frånvarande. Hemliga uppdrags rundor hanteras även vid manuell överhoppning.
+**Hoppa över spelare** i sidhuvudet lämnar över den aktuella turen om någon till exempel är på toaletten. Knappen används före spelarens snurr; den är avstängd under snurr, uppdrag och belöningar. Paket ändras inte och ingen spelsnurr förbrukas. Personen skyddas mot ytterligare automatisk överhoppning tills den har snurrat. Den manuella knappen kan fortfarande användas av sällskapet om personen är fortsatt frånvarande. Hemliga uppdrags rundor hanteras även vid manuell överhoppning.
 
 Längst ned visas alla deltagare i sittordning med aktuella paketantal. En guldkant glider till den aktiva spelaren vid turbyte, även vid överhoppningar, platsbyten och belöningssnurr. Vid många spelare går raden att rulla i sidled och aktuell spelare rullas fram automatiskt. Vid minskad rörelse flyttas markeringen direkt.
 
@@ -63,7 +63,7 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 
 Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Endast uttryckliga turordningsuppdrag får hoppa i ordningen; paketuppdrag lämnar turen vidare som vanligt. När tidigare turstraff verkställs visas berörda namn. Uppdraget att hoppa över två andra kräver minst tre spelare och att båda kan hoppas över. Passerade spelare räknas rätt i spionrundan även när hoppet går ett helt varv tillbaka till samma spelare.
 
-**Fortsätt senare** eller Escape stänger händelsemodalen utan att registrera den. Öppna den igen med **Utför händelsen** för att fortsätta. En bekräftad händelse kan inte registreras två gånger.
+Under hela spelet finns **Detaljer om slaget** i sidhuvudet före **Spelare**. Mellan turerna visas det senaste vanliga slaget. Uppdrag, val och de senaste detaljerna sparas vid omladdning. Paketantal och turordning ändras när du trycker på **Nästa**.
 
 Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** och fortsätter efter omladdning i samma webbläsare på samma adress. Sparningen omfattar deltagare, sittordning, paket, turstraff, hemliga uppdrag och rundprogression, pågående uppdragsval och belöningar. Ett uppdrag som väntar på bekräftelse återställs med sina val; paketöverföringar registreras inte dubbelt.
 
@@ -77,21 +77,21 @@ Sparningen gäller lokalt för enheten, webbläsaren och webbplatsens ursprung; 
 
 ## Hemliga uppdrag och belöningar
 
-Det svarta spionfältet öppnar en mörk modal med **HEMLIGT UPPDRAG**, spelarens namn och instruktionen att alla andra tittar bort. Spelaren trycker **Okej, ingen tittar. Jag är redo för uppdraget!** för att visa texten. Efter läsningen trycker spelaren **Jag har läst – dölj uppdraget**. Texten tas då bort innan andra tittar igen.
+Det svarta spionfältet öppnar en uppdragsskärm med julspionen, spelarens namn och instruktionen att alla andra tittar bort. Spelaren trycker **Visa mitt uppdrag** för att visa texten. Efter läsningen trycker spelaren **Jag har läst – dölj uppdraget**. Texten tas då bort innan andra tittar igen.
 
 Uppdragen kan exempelvis vara att få någon att sjunga, trumma på bordet eller säga ho ho ho, eller att själv kackla och få en reaktion. Appen mäter inte om beteendet lyckas; ni bedömer det tillsammans efter rundan.
 
 En runda innebär att alla andra deltagare vid tilldelningen har spelat eller passerats i turordningen en gång. Extrasnurr förkortar inte tiden. Spelare som står över och personer som passeras av en turöverlämning räknas som passerade. Platsbyten ändrar inte vem som äger uppdraget. Nya deltagare får ingå i rundan; borttagna deltagare kan inte blockera den. Flera personer kan ha varsitt uppdrag. Landar samma person på spionfältet igen behålls det befintliga uppdraget.
 
-Så fort rundans sista deltagare bekräftar sitt uppdrag visas **Klarade [namn] sitt hemliga uppdrag? JA / NEJ** direkt; inget extra klick på Klart krävs för att få frågan. Även läsning av ett nytt hemligt uppdrag eller en överhoppad sista deltagare avslutar rundan. NEJ avslutar uppdraget utan belöning och behåller rätt nästa tur. JA byter hjulet till ett namnfält per annan spelare som har minst ett paket. Uppdragsägaren kan inte bli sin egen givare. Den vanliga fysiken avgör namnet vid pilen; inget namn väljs i förväg. Givaren lämnar ett paket och appen uppdaterar antalen exakt en gång.
+Så fort rundans sista deltagare bekräftar sitt uppdrag visas **Klarade [namn] sitt hemliga uppdrag? JA / NEJ** direkt. Även läsning av ett nytt hemligt uppdrag eller en överhoppad sista deltagare avslutar rundan. NEJ avslutar uppdraget utan belöning och behåller rätt nästa tur. JA byter hjulet till ett namnfält per annan spelare som har minst ett paket. Uppdragsägaren kan inte bli sin egen givare. Den vanliga fysiken avgör namnet vid pilen; inget namn väljs i förväg. Givaren lämnar ett paket och appen uppdaterar antalen exakt en gång.
 
-Efter belöningen återgår hjulet till sina vanliga tolv fält. **Fortsätt spelet** återupptar den tur som pausades; belöningssnurren förbrukar ingen vanlig tur och förkortar inga andra hemliga uppdrag. Flera färdiga uppdrag bedöms i tur och ordning. Om ingen annan har paket visas det och spelet fortsätter utan belöningssnurr.
+Efter belöningen återgår hjulet till sina vanliga tolv fält. **Nästa** i mitten av hjulet återupptar den tur som pausades. Belöningssnurren förbrukar ingen vanlig tur och förkortar inga andra hemliga uppdrag. Flera färdiga uppdrag bedöms i tur och ordning. Om ingen annan har paket visas det och spelet fortsätter utan belöningssnurr.
 
 ## Spelare och sittordning
 
 I **Spelare** kan ni lägga till, ta bort och flytta deltagare **Upp/Ned**. Minst två spelare behövs. Namn ska vara unika och får ha högst 30 tecken. Spara använder ändringarna; Avbryt eller Escape kastar dem.
 
-Vid manuella ändringar följer paketantalet personen. En ny spelare börjar med noll paket. Tas en spelare bort går dennes paket tillbaka till mitten. Den aktuella spelaren behåller sin tur om den finns kvar, annars väljs nästa kvarvarande spelare i den tidigare ordningen. Spelarlistan kan ändras mellan turerna, efter att ni tryckt på Klart.
+Vid manuella ändringar följer paketantalet personen. En ny spelare börjar med noll paket. Tas en spelare bort går dennes paket tillbaka till mitten. Den aktuella spelaren behåller sin tur om den finns kvar, annars väljs nästa kvarvarande spelare i den tidigare ordningen. Spelarlistan kan ändras mellan turerna, efter att ni tryckt på **Nästa**.
 
 Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med höger granne, vänster granne eller en namngiven annan spelare och **lämnar paketen på platserna**. När händelsen bekräftas byter appen både personernas platser i turordningen och deras paketantal. Den person som stod näst på tur före platsbytet behåller nästa tur, även när befintliga turstraff redan påverkat den förhandsvisade nästa spelaren. Därefter fortsätter spelet enligt den nya sittordningen.
 
@@ -165,6 +165,10 @@ Testet kontrollerar paketens totalsumma, negativa antal, rimliga gröna/röda up
 
 `node tests/autoplay.cjs 100 20261130` anger antal snurr och slumpfrö. Samma frö återskapar samma snurr och val. Sammanfattning och körlogg skrivs till `tests/autoplay-report.json`; vid fel innehåller rapporten även senaste sparningen så att felet kan undersökas. Testverktyget och rapporten publiceras inte till GitHub Pages.
 
+## Dela resultatet
+
+Välj **Dela resultatet** i paketligan eller **Dela Wrapped** för att skapa en länk. Kopiera länken eller välj WhatsApp, X eller enhetens delningsmeny när den finns. Den delade sidan fungerar utan rumskod och visar spelarnamnen tillsammans med resultatet eller utmärkelserna. Länken är en ögonblicksbild av den avslutade matchen.
+
 ## Publicering
 
 GitHub Actions publicerar automatiskt till GitHub Pages vid push till `main`. Manuell publicering finns via **Actions → Deploy to GitHub Pages → Run workflow** (`workflow_dispatch`).
@@ -177,4 +181,4 @@ Varje körningsförsök får ett eget namn på publiceringspaketet. Flödet vän
 
 Förväntad adress: [daniel-medin.github.io/julhjulet/](https://daniel-medin.github.io/julhjulet/).
 
-`.github/workflows/deploy.yml` kopierar `index.html`, `styles.css`, spelens JavaScript-filer, `santa-sleigh.webp`, `julhjulet-logo.webp`, `avatars/` och eventuell `sounds/` till `_site` och publicerar den mappen. Dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Arbetsflödet använder `GITHUB_TOKEN`.
+`.github/workflows/deploy.yml` kopierar `index.html`, `share.html`, `styles.css`, spelets JavaScript-filer, `santa-sleigh.webp`, `julhjulet-logo.webp`, `avatars/` och eventuell `sounds/` till `_site` och publicerar den mappen. Dokumentation och repositorykonfiguration i projektroten följer inte med. Relativa resurssökvägar fungerar under `/julhjulet/`. Arbetsflödet använder `GITHUB_TOKEN`.

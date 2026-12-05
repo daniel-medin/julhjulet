@@ -28,7 +28,7 @@ assert.equal(p.get('#turn-list').children[0].children[0].textContent,'C');
 p.run("game.secretReward={owner:'C',donors:['A']};renderPlayers()");
 assert.equal(p.get('#turn-list').dataset.active,'C','Reward owner is the active player');
 p.run("game.secretReward=null;pendingEvent=createEventPlan(game,{text:'Byt plats',actions:[{type:'seats',with:'other'}]},'B');advancePlayablePlan(pendingEvent)");
-p.get('#event-confirm').click();
+p.run('commitPendingEvent()');
 assert.equal(p.get('#turn-list').children[1].children[0].textContent,'B','Seat swaps reorder the strip');
 assert.equal(p.get('#turn-list').dataset.active,'A');
 console.log('OK: Turn strip follows skips, reordered seats, counts, reload and reward owner; marker moves while preserving player elements.');

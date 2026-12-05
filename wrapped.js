@@ -92,7 +92,8 @@ function showWrapped() {
     cards.append(card);
   });
   AudioManager.play('wrappedPage');
-  document.querySelector('#wrapped-title').focus();
+  document.querySelector('#wrapped-title').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
   saveSession();
 }
 

@@ -9,9 +9,7 @@ assert.match(eventDescription(pendingEvent),/2 spelare till höger om dig hoppas
 assert.match(eventDescription(pendingEvent),/Nästa snurr: Oto/);
 next.disabled=false;
 `);
-p.get('#next').click();
-assert.match(p.get('#event-instruction').textContent,/Ylva, Milla/);
-p.get('#event-confirm').click();
+p.run('renderEvent(); saveSession()');
 assert.match(p.get('#result').textContent,/2 spelare till höger/);
 p=page({storage:p.storage});
 assert.match(p.get('#result').textContent,/Ylva, Milla/);
