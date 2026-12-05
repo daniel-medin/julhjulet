@@ -63,7 +63,7 @@ Kategorin bestäms fortfarande av hjulets viloläge. Vid start består grönt av
 
 Hopp i turordningen förklaras med riktning, antal och namn, exempelvis **2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto.** Texten visas i uppdraget, vid bekräftelse och efter refresh. Endast uttryckliga turordningsuppdrag får hoppa i ordningen; paketuppdrag lämnar turen vidare som vanligt. När tidigare turstraff verkställs visas berörda namn. Uppdraget att hoppa över två andra kräver minst tre spelare och att båda kan hoppas över. Passerade spelare räknas rätt i spionrundan även när hoppet går ett helt varv tillbaka till samma spelare.
 
-Under hela spelet finns **Detaljer om slaget** i sidhuvudet före **Spelare**. Mellan turerna visas det senaste vanliga slaget. Uppdrag, val och de senaste detaljerna sparas vid omladdning. Paketantal och turordning ändras när du trycker på **Nästa**.
+Under hela spelet finns **Detaljer om slaget** i sidhuvudet före **Spelare**. Mellan turerna visas det senaste vanliga slaget. När ett uppdrag gäller två andra spelare och bara två kan väljas visas deras namn direkt. Finns fler alternativ väljer ni en spelare i taget. Uppdrag, val och de senaste detaljerna sparas vid omladdning. Paketantal och turordning ändras när du trycker på **Nästa**.
 
 Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** och fortsätter efter omladdning i samma webbläsare på samma adress. Sparningen omfattar deltagare, sittordning, paket, turstraff, hemliga uppdrag och rundprogression, pågående uppdragsval och belöningar. Ett uppdrag som väntar på bekräftelse återställs med sina val; paketöverföringar registreras inte dubbelt.
 

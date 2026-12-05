@@ -20,7 +20,7 @@ assert.equal(p.run('game.middle'), 5);
 assert.equal(p.run('game.skips.B'), 1);
 assert.equal(p.run('game.secretMissions.length'), 1);
 assert.equal(p.run('nextName'), 'C');
-p.run("pendingEvent=createEventPlan(game,categories[0].events[17],'B');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;nextName=null;");
+p.run("updatePlayers(game,['A','B','C','D']);game.counts.D=1;game.middle--;pendingEvent=createEventPlan(game,categories[0].events[17],'B');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;nextName=null;");
 p.run('renderEvent()');
 p.get('#next').click();
 assert.equal(p.run('pendingEvent.waiting.type'), 'choose', 'A required choice must be selected explicitly');
@@ -30,12 +30,36 @@ p = reload(p);
 assert.equal(p.get('#event-choice').value, 'C');
 assert.equal(p.run('pendingEvent.waiting.type'), 'choose');
 p.get('#next').click();
+assert.equal(p.run('pendingEvent.waiting.key'), 'b');
+assert.match(p.get('#result').textContent, /Första valet är C/);
+assert(!p.run("pendingEvent.waiting.options.includes('C')"));
+p.get('#event-choice').value = 'B';
+p.get('#next').click();
 assert(p.run('pendingEvent.done'));
+assert.match(p.get('#result').textContent, /C och B byter ett paket/);
 p = reload(p);
 assert(p.run('pendingEvent.done'));
 p.get('#next').click();
 assert.equal(p.run('pendingEvent'), null);
 assert.equal(p.run('game.counts.A'), 4);
+
+for (const [category, index, instruction] of [
+  [0, 17, 'Kenth och Oskar byter ett paket med varandra.'],
+  [1, 26, 'Kenth och Oskar ger dig varsitt paket.'],
+]) {
+  p = page();
+  p.run(`resetGameSession(['Daniel','Kenth','Oskar'],12);
+    game.counts.Kenth=1;game.counts.Oskar=1;game.middle=10;
+    pendingEvent=createEventPlan(game,categories[${category}].events[${index}],'Kenth');
+    renderEvent();saveSession();`);
+  assert(p.get('#event-choice-row').hidden, 'Both names are determined in a three-player game');
+  assert.equal(p.get('#result').textContent, instruction);
+  assert.equal(p.run('game.counts.Daniel'), 0, 'Preparing the pair does not apply the result');
+  p = reload(p);
+  assert.equal(p.get('#result').textContent, instruction);
+  p.get('#next').click();
+  assert.equal(p.run('game.counts.Daniel'), category === 1 ? 2 : 0);
+}
 
 p = started();
 p.run("pendingEvent=createEventPlan(game,categories[1].events[0],'Ylva');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;nextName=null;");

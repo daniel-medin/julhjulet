@@ -280,6 +280,11 @@ function showEvent(category) {
 function renderEvent() {
   const plan = pendingEvent;
   if (!plan.waiting && !plan.done) advancePlayablePlan(plan);
+  const pair = choosesTwoPlayers(plan.event);
+  // Båda deltagarna är redan givna när ett av de här uppdragen har två alternativ.
+  if (pair && plan.waiting?.key === 'a' && plan.waiting.options.length === 2) {
+    advancePlayablePlan(plan, plan.waiting.options[0]);
+  }
   eventReveal.hidden = true;
   const eventPool = plan.isFallback ? fallbackEvents : categories.find(category => category.id === document.querySelector('#event-card').dataset.category)?.events;
   document.querySelector('#category').textContent = plan.event.title
@@ -291,7 +296,9 @@ function renderEvent() {
   next.disabled = false;
   const waiting = plan.waiting;
   if (waiting) {
-    const label = node('label', waiting.type === 'choose' ? 'Välj spelare' : 'Vill ni genomföra bytet?');
+    let prompt = waiting.type === 'choose' ? 'Välj spelare' : 'Vill ni genomföra bytet?';
+    if (pair) prompt = waiting.key === 'a' ? 'Välj första spelaren (1 av 2)' : 'Välj andra spelaren (2 av 2)';
+    const label = node('label', prompt);
     label.htmlFor = 'event-choice';
     const select = node('select');
     select.id = 'event-choice';

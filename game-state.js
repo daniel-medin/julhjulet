@@ -202,9 +202,22 @@ function skippedTurnsText(skipped) {
   return `Tidigare turstraff: ${names.join(', ')} står över. `;
 }
 
+function choosesTwoPlayers(event) {
+  const [first, second] = event.actions;
+  return first?.type === 'choose' && first.key === 'a' && second?.type === 'choose' && second.key === 'b';
+}
+
 function eventDescription(plan) {
+  let text = plan.text;
+  if (choosesTwoPlayers(plan.event) && plan.refs.a) {
+    const { a, b } = plan.refs;
+    if (!plan.done) text += ` Första valet är ${a}.`;
+    else text = plan.event.actions[2].type === 'swap'
+      ? `${a} och ${b} byter ett paket med varandra.`
+      : `${a} och ${b} ger dig varsitt paket.`;
+  }
   const effect = plan.event.effect;
-  if (!plan.done && effect !== 'skip' && effect !== 'target') return plan.text;
+  if (!plan.done && effect !== 'skip' && effect !== 'target') return text;
   const state = plan.state;
   const start = eventNextStart(plan);
   const turn = nextTurn(state, start);
@@ -212,9 +225,9 @@ function eventDescription(plan) {
   let notice = bypassed.length
     ? `${bypassed.length} spelare till höger om dig hoppas över: ${bypassed.join(', ')}. ` : '';
   notice += skippedTurnsText([...(effect ? [] : plan.normalSkipped ?? []), ...turn.skipped]);
-  if (!notice) return plan.text;
+  if (!notice) return text;
   notice += `Nästa snurr: ${turn.player}${turn.player === plan.actor ? ' (du igen)' : ''}.`;
-  return effect === 'skip' ? notice : `${plan.text} ${notice}`;
+  return effect === 'skip' ? notice : `${text} ${notice}`;
 }
 
 function createEventPlan(state, event, other) {
