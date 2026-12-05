@@ -65,7 +65,7 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
       line([[77, 69], [87, 79]], red, 5);
       line([[77, 132], [87, 122]], red, 5);
       text('Runda fram- och bakkant', 200, 168);
-      measure(343, 71, 343, 131, '12 mm');
+      measure(343, 71, 343, 131, '18 mm');
       return;
     }
 
@@ -117,7 +117,8 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
       line([[191, 74], [191, 136], [186, 128], [186, 74]], ink, 3);
       for (const y of [103, 111, 119, 127]) line([[183, y + 3], [195, y]], ink, 1.5);
       box(173, 64, 32, 12, '#aeb8ac', ink, 4);
-      measure(239, 76, 239, 96, '4–5 mm');
+      measure(239, 76, 239, 96, '4–6 mm');
+      measure(322, 96, 322, 153, '18 mm');
       text('Kullrigt skruvhuvud', 191, 49, { size: 13 });
       text('Spetsen stannar i plywooden', 193, 177, { size: 13 });
       return;
@@ -157,7 +158,7 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
     if (phase === 'hole') {
       text('12 hål', 314, 88);
       text('Ø 2 mm', 314, 112, { size: 12 });
-      text('7–8 mm djup', 314, 129, { size: 12 });
+      text('10–12 mm djup', 314, 129, { size: 12 });
     }
     return;
   }
