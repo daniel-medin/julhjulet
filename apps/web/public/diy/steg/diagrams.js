@@ -164,6 +164,55 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
   }
 
   if (scene === 'stand') {
+    if (phase === 'foot') {
+      text('H-fot ovanifrån', 200, 21, { size: 13 });
+      box(117, 121, 186, 25, wood);
+      box(92, 40, 25, 148, wood);
+      box(303, 40, 25, 148, wood);
+      text('Fram', 210, 54, { size: 12 });
+      text('Tvärregel · 33 cm', 210, 114, { size: 12 });
+      line([[93, 134], [136, 134]], red, 2);
+      line([[327, 134], [284, 134]], red, 2);
+      text('Skruva från utsidorna', 210, 161, { size: 12 });
+      measure(92, 200, 328, 200, '42 cm');
+      measure(345, 40, 345, 188, '28 cm');
+      return;
+    }
+
+    if (phase === 'flap-top') {
+      text('Rakt ovanifrån', 19, 23, { size: 13, align: 'left' });
+      text('Hjulets framsida', 320, 24, { size: 12 });
+      box(115, 128, 195, 27, '#e3cfad', muted);
+      box(88, 34, 27, 166, '#e3cfad', muted);
+      box(310, 34, 27, 166, '#e3cfad', muted);
+      box(105, 105, 224, 25, wood);
+      box(174, 133, 80, 18, wood);
+      box(201, 72, 32, 61, '#d7b487');
+      line([[198, 40], [198, 132]], muted, 1, [4, 4]);
+      line([[198, 85], [198, 103]], red, 4);
+      line([[196, 86], [178, 69], [163, 69]], red, 1.4);
+      text('Flärp vid kl. 12', 124, 65, { size: 12 });
+      for (const x of [115, 275]) {
+        line([[x, 89], [x, 105]], ink, 3);
+        box(x - 7, 83, 14, 6, '#aeb8ac', ink, 2);
+      }
+
+      measure(201, 57, 233, 57, '21 mm');
+      line([[42, 72], [195, 72]], muted, 1, [2, 4]);
+      line([[42, 133], [169, 133]], muted, 1, [2, 4]);
+      measure(42, 72, 42, 133, 'ca 10–12 cm');
+      line([[123, 89], [140, 89]], muted, 1);
+      measure(140, 89, 140, 105, '4–6 mm');
+      measure(345, 105, 345, 130, '18 mm');
+      line([[232, 93], [243, 93]], muted, 1);
+      text('Träarm', 271, 97, { size: 11 });
+      text('Stolpe', 214, 146, { size: 11 });
+      text('Tvärregel', 210, 173, { size: 12 });
+      text('H-fot 42 × 28 cm', 210, 194, { size: 12 });
+      text('Skivans överkant', 269, 119, { size: 9 });
+      return;
+    }
+
     if (['bore', 'hub', 'lock'].includes(phase)) {
       box(64, 54, 18, 116, wood);
       line([[48, 110], [331, 110]], ink, 8);
@@ -189,18 +238,22 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
       if (phase === 'hub') text('Mutter + bricka på varje sida', 124, 191, { size: 12 });
       return;
     }
-    box(66, 177, 268, 18, wood);
-    if (phase === 'foot') {
-      measure(66, 167, 334, 167, '42 cm');
-      text('28 cm djup', 200, 115);
+    box(94, 177, 212, 18, wood);
+    box(66, 177, 28, 18, '#d7b487');
+    box(306, 177, 28, 18, '#d7b487');
+    if (phase === 'post') {
+      box(185, 35, 30, 142, wood);
+      line([[162, 175], [184, 175], [184, 154]], muted, 4);
+      line([[238, 175], [216, 175], [216, 154]], muted, 4);
+      measure(185, 24, 215, 24, '70 mm');
+      measure(263, 35, 263, 177, '45 cm');
+      text('Ovanifrån', 101, 69, { size: 12 });
+      box(71, 79, 58, 28, wood);
+      text('34 mm djup', 100, 126, { size: 12 });
       return;
     }
     box(188, 19, 24, 158, wood);
     line([[140, 176], [188, 135], [188, 176]], muted, 4);
-    if (phase === 'post') {
-      line([[212, 19], [212, 177]], red, 2);
-      return;
-    }
     circle(200, 98, 68, '#d7b487');
     circle(200, 98, 7, ink);
     if (phase === 'height') measure(290, 98, 290, 177, '22 cm');
@@ -294,8 +347,10 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
 
   if (scene === 'mounting') {
     text('Från sidan', 19, 22, { size: 12, align: 'left' });
-    box(23, 167, 352, 16, wood);
-    box(89, 39, 23, 128, wood);
+    box(23, 173, 352, 15, '#e3cfad', muted);
+    box(78, 173, 49, 15, wood);
+    box(89, 39, 23, 134, wood);
+    box(112, 167, 228, 6, '#d7b487');
     box(46, 37, 12, 118, wood);
     line([[52, 80], [171, 80]], ink, 5);
     box(170, 72, 12, 16, red);
@@ -316,6 +371,7 @@ export function drawDiagram(canvas, [scene, phase, detail, extra]) {
     text('AS5600 mot magneten', 212, 54, { size: 12 });
     text('Kopplingsdäck', 189, 201, { size: 12 });
     text('ESP32 + USB-C', 302, 201, { size: 12 });
+    text('Hylla', 346, 147, { size: 11 });
     text('Kabelhållare', 75, 134, { size: 11 });
     return;
   }
