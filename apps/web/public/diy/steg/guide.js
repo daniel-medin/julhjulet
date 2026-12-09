@@ -25,12 +25,14 @@ function node(tag, text, className) {
 }
 
 function updateProgress() {
-  const count = steps.filter(({ checkbox }) => checkbox.checked).length;
+  const required = steps.filter(({ optional }) => !optional);
+  const count = required.filter(({ checkbox }) => checkbox.checked).length;
+  progress.max = required.length;
   progress.value = count;
-  progressText.textContent = `${count} av ${steps.length} steg klara`;
-  const remaining = steps.find(({ checkbox }) => !checkbox.checked);
+  progressText.textContent = `${count} av ${required.length} grundsteg klara`;
+  const remaining = required.find(({ checkbox }) => !checkbox.checked);
   resume.href = remaining ? `#${remaining.id}` : '#sidtitel';
-  resume.textContent = remaining ? 'Gå till nästa steg →' : 'Alla steg klara · till toppen ↑';
+  resume.textContent = remaining ? 'Gå till nästa grundsteg →' : 'Alla grundsteg klara · till toppen ↑';
 }
 
 const diagrams = new Map();
@@ -47,14 +49,16 @@ for (const [chapterIndex, chapter] of chapters.entries()) {
 
   const list = node('ol', '', 'guide-steps');
   list.start = number + 1;
-  for (const [id, name, directions, check, diagram, resource] of chapter.steps) {
+  for (const [id, name, directions, check, diagram, resource, optionalStep] of chapter.steps) {
+    const optional = Boolean(chapter.optional || optionalStep);
+    const stepTitle = optional ? `Valfritt · ${name}` : name;
     const item = node('li', '', 'guide-step');
     item.id = id;
     const copy = node('div', '', 'guide-copy');
     const heading = node('h3');
     const stepNumber = node('span', String(++number).padStart(2, '0'), 'guide-number');
     stepNumber.setAttribute('aria-hidden', 'true');
-    heading.append(stepNumber, node('span', name));
+    heading.append(stepNumber, node('span', stepTitle));
 
     const control = node('p');
     control.append(node('strong', 'Kontroll '), check);
@@ -62,7 +66,7 @@ for (const [chapterIndex, chapter] of chapters.entries()) {
     const checkbox = node('input');
     checkbox.type = 'checkbox';
     checkbox.checked = done.has(id);
-    checkbox.setAttribute('aria-label', `Steg klart: ${name}`);
+    checkbox.setAttribute('aria-label', `Steg klart: ${stepTitle}`);
     label.append(checkbox, 'Steg klart');
     copy.append(heading, node('p', directions));
     if (resource) {
@@ -73,7 +77,7 @@ for (const [chapterIndex, chapter] of chapters.entries()) {
       copy.append(reference);
     }
     copy.append(control, label);
-    steps.push({ id, checkbox });
+    steps.push({ id, checkbox, optional });
 
     const figure = node('figure', '', 'guide-figure');
     const canvas = node('canvas');
@@ -97,7 +101,6 @@ for (const [chapterIndex, chapter] of chapters.entries()) {
   stepList.append(section);
 }
 
-progress.max = number;
 updateProgress();
 document.querySelector('#guide-status').hidden = false;
 

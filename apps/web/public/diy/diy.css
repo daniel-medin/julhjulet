@@ -34,6 +34,8 @@ section[id] { scroll-margin-top: 30px; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .masthead nav a { text-decoration: none; font-size: .86rem; padding-block: 8px; }
 .masthead nav a:hover { text-decoration: underline; }
+.github-link { display: inline-flex; align-items: center; gap: 7px; }
+.github-link img { height: auto; }
 .hero { background: radial-gradient(ellipse at 18% 0, #294d3a, transparent 68%), var(--forest); }
 .hero-layout { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(26px, 5vw, 74px); padding-block: clamp(40px, 6vw, 92px); }
 .hero-intro { max-width: 37ch; font-size: clamp(1.04rem, 1.5vw, 1.2rem); color: #e8e4d7; }

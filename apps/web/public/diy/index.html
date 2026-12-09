@@ -17,6 +17,7 @@
         <a href="#delar">Inköpslista</a>
         <a href="#bygget">Byggsteg</a>
         <a href="#test">Wi-Fi-test</a>
+        <a class="github-link" href="https://github.com/daniel-medin/julhjulet"><img src="github-mark.svg" width="18" height="18" alt="">Projektet på GitHub</a>
       </nav>
     </div>
   </header>
@@ -67,10 +68,19 @@
               <li><strong>1 kopplingsdäck med 400 hål</strong><span>Lödfritt däck med fem hål per grupp. Bokstäverna A–J och radnumren i guiden hjälper dig att hitta rätt hål. Den långa skåran mitt på däcket kallas mittspåret. Kontrollera om ESP32 och AS5600 säljs med monterade stiftlister om du vill slippa löda.</span><a href="https://invize.se/produkt/kopplingsplatta-400/">Kopplingsplatta med 400 kontakter hos Invize ↗</a></li>
               <li><strong>Fästen för ESP32 och kablar</strong><span>En liten bit självhäftande kardborre håller ESP32 på stativet. Det länkade kopplingsdäcket har egen självhäftande baksida. Ta två kabelhållare eller buntband för att förankra sensorkablarna och USB-kabeln i stativet.</span><a href="https://www.biltema.se/kontor---teknik/kontor/kontorsmaterial/kardborreband/kardborreband-vitt-2000051375">Självhäftande kardborre hos Biltema ↗</a><a href="https://www.biltema.se/bil---mc/elsystem/buntband/kabelhallare-10-mm-10-st--2000042470">Kabelhållare hos Biltema ↗</a></li>
               <li><strong>8 Dupont-kablar, hane–hona, 2,54 mm</strong><span>Ett 10-pack räcker. Kablarna i paketet har olika färger. Märk de två kablarna som hör till varje förbindelse så att de matchar guiden. Hanänden går i kopplingsdäcket och honänden över stiftet på kortet.</span><a href="https://invize.se/produkt/cable-dupont-mf-200-10/">Hona–hane, 20 cm, 10-pack hos Invize ↗</a></li>
-              <li><strong>Upp till 2 motstånd på 4,7 kΩ (4k7), vid behov</strong><span>Välj 4,7 kΩ i listan på produktsidan. De behövs bara om AS5600-modulen saknar pull-up till 3,3 V på SDA eller SCL. Lägg i så fall till ett per ledning som saknar motstånd.</span><a href="https://invize.se/produkt/motstand-025w-1/">Motstånd 0,25 W hos Invize ↗</a><a href="steg/#pullups">Se var motstånden ska sitta i steg 50 →</a></li>
+              <li><strong>Valfritt vid behov · upp till 2 motstånd på 4,7 kΩ (4k7)</strong><span>Välj 4,7 kΩ i listan på produktsidan. Lägg till ett per ledning som saknar pull-up till 3,3 V på AS5600-modulen.</span><a href="https://invize.se/produkt/motstand-025w-1/">Motstånd 0,25 W hos Invize ↗</a><a href="steg/#pullups">Så kopplar du pull-up-motstånden →</a></li>
               <li><strong>1 USB-C-datakabel</strong><span>Använd gärna en kabel du redan har som kan överföra data. USB-C går till ESP32. Välj USB-A eller USB-C i andra änden efter datorns port. Kabeln används för både programmering och ström.</span><a href="https://www.biltema.se/kontor---teknik/mobiltillbehor/mobilkablar/usb-type-c-kablar/usb-kabel-med-typ-c-kontakt-1-m-2000065878">USB-A till USB-C med data hos Biltema ↗</a></li>
             </ul>
-            <p class="parts-note">Cirka <strong>249–251 kr hos Invize</strong> vid priskollen för ESP32, givare med magnet, kopplingsdäck, kopplingskablar och upp till två motstånd. USB-datakabel, byggmaterial och frakt tillkommer. Behöver du en ny USB-datakabel kan du ta den samtidigt som gängstången hos Biltema.</p>
+            <p class="parts-note">Cirka <strong>249–251 kr hos Invize</strong> vid priskollen för ESP32, givare med magnet, kopplingsdäck, kopplingskablar och upp till två pull-up-motstånd. USB-datakabel, byggmaterial och frakt tillkommer. Behöver du en ny USB-datakabel kan du ta den samtidigt som gängstången hos Biltema.</p>
+          </div>
+          <div class="parts">
+            <h3>Valfria tillbehör</h3>
+            <ul>
+              <li><strong>Valfritt · 1 grön och 1 gul lysdiod</strong><span>Den gröna visar att givaren läser av magneten. Den gula blinkar tre gånger vid ett registrerat stopp. Använd vanliga lysdioder med två ben och extra kopplingskablar om de ska sitta på framsidan.</span><a href="https://www.electrokit.com/lysdioder-5mm-ca-18-st-rod-gron-gul">Exempel på lysdiodsortiment hos Electrokit ↗</a><a href="steg/#valfria-tillbehor">Koppla lysdioderna →</a></li>
+              <li><strong>Valfritt · motstånd på 330 Ω</strong><span>Ta ett per extra lysdiod du monterar. Det blir två för den gröna och gula och ett tredje om du sätter en egen lysdiod i buzzerknappen. Välj 330 Ω i listan på produktsidan.</span><a href="https://invize.se/produkt/motstand-025w-1/">Motstånd 0,25 W hos Invize ↗</a></li>
+              <li><strong>Valfritt · stor röd buzzerknapp</strong><span>En återfjädrande arkadknapp med normalt öppen kontakt. Big Dome har en utbytbar 12 V-lampa. Ta en vanlig röd eller gul lysdiod om du vill förbereda belysning från ESP32:n. Spelstödet för knappen behöver fortfarande byggas.</span><a href="https://www.electrokit.com/tryckknapp-arkad-100mm-big-dome-rod">Röd Big Dome, 100 mm, hos Electrokit ↗</a><a href="steg/#buzzer-knapp">Förbered knappen →</a></li>
+              <li><strong>Valfritt · fyrledarkabel till buzzerknappen</strong><span>Två ledare till brytaren och två till den valfria lysdioden. Mät från hjulet till platsen där knappen ska stå. För lödning och skarvning behövs lödkolv, krympslang och upp till fyra korta Dupont-kablar med hanstift till kopplingsdäcket.</span><a href="https://www.electrokit.com/datakabel-oskarmad-4x-0.25mmgra">LAPP 4 × 0,25 mm² på metervara hos Electrokit ↗</a></li>
+            </ul>
           </div>
         </div>
       </section>
@@ -140,7 +150,7 @@
         <div class="detail-cta">
           <div>
             <h3>Ta bygget steg för steg</h3>
-            <p>61 illustrerade steg med mått, varje kabelände och en checklista som sparar var du är.</p>
+            <p>Illustrerade byggsteg med mått, kabelanslutningar och en checklista som sparar var du är.</p>
           </div>
           <a class="button" href="steg/">Se detaljerade steg <span aria-hidden="true">→</span></a>
         </div>
@@ -155,10 +165,11 @@
         </div>
         <ol>
           <li><strong>Programmera ESP32:n.</strong> Installera <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32-stödet i Arduino IDE</a> (guiden använder version 3.3.13). Välj <em>ESP32C3 Dev Module</em>, rätt USB-port och <em>USB CDC On Boot → Enabled</em>. Spara <code>julhjulet_diy.ino</code> i en mapp med namnet <code>julhjulet_diy</code>, öppna filen och fyll i namn och lösenord för ditt 2,4 GHz-Wi-Fi innan du laddar upp.</li>
-          <li><strong>Öppna adressen.</strong> Öppna seriell monitor på 115200 baud. Tryck på Reset om du missade uppstarten. Öppna adressen som skrivs ut, antingen på datorn eller mobilen på samma Wi-Fi. Sidan visar JSON med aktuell vinkel, råvärde och den senaste avlästa slutrutan.</li>
+          <li><strong>Öppna adressen.</strong> Öppna seriell monitor på 115200 baud. Tryck på Reset om du missade uppstarten. Öppna adressen som skrivs ut, antingen på datorn eller mobilen på samma Wi-Fi. Sidan visar JSON med aktuell vinkel, råvärde och den senaste avlästa slutrutan. Den blå lysdioden på ESP32-C3 Super Mini lyser när givaren kan läsa av magnetens vinkel.</li>
           <li><strong>Kalibrera fält 1.</strong> Ställ mitten av fält 1 vid flärpen och kopiera värdet <code>raw</code> till <code>FIELD_ONE_CENTER</code> i sketchen. Ladda upp igen. Vrid tills fält 2 kommer under flärpen. Visar <code>field</code> 12, byt värdet för <code>REVERSE</code> och ladda upp på nytt.</li>
           <li><strong>Testa flera stopp.</strong> Snurra för hand. När hjulet stått stilla en kort stund ska <code>spin</code> öka med ett och <code>landedField</code> matcha fältet vid flärpen. Ladda om testsidan för att hämta senaste värdet. Visar sidan ett sensorfel, kontrollera kablarna och justera magnetens centrering och avstånd.</li>
         </ol>
+        <p><strong>Valfritt.</strong> Den gröna och gula lysdioden kan ge återkoppling vid hjulet. Du kan också förbereda en stor röd buzzerknapp för framtida spelstöd. <a href="steg/#valfria-tillbehor">Se stegen för valfria tillbehör →</a></p>
       </section>
 
       <section class="after-test" aria-labelledby="spel-rubrik">

@@ -11,6 +11,11 @@ constexpr bool REVERSE = false;
 constexpr int STEPS = 4096;
 constexpr int FIELD_COUNT = 12;
 constexpr uint8_t SENSOR_ADDRESS = 0x36;
+constexpr uint8_t MAGNET_LED = 8;  // Inbyggd blå lysdiod på ESP32-C3 Super Mini, aktiv låg.
+constexpr uint8_t GREEN_LED = 6;
+constexpr uint8_t YELLOW_LED = 7;
+constexpr unsigned long BLINK_INTERVAL = 150;
+constexpr unsigned int BLINK_COUNT = 3;
 
 WebServer server(80);
 bool serverStarted = false;
@@ -23,6 +28,8 @@ uint32_t bootId = 0;
 unsigned long stableSince = 0;
 unsigned long lastSample = 0;
 bool moving = false;
+bool stopBlinking = false;
+unsigned long stopBlinkStarted = 0;
 
 bool requestRegisters(uint8_t address, size_t count) {
   Wire.beginTransmission(SENSOR_ADDRESS);
@@ -82,6 +89,12 @@ void sendStatus() {
 
 void setup() {
   Serial.begin(115200);
+  pinMode(MAGNET_LED, OUTPUT);
+  digitalWrite(MAGNET_LED, HIGH);
+  pinMode(GREEN_LED, OUTPUT);
+  digitalWrite(GREEN_LED, LOW);
+  pinMode(YELLOW_LED, OUTPUT);
+  digitalWrite(YELLOW_LED, LOW);
   Wire.begin(4, 5);
   const char* headers[] = {"Origin"};
   server.collectHeaders(headers, 1);
@@ -120,9 +133,16 @@ void loop() {
   if (serverStarted) server.handleClient();
 
   const unsigned long now = millis();
+  if (stopBlinking) {
+    const unsigned long phase = (now - stopBlinkStarted) / BLINK_INTERVAL;
+    stopBlinking = phase < 2 * BLINK_COUNT;
+    digitalWrite(YELLOW_LED, stopBlinking && phase % 2 == 0 ? HIGH : LOW);
+  }
   if (now - lastSample < 20) return;
   lastSample = now;
   raw = readSensor();
+  digitalWrite(MAGNET_LED, raw >= 0 ? LOW : HIGH);
+  digitalWrite(GREEN_LED, raw >= 0 ? HIGH : LOW);
   if (raw < 0) {
     restingAngle = -1;
     moving = false;
@@ -145,5 +165,7 @@ void loop() {
     landedField = fieldAt(raw);
     moving = false;
     ++spin;
+    stopBlinkStarted = now;
+    stopBlinking = true;
   }
 }

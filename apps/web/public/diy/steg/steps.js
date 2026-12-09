@@ -174,8 +174,8 @@ export const chapters = [
         'Sätt den sista gula kabelns hanände i J20. Trä på honänden på AS5600-stiftet märkt SCL. Följ texten på kortet för att hitta rätt stift.',
         'SCL hänger ihop med GPIO 5 via grupp 20.', ['wire', 7, 'J20 → AS5600 SCL']],
       ['pullups', 'Kontrollera I²C-motstånden',
-        'Kolla om din AS5600-modul redan har pull-up-motstånd till 3,3 V på SDA och SCL. Om båda finns räcker kablarna. Om båda saknas sätter du ett 4,7 kΩ mellan G16 och G8 och ett 4,7 kΩ mellan G20 och H8. Saknas bara ett, lägg till det på den ledningen.',
-        'SDA och SCL har var sin pull-up till 3,3 V, på modulen eller på däcket.', ['wire', 'pullups', 'Vid behov: en pull-up per signalledning']],
+        'Hoppa över steget om AS5600-modulen har pull-up till 3,3 V på både SDA och SCL. Om båda saknas sätter du ett 4,7 kΩ mellan G16 och G8 och ett 4,7 kΩ mellan G20 och H8. Saknas bara ett, lägg till det på den ledningen. USB ska vara urkopplad när du kopplar.',
+        'SDA och SCL har var sin pull-up till 3,3 V, på modulen eller på däcket.', ['wire', 'pullups', 'En pull-up per signalledning som saknar motstånd'], null, true],
       ['kontrollera-kablar', 'Följ varje kabel innan du ansluter USB',
         'Följ rött till VCC, svart till GND, grönt till SDA och gult till SCL. Kontrollera stiftens tryckta namn och att varje hane sitter på F–J-sidan. Har du multimeter kan du kontrollera kontinuitet per ledning med USB urkopplad och att 3V3 och GND inte har direkt kortslutning.',
         'Alla fyra förbindelser stämmer och kablarna sitter stadigt.', ['wire', 'audit', '3,3 V · jord · SDA · SCL']],
@@ -214,6 +214,26 @@ export const chapters = [
       ['stopp', 'Testa ett riktigt snurr',
         'Kontrollera att kablarna ligger still på stativet. Snurra hjulet och vänta en sekund efter stoppet. Ladda om status. Upprepa några gånger, gärna med olika fart och även över gränsen mellan fält 12 och 1.',
         'landedField stämmer med fältet mellan pinnarna varje gång och spin ökar en gång per avslutat snurr.', ['screen', 'Efter stopp · exempel', '"landedField": 7', '"spin": 1']],
+    ]
+  },
+  {
+    id: 'valfria-tillbehor', title: 'Valfritt · lysdioder och buzzerknapp', optional: true,
+    steps: [
+      ['led-gron', 'Koppla den gröna lysdioden',
+        'Dra ur USB. Låt sensorkablarna sitta. Dra en svart bygel från G12 till F28 för att få gemensam jord på rad 28. Koppla en blå kabel från GPIO 6 till F24. Sätt ett 330 Ω-motstånd mellan G24 och G27. Sätt gröna lysdiodens långa ben i H27 och det korta i H28. Om lysdioden ska sitta på framsidan kan du förlänga benen med en vit kabel från H27 till långa benet och en grå från H28 till korta benet.',
+        'Blå går från GPIO 6 via 330 Ω till det långa benet. Det korta benet går till jord.', ['screen', 'Grön lysdiod', 'GPIO 6 → 330 Ω → långt ben', 'Kort ben → GND']],
+      ['led-gul', 'Koppla den gula lysdioden',
+        'Dra ur USB. Om rad 28 saknar jord, sätt en svart bygel från G12 till F28. Koppla en orange kabel från GPIO 7 till F26. Sätt ett 330 Ω-motstånd mellan I26 och I29. Sätt gula lysdiodens långa ben i H29 och det korta i I28. Om den ska sitta på framsidan kan du använda en brun kabel från H29 till långa benet och en grå från I28 till korta benet.',
+        'Orange går från GPIO 7 via ett eget 330 Ω-motstånd till det långa benet. Det korta benet går till jord.', ['screen', 'Gul lysdiod', 'GPIO 7 → 330 Ω → långt ben', 'Kort ben → GND']],
+      ['led-testa', 'Testa lysdioderna',
+        'Anslut USB med den aktuella Arduino-sketchen uppladdad. Håll magneten framför givaren så att en vinkel går att läsa. Vrid sedan magneten eller hjulet och låt det stanna.',
+        'Den gröna lyser när givaren läser vinkeln. Den gula blinkar tre gånger vid ett registrerat stopp.', ['screen', 'Testa återkopplingen', 'Grön lyser vid giltig vinkel', 'Gul blinkar tre gånger vid stopp']],
+      ['buzzer-knapp', 'Montera och förbered den röda buzzerknappen',
+        'Montera knappen i en liten låda där spelarna når den. Mät kabelvägen och lämna lite slack. Dra ur USB. Välj två ledare i fyrledarkabeln, till exempel brun för COM och vit för NO. Löd dem på brytaren, isolera lödningarna var för sig och förankra kabeln i lådan. Sätt korta Dupont-ändar med hanstift i andra änden om du vill kunna ansluta kabeln till kopplingsdäcket senare. Lämna ledarna oanslutna vid ESP32:n tills det finns stöd för Nästa i både Arduino-sketchen och webbspelet.',
+        'Mät mellan brun och vit i pipläge. Multimetern piper bara medan knappen hålls nere.', ['screen', 'Buzzerknapp', 'Brun → COM', 'Vit → NO'], ['Monteringsmått för Big Dome hos Electrokit', 'https://www.electrokit.com/tryckknapp-arkad-100mm-big-dome-rod']],
+      ['buzzer-ljus', 'Förbered belysningen i buzzerknappen',
+        'Ta ur den medföljande 12 V-lampan och fäst en vanlig röd eller gul lysdiod inuti knappen. Använd de två återstående ledarna, till exempel gul till det långa benet och grön till det korta. Isolera anslutningarna var för sig. I den färdiga kopplingen går gul till en GPIO-utgång via ett eget 330 Ω-motstånd och grön till GND. Lämna båda ledarna oanslutna vid ESP32:n tills styrningen finns i koden.',
+        'Knappens två ledare och lysdiodens två ledare är märkta och hålls åtskilda.', ['screen', 'Buzzerbelysning', 'Gul → långt ben via 330 Ω', 'Grön → kort ben → GND']],
     ]
   }
 ];
