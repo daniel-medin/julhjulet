@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "",
+  "compiler.optimization_flags": "-Os",
+  "customBuildProperties": "",
+  "fqbn": "esp32:esp32:esp32c3:CDCOnBoot=cdc",
+  "hardwareFolders": "C:\\Users\\danie\\AppData\\Local\\Temp\\julhjulet-diy-arduino\\data\\packages\\esp32\\hardware\\esp32\\3.3.13,C:\\Users\\danie\\AppData\\Local\\Temp\\julhjulet-diy-arduino\\data\\packages\\esp32\\hardware\\esp32\\3.3.13",
+  "otherLibrariesFolders": "C:\\Users\\danie\\Documents\\Arduino\\libraries",
+  "sketchLocation": "C:\\Users\\danie\\source\\repos\\daniel-medin\\julhjulet\\apps\\web\\public\\diy\\julhjulet_diy"
+}
