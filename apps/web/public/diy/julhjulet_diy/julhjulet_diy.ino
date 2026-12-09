@@ -97,6 +97,14 @@ void setup() {
   });
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  Serial.println(R"(
+       v
+    .-----.
+   / \ | / \
+  |--- + ---|  JULHJULET
+   \ / | \ /
+    '-----'
+  )");
   Serial.println("Ansluter till Wi-Fi …");
 }
 
