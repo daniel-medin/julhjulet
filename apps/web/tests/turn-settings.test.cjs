@@ -28,7 +28,7 @@ function drain(p) {
 let p = page();
 assert.equal(p.run('game.spinLimit'), 100);
 p.get('#skip-player').click();
-assert.equal(p.run('game.current'), 'Ylva');
+assert.equal(p.run('game.current'), p.run('game.players[1]'));
 assert.equal(p.run('game.spinsPlayed'), 0);
 p = setup();
 const before = p.run('JSON.stringify(game.counts)');

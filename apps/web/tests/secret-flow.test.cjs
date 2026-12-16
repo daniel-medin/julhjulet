@@ -12,7 +12,7 @@ function confirmNormal(p) {
   p.run(`pendingEvent=createEventPlan(game,categories[1].events[0],followingPlayer(game));spin.disabled=true;managePlayers.disabled=true;next.disabled=false;`);
   p.run('renderEvent(); next.click()');
 }
-for (const names of [['A','B'], ['A','B','C'], ['Daniel','Ylva','Milla','Oto','Aoi','Inger','Kenth','Joel','Eri']]) {
+for (const names of [['A','B'], ['A','B','C'], Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1))]) {
   let p = setup(names);
   for (let i = 1; i < names.length; i++) {
     assert.equal(p.run('game.current'), names[i]);

@@ -41,7 +41,7 @@ async function checkScreens() {
   }
   document.querySelector('#setup-welcome-next').click(); check('wheel choice');
   document.querySelector('#setup-wheel-no').click(); check('players');
-  for (const name of defaultPlayers) {
+  for (const name of Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1))) {
     input('#setup-player-name', name);
     document.querySelector('#setup-players').requestSubmit();
   }
@@ -51,7 +51,7 @@ async function checkScreens() {
   document.querySelector('#setup-rounds').requestSubmit(); check('summary');
   document.querySelector('#setup-start').click();
   if (result.getClientRects().length) throw new Error('The task card must be hidden before the first spin');
-  result.textContent = '2 spelare till höger om dig hoppas över: Ylva, Milla. Nästa snurr: Oto. Gör uppdraget runt bordet och bekräfta sedan händelsen.';
+  result.textContent = '2 spelare till höger om dig hoppas över: Spelare 2, Spelare 3. Nästa snurr: Spelare 4. Gör uppdraget runt bordet och bekräfta sedan händelsen.';
   check('board');
   const wheelBox = document.querySelector('.wheel').getBoundingClientRect();
   if (Math.abs(wheelBox.width - wheelBox.height) > 1 || wheelBox.right > innerWidth + 1) throw new Error('Wheel must fit and stay circular');
@@ -208,7 +208,7 @@ async function runInBrowser(task) {
       if(geometry){assert.deepEqual(spin.geometry,geometry,'Viewport must not change wheel physics');assert.equal(spin.angle,angle,'Same start must settle identically on every screen');}
       geometry=spin.geometry;angle=spin.angle;
       if(process.env.RESPONSIVE_SCREENSHOT){
-        await evaluate("resetGameSession(defaultPlayers,36);window.scrollTo(0,0)");
+        await evaluate("resetGameSession(Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1)),36);window.scrollTo(0,0)");
         const {cssContentSize}=await page('Page.getLayoutMetrics');
         const result=await page('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:cssContentSize.width,height:cssContentSize.height,scale:1}});
         fs.writeFileSync(process.env.RESPONSIVE_SCREENSHOT.replace(/\.png$/,`-${width}.png`),Buffer.from(result.data,'base64'));

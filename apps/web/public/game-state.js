@@ -1,6 +1,4 @@
-﻿const defaultPlayers = ['Daniel', 'Ylva', 'Milla', 'Oto', 'Aoi', 'Inger', 'Kenth', 'Joel', 'Eri'];
-
-const avatarLabels = [
+﻿const avatarLabels = [
   'Sprallis', 'Piff', 'Glitter', 'Knorr', 'Bubblan', 'Fniss', 'Trix', 'Rufs',
   'Tomte', 'Pepparkaka', 'Polkagris', 'Julstjärna', 'Snöboll', 'Lussekatt', 'Kanel', 'Glittergran',
 ];
@@ -16,7 +14,8 @@ function playerAvatar(state, name) {
   return seed % 8 + 1; // Bevara de ursprungliga avatarerna i rum där spelarna aldrig valde en figur.
 }
 
-function createGame(names = defaultPlayers, avatars = {}) {
+// Spelet behöver två platser även medan guiden väntar på deltagarnas namn.
+function createGame(names = ['Spelare 1', 'Spelare 2'], avatars = {}) {
   return { players: [...names], avatars: { ...avatars }, counts: Object.fromEntries(names.map(name => [name, 0])),
     skips: Object.fromEntries(names.map(name => [name, 0])),
     skipProtected: Object.fromEntries(names.map(name => [name, false])), turnSkipped: [],

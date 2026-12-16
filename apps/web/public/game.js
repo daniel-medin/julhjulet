@@ -858,7 +858,10 @@ function resetGameSession(names, packages, limit = 100, avatars, wheelAddress = 
   restoringSession = false;
   saveSession();
 }
-document.querySelector('#confirm-reset').addEventListener('click', () => resetGameSession());
+document.querySelector('#confirm-reset').addEventListener('click', () => {
+  resetGameSession();
+  startNewGameWizard();
+});
 
 window.addEventListener('pagehide', () => saveSession());
 window.addEventListener('beforeunload', () => saveSession());

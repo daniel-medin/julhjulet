@@ -13,7 +13,7 @@ function randomGenerator(seed) {
   };
 }
 
-function autoplay({ spins = 100, seed = 20261130, names = null, packages = 36 } = {}) {
+function autoplay({ spins = 100, seed = 20261130, names = Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1)), packages = 36 } = {}) {
   assert(Number.isInteger(spins) && spins > 0 && spins <= 10000);
   assert(Number.isInteger(seed));
   const random = randomGenerator(seed);

@@ -2,7 +2,7 @@
 
 Se [spellogiken](../../logik.md) för en samlad förklaring av sannolikheter, uppdragsval, turordning, överhoppningsskydd, spionrundor, tröstpriser och statistik. Spelkod, HTML och resurser finns i [`public/`](public/).
 
-Ett julklappsspel med Daniel, Ylva, Milla, Oto, Aoi, Inger, Kenth, Joel och Eri som förvalda spelare. Hjulet har tolv fält med stjärnor, paket, dödskallar och julspionen. Stjärnorna, paketen och dödskallarna kommer från [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) under [MIT-licensen](public/wheel-icons/LICENSE).
+Ni fyller själva i spelarnas namn i varje nytt rum. Hjulet har tolv fält med stjärnor, paket, dödskallar och julspionen. Stjärnorna, paketen och dödskallarna kommer från [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) under [MIT-licensen](public/wheel-icons/LICENSE).
 
 - **Gult – neutralt ✨:** flytta paket, öppna dem eller byt plats.
 - **Grönt – bra 🎁:** ta paket, få ett fördelaktigt platsbyte eller andra fördelar som passar spelets läge.
@@ -39,7 +39,7 @@ Tomten flyger förbi efter 30 sekunder i spelar-, paket- och rundstegen. I paket
 
 1. Öppna **Spelare** och anpassa deltagarna. Sitt i listans ordning medurs så att höger och vänster blir rätt.
 2. Öppna **Paket** bredvid Spelare. Ange hur många paket som ligger i mitten vid start (1–999). Alla spelare börjar med noll paket.
-3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Daniel 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
+3. Klicka på **SNURRA**. Om paketantalet inte är angivet öppnas Paket automatiskt, och snurren startar när du sparar antalet. Efter den aktuella spelarens namn visas en 📦 per eget paket, till exempel **Spelare 1 📦📦📦**. Vid många paket går ikonraden att rulla i sidled. Under namnet visas nästa tur och antalet paket i mitten.
 4. Medan hjulet snurrar växlar korta kommentarer vid sidan av hjulet. När det stannar visar tomten uppdragets rubrik och instruktioner i en pratbubbla. Texten kommer fram med en kort bokstavseffekt. Om uppdraget kräver ett val visas det direkt vid hjulet. Gör uppdraget runt bordet och tryck på **Nästa** i mitten av hjulet för att registrera ändringarna och gå vidare till nästa tur. **Detaljer om slaget** visar paketantal och sittordning efter uppdraget.
 5. När nästa spelare får turen visar hjulet **Snurra** igen och en slumpad replik visas vid spelarens avatar. Knappen glittrar till med ett kort handklocksljud. Extrasnurr, överhoppade spelare och namngivna nästa spelare hanteras automatiskt.
 
@@ -79,7 +79,7 @@ Ni bestämmer när spelet slutar. Spelet **sparas automatiskt i localStorage** o
 
 Under snurren sparas fart och vinkel var 250:e millisekund samt när sidan lämnas. En omladdning återupptar samma fysikläge, även på belöningshjulet, utan att slumpa en ny startfart eller välja resultat i förväg. Efter en omladdning under läsning av ett hemligt uppdrag behöver spelaren trycka på redo-knappen igen för att visa samma uppdrag.
 
-Den tredje knappen **Inställningar** innehåller **Återställ spelet**. Bekräfta **Ja, återställ** för att rensa spelets sparning, avbryta eventuell snurr och börja om med de förvalda spelarna och utan registrerade paket. Avbryt behåller spelet. Andra webbplatsers localStorage rörs inte. Osparade utkast i spelarmodalen tillämpas först när ni trycker Spara spelare.
+Den tredje knappen **Inställningar** innehåller **Återställ spelet**. Bekräfta **Ja, återställ** för att rensa spelets sparning, avbryta eventuell snurr och öppna startguiden med tom spelarlista och utan registrerade paket. Avbryt behåller spelet. Andra webbplatsers localStorage rörs inte. Osparade utkast i spelarmodalen tillämpas först när ni trycker Spara spelare.
 
 Sparningen gäller lokalt för enheten, webbläsaren och webbplatsens ursprung; den synkas inte mellan enheter. Blockerad eller full localStorage visas som ett meddelande i spelet. En skadad eller okänd sparning skrivs inte över automatiskt; Inställningar låter er återställa den uttryckligen.
 

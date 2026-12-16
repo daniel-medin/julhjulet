@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { runInBrowser } = require('./responsive.cjs');
 
-async function playMatch(seed) {
+async function playMatch(seed, players) {
   const check = (condition, message) => {if(!condition)throw new Error(message);};
   const generator = initial => {
     let value=initial>>>0;
@@ -12,7 +12,7 @@ async function playMatch(seed) {
   const decisions=generator(seed^0x12345678);
   RoomManager.enabled=false;
   document.querySelector('#room-screen').hidden=true;
-  resetGameSession(defaultPlayers,36,100);
+  resetGameSession(players,36,100);
   const report={seed,normalSpins:0,rewardSpins:0,missions:0,openingMissions:0,secretAssessments:0,secretSuccesses:0,secretFailures:0,categories:{},checks:0};
   for(let action=0;action<10000;action++){
     check(GameStorage.validGame(game),'Invalid game state');
@@ -65,12 +65,12 @@ async function playMatch(seed) {
   throw new Error('Exceeded action limit');
 }
 
-const report={date:'2026-12-01',engine:'Local headless Chromium, actual DOM and game handlers, reduced-motion physics',players:['Daniel','Ylva','Milla','Oto','Aoi','Inger','Kenth','Joel','Eri'],packages:36,spinsPerMatch:100,opening:'Final opening is confirmed by the test. Physical unwrapping cannot be verified by software.',matches:[]};
+const report={date:'2026-12-01',engine:'Local headless Chromium, actual DOM and game handlers, reduced-motion physics',players:Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1)),packages:36,spinsPerMatch:100,opening:'Final opening is confirmed by the test. Physical unwrapping cannot be verified by software.',matches:[]};
 const output=path.resolve(__dirname,'..','rapporter','testmatcher-2026-12-01.json');
 runInBrowser(async({page,evaluate})=>{
   await page('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
   for(let index=0;index<10;index++){
-    const match=await evaluate(`(${playMatch.toString()})(${20261201+index})`);
+    const match=await evaluate(`(${playMatch.toString()})(${20261201+index}, ${JSON.stringify(report.players)})`);
     report.matches.push({match:index+1,...match});
     process.stdout.write(`Match ${index+1}: ${match.status}, 100 spins, middle ${match.middle}, opening ${match.openingConfirmed}, ${JSON.stringify(match.counts)}\n`);
   }

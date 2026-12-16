@@ -2,15 +2,15 @@
   "date": "2026-12-01",
   "engine": "Local headless Chromium, actual DOM and game handlers, reduced-motion physics",
   "players": [
-    "Daniel",
-    "Ylva",
-    "Milla",
-    "Oto",
-    "Aoi",
-    "Inger",
-    "Kenth",
-    "Joel",
-    "Eri"
+    "Spelare 1",
+    "Spelare 2",
+    "Spelare 3",
+    "Spelare 4",
+    "Spelare 5",
+    "Spelare 6",
+    "Spelare 7",
+    "Spelare 8",
+    "Spelare 9"
   ],
   "packages": 36,
   "spinsPerMatch": 100,
@@ -35,22 +35,22 @@
       },
       "checks": 407,
       "counts": {
-        "Daniel": 10,
-        "Ylva": 4,
-        "Milla": 0,
-        "Oto": 2,
-        "Aoi": 1,
-        "Inger": 3,
-        "Kenth": 5,
-        "Joel": 4,
-        "Eri": 7
+        "Spelare 1": 10,
+        "Spelare 2": 4,
+        "Spelare 3": 0,
+        "Spelare 4": 2,
+        "Spelare 5": 1,
+        "Spelare 6": 3,
+        "Spelare 7": 5,
+        "Spelare 8": 4,
+        "Spelare 9": 7
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Daniel"
+        "Spelare 1"
       ],
       "status": "passed"
     },
@@ -73,22 +73,22 @@
       },
       "checks": 411,
       "counts": {
-        "Daniel": 7,
-        "Ylva": 1,
-        "Milla": 4,
-        "Oto": 6,
-        "Aoi": 8,
-        "Inger": 0,
-        "Kenth": 4,
-        "Joel": 3,
-        "Eri": 3
+        "Spelare 1": 7,
+        "Spelare 2": 1,
+        "Spelare 3": 4,
+        "Spelare 4": 6,
+        "Spelare 5": 8,
+        "Spelare 6": 0,
+        "Spelare 7": 4,
+        "Spelare 8": 3,
+        "Spelare 9": 3
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Aoi"
+        "Spelare 5"
       ],
       "status": "passed"
     },
@@ -111,27 +111,27 @@
       },
       "checks": 412,
       "counts": {
-        "Daniel": 1,
-        "Ylva": 2,
-        "Milla": 4,
-        "Oto": 2,
-        "Aoi": 2,
-        "Inger": 2,
-        "Kenth": 2,
-        "Joel": 8,
-        "Eri": 13
+        "Spelare 1": 1,
+        "Spelare 2": 2,
+        "Spelare 3": 4,
+        "Spelare 4": 2,
+        "Spelare 5": 2,
+        "Spelare 6": 2,
+        "Spelare 7": 2,
+        "Spelare 8": 8,
+        "Spelare 9": 13
       },
       "middle": 0,
       "consolation": [
         {
-          "name": "Daniel",
+          "name": "Spelare 1",
           "count": 1
         }
       ],
       "consolationTotal": 1,
       "openingConfirmed": true,
       "winners": [
-        "Eri"
+        "Spelare 9"
       ],
       "status": "passed"
     },
@@ -154,27 +154,27 @@
       },
       "checks": 411,
       "counts": {
-        "Daniel": 1,
-        "Ylva": 7,
-        "Milla": 5,
-        "Oto": 6,
-        "Aoi": 3,
-        "Inger": 2,
-        "Kenth": 1,
-        "Joel": 6,
-        "Eri": 5
+        "Spelare 1": 1,
+        "Spelare 2": 7,
+        "Spelare 3": 5,
+        "Spelare 4": 6,
+        "Spelare 5": 3,
+        "Spelare 6": 2,
+        "Spelare 7": 1,
+        "Spelare 8": 6,
+        "Spelare 9": 5
       },
       "middle": 0,
       "consolation": [
         {
-          "name": "Kenth",
+          "name": "Spelare 7",
           "count": 1
         }
       ],
       "consolationTotal": 1,
       "openingConfirmed": true,
       "winners": [
-        "Ylva"
+        "Spelare 2"
       ],
       "status": "passed"
     },
@@ -197,27 +197,27 @@
       },
       "checks": 411,
       "counts": {
-        "Daniel": 6,
-        "Ylva": 3,
-        "Milla": 3,
-        "Oto": 2,
-        "Aoi": 2,
-        "Inger": 2,
-        "Kenth": 4,
-        "Joel": 6,
-        "Eri": 8
+        "Spelare 1": 6,
+        "Spelare 2": 3,
+        "Spelare 3": 3,
+        "Spelare 4": 2,
+        "Spelare 5": 2,
+        "Spelare 6": 2,
+        "Spelare 7": 4,
+        "Spelare 8": 6,
+        "Spelare 9": 8
       },
       "middle": 0,
       "consolation": [
         {
-          "name": "Inger",
+          "name": "Spelare 6",
           "count": 2
         }
       ],
       "consolationTotal": 2,
       "openingConfirmed": true,
       "winners": [
-        "Eri"
+        "Spelare 9"
       ],
       "status": "passed"
     },
@@ -240,22 +240,22 @@
       },
       "checks": 410,
       "counts": {
-        "Daniel": 4,
-        "Ylva": 7,
-        "Milla": 4,
-        "Oto": 2,
-        "Aoi": 1,
-        "Inger": 0,
-        "Kenth": 7,
-        "Joel": 3,
-        "Eri": 8
+        "Spelare 1": 4,
+        "Spelare 2": 7,
+        "Spelare 3": 4,
+        "Spelare 4": 2,
+        "Spelare 5": 1,
+        "Spelare 6": 0,
+        "Spelare 7": 7,
+        "Spelare 8": 3,
+        "Spelare 9": 8
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Eri"
+        "Spelare 9"
       ],
       "status": "passed"
     },
@@ -278,22 +278,22 @@
       },
       "checks": 412,
       "counts": {
-        "Daniel": 0,
-        "Ylva": 8,
-        "Milla": 0,
-        "Oto": 3,
-        "Aoi": 4,
-        "Inger": 11,
-        "Kenth": 1,
-        "Joel": 3,
-        "Eri": 6
+        "Spelare 1": 0,
+        "Spelare 2": 8,
+        "Spelare 3": 0,
+        "Spelare 4": 3,
+        "Spelare 5": 4,
+        "Spelare 6": 11,
+        "Spelare 7": 1,
+        "Spelare 8": 3,
+        "Spelare 9": 6
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Inger"
+        "Spelare 6"
       ],
       "status": "passed"
     },
@@ -316,27 +316,27 @@
       },
       "checks": 410,
       "counts": {
-        "Daniel": 4,
-        "Ylva": 3,
-        "Milla": 4,
-        "Oto": 3,
-        "Aoi": 6,
-        "Inger": 3,
-        "Kenth": 9,
-        "Joel": 2,
-        "Eri": 2
+        "Spelare 1": 4,
+        "Spelare 2": 3,
+        "Spelare 3": 4,
+        "Spelare 4": 3,
+        "Spelare 5": 6,
+        "Spelare 6": 3,
+        "Spelare 7": 9,
+        "Spelare 8": 2,
+        "Spelare 9": 2
       },
       "middle": 0,
       "consolation": [
         {
-          "name": "Inger",
+          "name": "Spelare 6",
           "count": 1
         }
       ],
       "consolationTotal": 1,
       "openingConfirmed": true,
       "winners": [
-        "Kenth"
+        "Spelare 7"
       ],
       "status": "passed"
     },
@@ -359,22 +359,22 @@
       },
       "checks": 417,
       "counts": {
-        "Daniel": 7,
-        "Ylva": 2,
-        "Milla": 2,
-        "Oto": 2,
-        "Aoi": 8,
-        "Inger": 2,
-        "Kenth": 5,
-        "Joel": 2,
-        "Eri": 6
+        "Spelare 1": 7,
+        "Spelare 2": 2,
+        "Spelare 3": 2,
+        "Spelare 4": 2,
+        "Spelare 5": 8,
+        "Spelare 6": 2,
+        "Spelare 7": 5,
+        "Spelare 8": 2,
+        "Spelare 9": 6
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Aoi"
+        "Spelare 5"
       ],
       "status": "passed"
     },
@@ -397,22 +397,22 @@
       },
       "checks": 412,
       "counts": {
-        "Daniel": 10,
-        "Ylva": 6,
-        "Milla": 8,
-        "Oto": 4,
-        "Aoi": 0,
-        "Inger": 1,
-        "Kenth": 4,
-        "Joel": 3,
-        "Eri": 0
+        "Spelare 1": 10,
+        "Spelare 2": 6,
+        "Spelare 3": 8,
+        "Spelare 4": 4,
+        "Spelare 5": 0,
+        "Spelare 6": 1,
+        "Spelare 7": 4,
+        "Spelare 8": 3,
+        "Spelare 9": 0
       },
       "middle": 0,
       "consolation": [],
       "consolationTotal": 0,
       "openingConfirmed": true,
       "winners": [
-        "Daniel"
+        "Spelare 1"
       ],
       "status": "passed"
     }

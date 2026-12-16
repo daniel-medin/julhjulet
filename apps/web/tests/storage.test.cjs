@@ -44,25 +44,25 @@ assert.equal(p.run('pendingEvent'), null);
 assert.equal(p.run('game.counts.A'), 4);
 
 for (const [category, index, instruction] of [
-  [0, 17, 'Kenth och Oskar byter ett paket med varandra.'],
-  [1, 26, 'Kenth och Oskar ger dig varsitt paket.'],
+  [0, 17, 'Kim och Oskar byter ett paket med varandra.'],
+  [1, 26, 'Kim och Oskar ger dig varsitt paket.'],
 ]) {
   p = page();
-  p.run(`resetGameSession(['Daniel','Kenth','Oskar'],12);
-    game.counts.Kenth=1;game.counts.Oskar=1;game.middle=10;
-    pendingEvent=createEventPlan(game,categories[${category}].events[${index}],'Kenth');
+  p.run(`resetGameSession(['Spelare 1','Kim','Oskar'],12);
+    game.counts.Kim=1;game.counts.Oskar=1;game.middle=10;
+    pendingEvent=createEventPlan(game,categories[${category}].events[${index}],'Kim');
     renderEvent();saveSession();`);
   assert(p.get('#event-choice-row').hidden, 'Both names are determined in a three-player game');
   assert.equal(p.get('#result').textContent, instruction);
-  assert.equal(p.run('game.counts.Daniel'), 0, 'Preparing the pair does not apply the result');
+  assert.equal(p.run('game.counts["Spelare 1"]'), 0, 'Preparing the pair does not apply the result');
   p = reload(p);
   assert.equal(p.get('#result').textContent, instruction);
   p.get('#next').click();
-  assert.equal(p.run('game.counts.Daniel'), category === 1 ? 2 : 0);
+  assert.equal(p.run('game.counts["Spelare 1"]'), category === 1 ? 2 : 0);
 }
 
 p = started();
-p.run("pendingEvent=createEventPlan(game,categories[1].events[0],'Ylva');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;nextName=null;");
+p.run("pendingEvent=createEventPlan(game,categories[1].events[0],'Spelare 2');spin.disabled=true;managePlayers.disabled=true;next.disabled=false;nextName=null;");
 p.run('renderEvent(); saveSession()');
 assert(!p.get('#next').disabled, 'The pending event can be confirmed');
 p.get('#show-event-details').click();
@@ -76,16 +76,16 @@ p = reload(p);
 assert.equal(p.run('game.middle'), 11);
 assert(restoredTurnHeading);
 assert.equal(p.get('#turn-heading').textContent, restoredTurnHeading);
-assert.equal(p.run('game.counts.Daniel'), 1);
-assert.equal(p.run('lastEvent.actor'), 'Daniel');
-assert.equal(p.run('lastEvent.state.counts.Daniel'), 1);
+assert.equal(p.run('game.counts["Spelare 1"]'), 1);
+assert.equal(p.run('lastEvent.actor'), 'Spelare 1');
+assert.equal(p.run('lastEvent.state.counts["Spelare 1"]'), 1);
 p.get('#show-event-details').click();
 assert(p.get('#event-details').open);
-assert.equal(p.get('#event-content').children[0].textContent, 'Senaste vanliga slaget för Daniel');
+assert.equal(p.get('#event-content').children[0].textContent, 'Senaste vanliga slaget för Spelare 1');
 assert(!p.run('turnCompleted'));
 p = reload(p);
-assert.equal(p.run('game.current'), 'Ylva');
-assert.equal(p.run('game.counts.Daniel'), 1, 'Do not apply a transfer twice');
+assert.equal(p.run('game.current'), 'Spelare 2');
+assert.equal(p.run('game.counts["Spelare 1"]'), 1, 'Do not apply a transfer twice');
 
 p = started();
 p.run('handleWheelResult(wheelFields[11])');
@@ -112,20 +112,20 @@ assert.equal(p.run('game.secretMissions[0].text'), secret);
 p.run('game.players.forEach(name=>completeSecretTurn(game,name));turnCompleted=false;showReadySecret()');
 p = reload(p);
 assert(p.get('#secret-assessment').open);
-p.run('game.counts.Ylva=2;game.middle=10;renderPlayers()');
+p.run('game.counts["Spelare 2"]=2;game.middle=10;renderPlayers()');
 p.get('#secret-yes').click();
 p = reload(p);
 assert.equal(p.run('wheelMode'), 'reward');
 assert.equal(p.run('wheelFields.length'), 1);
-assert.equal(p.run('wheelFields[0].name'), 'Ylva');
+assert.equal(p.run('wheelFields[0].name'), 'Spelare 2');
 p.run('handleWheelResult(wheelFields[0])');
 p = reload(p);
 assert(p.run('resumePending'));
-assert.equal(p.run('game.counts.Daniel'), 1);
-assert.equal(p.run('game.counts.Ylva'), 1);
+assert.equal(p.run('game.counts["Spelare 1"]'), 1);
+assert.equal(p.run('game.counts["Spelare 2"]'), 1);
 p.get('#next').click();
 p = reload(p);
-assert.equal(p.run('game.counts.Daniel'), 1);
+assert.equal(p.run('game.counts["Spelare 1"]'), 1);
 assert.equal(p.run('wheelMode'), 'normal');
 assert.equal(p.get('#spin').disabled, false);
 
@@ -144,7 +144,7 @@ assert(p.run('pendingEvent !== null || secretToReveal !== null'));
 assert.equal(JSON.parse(p.storage.get(key)).wheel.motion, null);
 
 p = started({ reducedMotion: false });
-p.run("assignSecretMission(game);game.players.forEach(name=>completeSecretTurn(game,name));game.counts.Ylva=2;game.middle=10;showReadySecret()");
+p.run('assignSecretMission(game);game.players.forEach(name=>completeSecretTurn(game,name));game.counts["Spelare 2"]=2;game.middle=10;showReadySecret()');
 p.get('#secret-yes').click();
 p.get('#spin').click();
 p.frame(300);
@@ -153,10 +153,10 @@ p = reload(p);
 assert.equal(p.run('wheelMode'), 'reward');
 assert.equal(p.frames.length, 1);
 p.frame(17);
-assert.equal(p.run('game.counts.Daniel'), 1);
-assert.equal(p.run('game.counts.Ylva'), 1);
+assert.equal(p.run('game.counts["Spelare 1"]'), 1);
+assert.equal(p.run('game.counts["Spelare 2"]'), 1);
 p = reload(p);
-assert.equal(p.run('game.counts.Daniel'), 1, 'Reward survives reload exactly once');
+assert.equal(p.run('game.counts["Spelare 1"]'), 1, 'Reward survives reload exactly once');
 
 p = started({ reducedMotion: false });
 p.storage.set('unrelated.key', 'keep');
@@ -187,7 +187,7 @@ p = reload(p);
 assert.equal(p.run('GameStorage.error'), null);
 assert.equal(bad.get('unrelated.key'), 'keep');
 const invalid = JSON.parse(p.storage.get(key));
-invalid.game.counts.Daniel = -1;
+invalid.game.counts["Spelare 1"] = -1;
 p.storage.set(key, JSON.stringify(invalid));
 p = reload(p);
 assert.equal(p.run('GameStorage.error'), 'invalid');

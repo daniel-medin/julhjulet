@@ -7,6 +7,7 @@ for (const file of ['events.js', 'game-state.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8'), sandbox);
 }
 vm.runInNewContext(`
+const testPlayers = Array.from({ length: 9 }, (_, i) => 'Spelare ' + (i + 1));
 function check(state) {
   assert.equal(new Set(state.players).size, state.players.length);
   assert(state.players.includes(state.current));
@@ -32,7 +33,7 @@ for (const category of categories) {
   assert.equal(new Set(category.events.map(event => event.text)).size, 30);
   for (const event of category.events) {
     for (const n of [2, 3, 9]) for (const amount of [0, 1, 2, 7]) for (const last of [false, true]) {
-      const state = createGame(defaultPlayers.slice(0, n));
+      const state = createGame(testPlayers.slice(0, n));
       initializePackages(state, 100);
       state.players.forEach((name, index) => { state.counts[name] = index % 2 ? amount : amount + 1; });
       state.middle = state.total - Object.values(state.counts).reduce((sum, value) => sum + value, 0);
@@ -177,7 +178,7 @@ const badSwap = availableEvents(balance, categories[2]).find(candidate => candid
 assert(badSwap, 'Red may exchange with a poorer neighbor');
 assert(!availableEvents(balance, categories[2]).some(candidate => candidate.event === categories[2].events[27]), 'Red must not exchange into a richer neighbor');
 for (const n of [2, 3, 9]) {
-  let simulated = createGame(defaultPlayers.slice(0, n));
+  let simulated = createGame(testPlayers.slice(0, n));
   initializePackages(simulated, n * 2);
   for (let turn = 0; turn < 120; turn++) {
     recordPlayedTurn(simulated);
@@ -196,7 +197,7 @@ for (const n of [2, 3, 9]) {
 assert.equal(fallbackEvents.length, 30);
 assert.equal(new Set(fallbackEvents.map(event => event.text)).size, 30);
 for (const n of [2, 9]) {
-  const fallbackState = createGame(defaultPlayers.slice(0, n));
+  const fallbackState = createGame(testPlayers.slice(0, n));
   initializePackages(fallbackState, 1);
   fallbackState.skips[fallbackState.players[1]] = 1;
   for (const current of fallbackState.players) {

@@ -65,6 +65,7 @@ assert.equal(p.run('game.initialized'),false);
 p.run("resetGameSession(['X','Y'],9)");
 assert.equal(p.storage.get(`julhjulet.room.${code}.session.v1`),roomSession,'Other rooms are untouched');
 p.get('#manage-settings').click();p.get('#confirm-reset').click();
+assert.equal(p.run('setupDraft.players.length'), 0, 'Reset opens the guide with an empty roster');
 assert.equal(p.storage.get(`julhjulet.room.${code}.session.v1`),roomSession,'Reset affects only current room');
 p=page({rooms:true,storage:p.storage,hash:'#room=XXXXXX'});
 assert.equal(p.run('RoomManager.code'),null);

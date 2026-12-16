@@ -2,7 +2,7 @@
 
 ## Upplägg
 
-Tio matcher med **100 vanliga spelsnurr per match**, de nio förvalda spelarna och **36 paket i mitten**. Varje match har ett eget slumpfrö, 20261201–20261210. Beslutsval är också reproducerbara. Spionuppdragen bedöms växelvis JA/NEJ av testspelaren.
+Tio matcher med **100 vanliga spelsnurr per match**, nio anonymiserade testspelare och **36 paket i mitten**. Varje match har ett eget slumpfrö, 20261201–20261210. Beslutsval är också reproducerbara. Spionuppdragen bedöms växelvis JA/NEJ av testspelaren.
 
 Testet kördes i **riktig lokal, headless Chromium**, genom sidans DOM, knappar och spelhanterare. Hjulet använder samma fysik i läget för minskad rörelse, så animationerna väntas inte ut i realtid. Spionernas lästid snabbas också förbi. Det är inte tio manuellt spelade familjematcher.
 
@@ -10,7 +10,7 @@ Testet kördes i **riktig lokal, headless Chromium**, genom sidans DOM, knappar 
 
 Antalen inkluderar eventuella tröstpriser. Fetstil visar matchens vinnare.
 
-| Match | Daniel | Ylva | Milla | Oto | Aoi | Inger | Kenth | Joel | Eri |
+| Match | Spelare 1 | Spelare 2 | Spelare 3 | Spelare 4 | Spelare 5 | Spelare 6 | Spelare 7 | Spelare 8 | Spelare 9 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | **10** | 4 | 0 | 2 | 1 | 3 | 5 | 4 | 7 |
 | 2 | 7 | 1 | 4 | 6 | **8** | 0 | 4 | 3 | 3 |

@@ -10,7 +10,7 @@ function clearPlayers(p) {
   while (list.children.length) list.children[0].children[2].children[2].click();
 }
 let p = page();
-p.run("initializePackages(game,12);game.counts.Daniel=3;game.middle=9;game.spinLimit=42;saveSession()");
+p.run("initializePackages(game,12);game.counts[game.current]=3;game.middle=9;game.spinLimit=42;saveSession()");
 const original = p.run('JSON.stringify(game)');
 p.get('#manage-settings').click();
 p.get('#new-game').click();
@@ -18,7 +18,7 @@ assert.equal(p.run('setupDraft.step'), 0);
 assert.equal(p.get('#play-screen').hidden, true);
 p.get('#setup-welcome-next').click();
 p.get('#setup-wheel-no').click();
-addPlayer(p, 'DANIEL');
+addPlayer(p, p.run('game.current').toUpperCase());
 assert.match(p.get('#setup-player-error').textContent, /unikt/, 'Duplicate names rejected');
 clearPlayers(p);
 addPlayer(p, 'Alva', 3);
