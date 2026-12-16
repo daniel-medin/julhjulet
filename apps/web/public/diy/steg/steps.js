@@ -191,7 +191,7 @@ export const chapters = [
         'Ladda ned Arduino-sketchen under Referenser. Lägg julhjulet_diy.ino i mappen julhjulet_diy och öppna filen i Arduino IDE.',
         'Sketchen öppnas i en flik med namnet julhjulet_diy.ino.', ['screen', 'Mapp och fil', 'julhjulet_diy/', '  julhjulet_diy.ino']],
       ['wifi', 'Ange ditt 2,4 GHz-Wi-Fi',
-        'Byt texten inom citattecknen vid WIFI_NAME och WIFI_PASSWORD till nätverkets namn och lösenord. Spara filen lokalt. Låt datorn ansluta till samma hemnätverk som ESP32:n ska använda.',
+        'Fyll i nätverkets namn och lösenord mellan citattecknen vid WIFI_NAME och WIFI_PASSWORD. För trådlösa uppdateringar kan du även ange ett separat, slumpmässigt lösenord på minst 16 tecken vid OTA_PASSWORD. Spara filen privat. Anslut datorn till samma hemnätverk som ESP32:n.',
         'Sketchen har rätt nätverksnamn och ditt lösenord finns bara i din lokala kopia.', ['screen', 'Wi-Fi i sketchen', 'WIFI_NAME = "Ditt nätverk"', 'WIFI_PASSWORD = "••••••"']],
       ['usbport', 'Anslut USB och välj kort och port',
         'Anslut ESP32:n direkt till datorn med en USB-C-datakabel. Välj ESP32C3 Dev Module och porten som dök upp när du anslöt kortet. Välj USB CDC On Boot → Enabled i Verktyg.',
@@ -228,12 +228,12 @@ export const chapters = [
       ['led-testa', 'Testa lysdioderna',
         'Anslut USB med den aktuella Arduino-sketchen uppladdad. Håll magneten framför givaren så att en vinkel går att läsa. Vrid sedan magneten eller hjulet och låt det stanna.',
         'Den gröna lyser när givaren läser vinkeln. Den gula blinkar tre gånger vid ett registrerat stopp.', ['screen', 'Testa återkopplingen', 'Grön lyser vid giltig vinkel', 'Gul blinkar tre gånger vid stopp']],
-      ['buzzer-knapp', 'Montera och förbered den röda buzzerknappen',
-        'Montera knappen i en liten låda där spelarna når den. Mät kabelvägen och lämna lite slack. Dra ur USB. Välj två ledare i fyrledarkabeln, till exempel brun för COM och vit för NO. Löd dem på brytaren, isolera lödningarna var för sig och förankra kabeln i lådan. Sätt korta Dupont-ändar med hanstift i andra änden om du vill kunna ansluta kabeln till kopplingsdäcket senare. Lämna ledarna oanslutna vid ESP32:n tills det finns stöd för Nästa i både Arduino-sketchen och webbspelet.',
+      ['buzzer-knapp', 'Montera och koppla den röda buzzerknappen',
+        'Montera knappen i en liten låda där spelarna når den. Mät kabelvägen och lämna lite slack. Dra ur USB. Löd brun ledare till COM och vit till NO på brytaren. Isolera lödningarna var för sig och förankra kabeln i lådan. Mät på den fria kabeländen innan du kopplar brun till GND och vit till GPIO 3. Korta Dupont-ändar med hanstift gör det lätt att ansluta fyrledarkabeln till kopplingsdäcket.',
         'Mät mellan brun och vit i pipläge. Multimetern piper bara medan knappen hålls nere.', ['screen', 'Buzzerknapp', 'Brun → COM', 'Vit → NO'], ['Monteringsmått för Big Dome hos Electrokit', 'https://www.electrokit.com/tryckknapp-arkad-100mm-big-dome-rod']],
-      ['buzzer-ljus', 'Förbered belysningen i buzzerknappen',
-        'Ta ur den medföljande 12 V-lampan och fäst en vanlig röd eller gul lysdiod inuti knappen. Använd de två återstående ledarna, till exempel gul till det långa benet och grön till det korta. Isolera anslutningarna var för sig. I den färdiga kopplingen går gul till en GPIO-utgång via ett eget 330 Ω-motstånd och grön till GND. Lämna båda ledarna oanslutna vid ESP32:n tills styrningen finns i koden.',
-        'Knappens två ledare och lysdiodens två ledare är märkta och hålls åtskilda.', ['screen', 'Buzzerbelysning', 'Gul → långt ben via 330 Ω', 'Grön → kort ben → GND']],
+      ['buzzer-ljus', 'Koppla belysningen i buzzerknappen',
+        'Dra ur USB. Ta ur den medföljande 12 V-lampan och fäst en vanlig röd eller gul lysdiod inuti knappen. Löd gul ledare till det långa benet och grön till det korta. Isolera anslutningarna var för sig. Koppla gul via ett eget 330 Ω-motstånd till GPIO 10 och grön till GND. Om jordraden är full kan brun och grön skarvas till samma Dupont-hanstift. Ladda upp den senaste sketchen och starta ett rum med fysiskt hjul.',
+        'När spelet väntar på att lämna över turen lyser knappen. Ett tryck släcker lampan och gör samma sak som Nästa i spelet.', ['screen', 'Buzzerbelysning', 'GPIO 10 → 330 Ω → gul', 'Grön → GND']],
     ]
   }
 ];

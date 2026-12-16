@@ -29,8 +29,8 @@
     } else if (!document.querySelector('#wrapped-screen').hidden) {
       document.querySelector('#wrapped-results').click();
     } else if (!document.querySelector('#setup-screen').hidden) {
-      if (setupDraft.step > 0) setupStep(setupDraft.step - 1);
-      else document.querySelector('#setup-cancel').click();
+      const panel = document.querySelector(`#setup-${setupPanels[setupDraft.step]}`);
+      (panel.querySelector('[id$="-back"]') ?? document.querySelector('#setup-cancel')).click();
     } else {
       saveSession();
       window.tizen?.application.getCurrentApplication().exit();

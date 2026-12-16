@@ -21,7 +21,11 @@ Välj **Skapa rum** på startskärmen för att gå direkt till spelguiden. Rumsk
 
 Rummen är **lokala i samma webbläsarprofil och på samma webbplatsadress**, med varsin sparning, spelguide och statistik. En kod ansluter inte andra enheter och är inget inloggningsskydd. Spara koden; om webbplatsens lagring rensas försvinner rummen. Nytt spel/Återställ påverkar bara det aktuella rummet. Rumsflödet och kodgenereringen finns i `rooms.js`.
 
-Efter välkomstskärmen ställer guiden frågan **Har ni ett fysiskt Julhjul?** Välj **Ja, anslut mitt hjul** för att ange ESP32:ns lokala adress i nästa steg. **Testa anslutning** visar fältet vid flärpen så att ni kan kontrollera kalibreringen. När spelet väntar på ett snurr gäller nästa stopp från det fysiska hjulet. Belöningssnurr lottar mellan de spelare som kan ge ett paket när det fysiska hjulet stannar. Adressen sparas i det aktuella rummet och går att ändra under **Inställningar**. [Bygg ett fysiskt Julhjul och programmera ESP32:n](https://daniel-medin.github.io/julhjulet/diy/)
+Efter välkomstskärmen väljer ni **Ja, anslut mitt hjul → Sök Julhjul i närheten**. Anslut till samma Wi-Fi som hjulet och tillåt lokal nätverksåtkomst om webbläsaren frågar. Sökningen testar `julhjulet.local/status` och den senaste hjuladress som svarat i den här webbläsaren. När hjulet svarar fylls adressen i. **Testa anslutning** visar vilket fält som står vid flärpen eller om givaren har problem med att läsa vinkeln.
+
+Namnet `julhjulet.local` kräver att ESP32:n kör [sketchen med mDNS](public/diy/julhjulet_diy/julhjulet_diy.ino) och att nätverket stöder mDNS. Om sökningen misslyckas kan ni ange IP-adressen från seriell monitor i Arduino IDE (115200 baud). Tryck på Reset på kortet för att visa adressen igen. [Bygg ett fysiskt Julhjul och programmera ESP32:n](https://daniel-medin.github.io/julhjulet/diy/)
+
+När spelet väntar på ett snurr gäller nästa stopp från det fysiska hjulet. Belöningssnurr lottar mellan de spelare som kan ge ett paket när det fysiska hjulet stannar. Varje rum sparar sin egen valda adress. Under **Inställningar** kan ni söka igen och välja **Spara hjulets adress**.
 
 Välj **Inställningar → Nytt spel** för att gå igenom välkomstskärmen, hjulvalet, spelarna i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. I spelarsteget skriver ni ett namn, väljer en av 16 avatarer och trycker på **Lägg till spelare**. Ändra sittordningen med upp- och nedpilarna vid varje spelare. Sammanfattningen visar avatarerna medurs runt bordet, med paket och rundor i mitten. Avatarerna syns även vid den aktuella spelaren och i turordningen under spelet. [Critters av DiceBear, CC0 1.0](https://www.dicebear.com/styles/critters/)
 
@@ -99,6 +103,12 @@ Vid manuella ändringar följer paketantalet personen. En ny spelare börjar med
 
 Det finns platsbyteshändelser i gult och grönt där den som snurrar byter med höger granne, vänster granne eller en namngiven annan spelare och **lämnar paketen på platserna**. När händelsen bekräftas byter appen både personernas platser i turordningen och deras paketantal. Den person som stod näst på tur före platsbytet behåller nästa tur, även när befintliga turstraff redan påverkat den förhandsvisade nästa spelaren. Därefter fortsätter spelet enligt den nya sittordningen.
 
+## Uppdatera det fysiska hjulet via Wi-Fi
+
+1. Använd ESP32-stödet 3.3.13 med **ESP32C3 Dev Module**, **USB CDC On Boot → Enabled** och standardlayouten med två programplatser för OTA. Gör första uppladdningen via USB. Fyll i `WIFI_NAME`, `WIFI_PASSWORD` och ett separat slumpmässigt `OTA_PASSWORD` på minst 16 tecken i en privat kopia av [sketchen](public/diy/julhjulet_diy/julhjulet_diy.ino). Håll kopian och dess byggfiler utanför repot.
+2. Vid nästa uppdatering lämnar du alla tre värdena tomma i sketchen. Kortet återanvänder sparat Wi-Fi och lösenordets SHA-256-hash. Behåll din kalibrering i `FIELD_ONE_CENTER` och `REVERSE`. Välj nätverksporten **julhjulet** i Arduino IDE, ladda upp och ange OTA-lösenordet när IDE:n frågar. Använd ett betrott hemnätverk och låt kortet ha ström under hela uppdateringen.
+3. Kontrollera efter omstart att **Sök Julhjul i närheten** hittar hjulet. Om nätverksporten saknas eller lösenordet behöver bytas kan du alltid ladda upp via USB igen med ett nytt lösenord. Ett tomt lösenordsfält behåller det sparade lösenordet. På ett kort utan sparat lösenord är OTA avstängt.
+
 ## Teknik och kontroller
 
 `events.js` innehåller händelser och deras regler. `game-state.js` räknar paket och sittordning. `storage.js` läser, validerar och sparar sessionen i localStorage. `game.js` sköter spelgränssnittet och återställer sessionens läge. `wheel.js` ritar hjulet och beräknar fysiken. All ljudhantering finns i `audio.js`.
@@ -165,7 +175,7 @@ Lika resultat delar utmärkelsen. Utmärkelser utan någon registrerad händelse
 
 `node tests/remote.cjs` skickar pil- och mellanslagstryck i Chromium och går igenom spelguiden, hjulknappen, spelarval, mobilmenyn, dialoger och Wrapped.
 
-`node tests/physical-wheel.cjs` kör ett rum i Chromium mot en simulerad ESP32 och kontrollerar anslutning, avläst fält, snurrräknare, återanslutning och att ett separat rum kan välja webbhjulet.
+`node tests/physical-wheel.cjs` kör ett rum i Chromium mot en simulerad ESP32 och kontrollerar sökning via lokalt namn och sparad adress, manuell anslutning, sensorfel, avläst fält, snurrräknare, återanslutning och att ett separat rum kan välja webbhjulet.
 
 `node tests/browser-matches.cjs` spelar tio matcher à 100 vanliga snurr i riktig lokal Chromium, med nio spelare och 36 paket. Minskad rörelse ger samma fysik utan realtidsanimationerna; spionernas lästid snabbas förbi och testspelaren bekräftar slutöppningen. Paketens totalsumma och giltiga tillstånd kontrolleras genom matcherna. Rådata sparas i `rapporter/testmatcher-2026-12-01.json`; den läsbara rapporten finns i [rapporter/testmatcher-2026-12-01.md](rapporter/testmatcher-2026-12-01.md). Testet kan inte kontrollera fysisk uppackning. `node tests/final-opening.test.cjs` kontrollerar slutsteget, bekräftelse, refresh, fortsättning och äldre sparningar. Rapporter och testverktyg följer inte med till GitHub Pages.
 

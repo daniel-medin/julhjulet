@@ -78,7 +78,7 @@
             <ul>
               <li><strong>Valfritt · 1 grön och 1 gul lysdiod</strong><span>Den gröna visar att givaren läser av magneten. Den gula blinkar tre gånger vid ett registrerat stopp. Använd vanliga lysdioder med två ben och extra kopplingskablar om de ska sitta på framsidan.</span><a href="https://www.electrokit.com/lysdioder-5mm-ca-18-st-rod-gron-gul">Exempel på lysdiodsortiment hos Electrokit ↗</a><a href="steg/#valfria-tillbehor">Koppla lysdioderna →</a></li>
               <li><strong>Valfritt · motstånd på 330 Ω</strong><span>Ta ett per extra lysdiod du monterar. Det blir två för den gröna och gula och ett tredje om du sätter en egen lysdiod i buzzerknappen. Välj 330 Ω i listan på produktsidan.</span><a href="https://invize.se/produkt/motstand-025w-1/">Motstånd 0,25 W hos Invize ↗</a></li>
-              <li><strong>Valfritt · stor röd buzzerknapp</strong><span>En återfjädrande arkadknapp med normalt öppen kontakt. Big Dome har en utbytbar 12 V-lampa. Ta en vanlig röd eller gul lysdiod om du vill förbereda belysning från ESP32:n. Spelstödet för knappen behöver fortfarande byggas.</span><a href="https://www.electrokit.com/tryckknapp-arkad-100mm-big-dome-rod">Röd Big Dome, 100 mm, hos Electrokit ↗</a><a href="steg/#buzzer-knapp">Förbered knappen →</a></li>
+              <li><strong>Valfritt · stor röd buzzerknapp</strong><span>En återfjädrande arkadknapp med normalt öppen kontakt. Byt Big Domes 12 V-lampa mot en vanlig röd eller gul lysdiod för att styra belysningen från ESP32:n.</span><a href="https://www.electrokit.com/tryckknapp-arkad-100mm-big-dome-rod">Röd Big Dome, 100 mm, hos Electrokit ↗</a><a href="steg/#buzzer-knapp">Koppla knappen →</a></li>
               <li><strong>Valfritt · fyrledarkabel till buzzerknappen</strong><span>Två ledare till brytaren och två till den valfria lysdioden. Mät från hjulet till platsen där knappen ska stå. För lödning och skarvning behövs lödkolv, krympslang och upp till fyra korta Dupont-kablar med hanstift till kopplingsdäcket.</span><a href="https://www.electrokit.com/datakabel-oskarmad-4x-0.25mmgra">LAPP 4 × 0,25 mm² på metervara hos Electrokit ↗</a></li>
             </ul>
           </div>
@@ -169,13 +169,17 @@
           <li><strong>Kalibrera fält 1.</strong> Ställ mitten av fält 1 vid flärpen och kopiera värdet <code>raw</code> till <code>FIELD_ONE_CENTER</code> i sketchen. Ladda upp igen. Vrid tills fält 2 kommer under flärpen. Visar <code>field</code> 12, byt värdet för <code>REVERSE</code> och ladda upp på nytt.</li>
           <li><strong>Testa flera stopp.</strong> Snurra för hand. När hjulet stått stilla en kort stund ska <code>spin</code> öka med ett och <code>landedField</code> matcha fältet vid flärpen. Ladda om testsidan för att hämta senaste värdet. Visar sidan ett sensorfel, kontrollera kablarna och justera magnetens centrering och avstånd.</li>
         </ol>
-        <p><strong>Valfritt.</strong> Den gröna och gula lysdioden kan ge återkoppling vid hjulet. Du kan också förbereda en stor röd buzzerknapp för framtida spelstöd. <a href="steg/#valfria-tillbehor">Se stegen för valfria tillbehör →</a></p>
+        <p><strong>Valfritt.</strong> Den gröna och gula lysdioden kan ge återkoppling vid hjulet. Den röda buzzerknappen lyser när det är dags att trycka Nästa. <a href="steg/#valfria-tillbehor">Se stegen för valfria tillbehör →</a></p>
       </section>
 
       <section class="after-test" aria-labelledby="spel-rubrik">
         <h2 id="spel-rubrik">Koppla det till spelet</h2>
-        <p>Skapa ett rum i webbspelet och tryck <strong>OK, nu kör vi!</strong>. På frågan om ni har ett fysiskt Julhjul väljer ni <strong>Ja, anslut mitt hjul</strong>. Ange ESP32:ns lokala adress från seriella monitorn och testa att spelet visar rätt fält. Ge Chrome åtkomst till det lokala nätverket om webbläsaren frågar. När spelet väntar på ett snurr kör det uppdraget för fältet som ESP32:n rapporterar. Du kan ändra adressen under Inställningar om hjulet får en ny IP-adress.</p>
+        <p>Skapa ett rum i webbspelet och tryck <strong>OK, nu kör vi!</strong>. Välj <strong>Ja, anslut mitt hjul</strong> och sedan <strong>Sök Julhjul i närheten</strong>. Ge Chrome åtkomst till det lokala nätverket om webbläsaren frågar. Kontrollera att spelet visar samma fält som står vid flärpen.</p>
+        <p>Sketchen ger hjulet namnet <code>julhjulet.local</code>. Om sökningen misslyckas kan du ange IP-adressen från seriell monitor och välja <strong>Testa anslutning</strong>. Webbläsaren kommer ihåg den senaste adressen som svarade. Du kan söka igen under <strong>Inställningar</strong>.</p>
         <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Så fungerar lokal nätverksåtkomst i Chrome ↗</a>
+        <h2>Uppdatera hjulet via Wi-Fi</h2>
+        <p>För att aktivera trådlösa uppdateringar fyller du i <code>OTA_PASSWORD</code> i din privata kopia före USB-uppladdningen. Välj ett unikt, slumpmässigt lösenord på minst 16 tecken och spara det i en lösenordshanterare. Utan ett sparat lösenord är funktionen avstängd.</p>
+        <p>Nästa gång kan du lämna <code>WIFI_NAME</code>, <code>WIFI_PASSWORD</code> och <code>OTA_PASSWORD</code> tomma. Kortet minns inställningarna. Behåll dina kalibreringsvärden. Välj nätverksporten <strong>julhjulet</strong> i Arduino IDE, klicka på <strong>Ladda upp</strong> och ange uppdateringslösenordet. Använd ditt eget hemnätverk och låt strömmen vara på tills hjulet har startat om.</p>
       </section>
     </div>
   </main>

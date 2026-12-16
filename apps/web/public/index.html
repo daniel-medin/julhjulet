@@ -143,10 +143,12 @@
         </div>
         <div id="setup-physical" class="physical-setup" hidden>
           <form id="setup-physical-form" class="physical-connection">
-            <label for="setup-physical-address">Hjulets lokala adress</label>
-            <input id="setup-physical-address" type="text" placeholder="192.168.1.42" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required data-remote-start aria-describedby="setup-physical-help setup-physical-feedback">
-            <p id="setup-physical-help" class="field-help">Adressen skrivs ut i Arduino IDE:s seriella monitor. Ställ gärna fält 1 vid flärpen och testa att spelet visar samma fält.</p>
+            <button type="button" class="wheel-search primary-action" id="setup-physical-search" data-remote-start>Sök Julhjul i närheten</button>
+            <p id="setup-physical-help" class="field-help">Anslut till samma Wi-Fi som hjulet. Tillåt åtkomst till det lokala nätverket om webbläsaren frågar.</p>
             <p id="setup-physical-feedback" class="field-help" role="status"></p>
+            <label for="setup-physical-address">Hjulets lokala adress</label>
+            <input id="setup-physical-address" type="text" placeholder="Fylls i vid sökning" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="setup-physical-manual setup-physical-feedback">
+            <p id="setup-physical-manual" class="field-help">Du kan också ange IP-adressen från seriell monitor i Arduino IDE (115200 baud).</p>
             <div class="screen-actions">
               <button id="setup-physical-back" type="button">Tillbaka</button>
               <button id="setup-physical-test" type="button">Testa anslutning</button>
@@ -273,9 +275,10 @@
           <p>Belöningssnurr och manuella överhoppningar räknas inte. Vid gränsen bedöms kvarvarande hemliga uppdrag och sedan avslutas spelet.</p>
         </form>
         <form id="physical-settings" class="physical-connection" hidden>
+          <button type="button" class="wheel-search secondary-action" id="physical-settings-search">Sök Julhjul i närheten</button>
+          <p id="physical-settings-feedback" class="field-help" role="status"></p>
           <label for="physical-settings-address">Det fysiska hjulets adress</label>
           <input id="physical-settings-address" type="text" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="physical-settings-feedback">
-          <p id="physical-settings-feedback" class="field-help" role="status"></p>
           <button type="submit">Spara hjulets adress</button>
         </form>
         <div class="settings-game-actions"><button id="new-game" type="button">Nytt spel</button><button id="reset-game" type="button" class="secondary-action">Återställ spelet</button></div>

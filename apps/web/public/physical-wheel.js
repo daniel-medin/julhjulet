@@ -25,12 +25,18 @@ function readPhysicalWheelInput(input, feedback) {
   }
 }
 
-async function readPhysicalWheel(address) {
+const wheelDiscoveryAddress = 'http://julhjulet.local/status';
+const wheelAddressKey = 'julhjulet.lastWheel';
+const wheelSensorMessage = 'Hjulet svarar, men givaren kan inte läsa vinkeln. Kontrollera magnetens läge och kablarna till AS5600.';
+
+async function readPhysicalWheel(address, timeout = 2500) {
   const response = await fetch(address, { cache: 'no-store', credentials: 'omit', redirect: 'error',
-    signal: AbortSignal.timeout(2500) });
-  if (!response.ok) throw new Error('Hjulet kunde inte läsa av magneten.');
+    signal: AbortSignal.timeout(timeout) });
   const status = await response.json();
-  if (!status || !Number.isSafeInteger(status.spin) || status.spin < 0
+  if (response.status === 503 && status?.error === 'Check the AS5600 wiring and magnet position') {
+    return { sensorError: true };
+  }
+  if (!response.ok || !status || !Number.isSafeInteger(status.spin) || status.spin < 0
     || typeof status.moving !== 'boolean'
     || !Number.isInteger(status.field) || status.field < 1 || status.field > 12
     || !Number.isInteger(status.landedField) || status.landedField < (status.spin ? 1 : 0)
@@ -38,7 +44,74 @@ async function readPhysicalWheel(address) {
   return status;
 }
 
+function rememberWheel(address) {
+  try { localStorage.setItem(wheelAddressKey, address); } catch { /* Sökning fungerar även utan lagring. */ }
+}
+
+async function findPhysicalWheel() {
+  const addresses = new Set([wheelDiscoveryAddress]);
+  try {
+    const saved = localStorage.getItem(wheelAddressKey);
+    if (validPhysicalWheelEndpoint(saved) && new URL(saved).origin.length <= 160) addresses.add(saved);
+  } catch { /* Webbläsaren kan blockera lagring. */ }
+  return Promise.any([...addresses].map(async address => ({
+    address, status: await readPhysicalWheel(address, 8000),
+  })));
+}
+
+function bindWheelConnection(prefix) {
+  const input = document.querySelector(`#${prefix}-address`);
+  const feedback = document.querySelector(`#${prefix}-feedback`);
+  const search = document.querySelector(`#${prefix}-search`);
+  const test = document.querySelector(`#${prefix}-test`);
+  let request = 0;
+
+  function reset() {
+    request++;
+    feedback.textContent = '';
+    search.disabled = false;
+    if (test) test.disabled = false;
+  }
+
+  async function check(discover) {
+    const manual = discover ? null : readPhysicalWheelInput(input, feedback);
+    if (!discover && !manual) return;
+    const id = ++request;
+    search.disabled = true;
+    if (test) test.disabled = true;
+    feedback.textContent = discover ? 'Söker efter Julhjulet på nätverket …' : 'Testar anslutningen …';
+    let result;
+    try {
+      result = discover ? await findPhysicalWheel() : { address: manual, status: await readPhysicalWheel(manual, 8000) };
+    } catch { /* Visa råd för det aktuella steget nedan. */ }
+    if (id !== request) return;
+    reset();
+    if (!result) {
+      feedback.textContent = discover
+        ? 'Hittade inget Julhjul. Kontrollera Wi-Fi och tillåt lokal nätverksåtkomst. Du kan också ange IP-adressen manuellt.'
+        : 'Hjulet svarade inte. Kontrollera adressen och Wi-Fi, och tillåt lokal nätverksåtkomst om webbläsaren frågar.';
+      return;
+    }
+    const { address, status } = result;
+    rememberWheel(address);
+    if (discover) {
+      const url = new URL(address);
+      input.value = url.protocol === 'http:' ? url.host : url.origin;
+      input.dispatchEvent(new Event('input'));
+    }
+    feedback.textContent = status.sensorError ? wheelSensorMessage
+      : status.moving ? 'Hjulet snurrar. Testa igen när det har stannat.'
+        : `Julhjulet hittat! Fält ${status.field} står vid flärpen.`;
+  }
+
+  search.addEventListener('click', () => check(true));
+  test?.addEventListener('click', () => check(false));
+  input.addEventListener('input', reset);
+  return reset;
+}
+
 let physicalWheelPoll = null;
+let physicalBuzzerPoll = null;
 let physicalWheelMoving = false;
 const physicalWheelStatus = document.querySelector('#physical-wheel-status');
 
@@ -86,10 +159,15 @@ async function pollPhysicalWheel(poll) {
     try { status = await readPhysicalWheel(poll.address); } catch { disconnected = true; }
   }
   if (poll !== physicalWheelPoll) return;
-  if (!status || !physicalWheelCanAccept()) {
+  if (status && !poll.remembered) {
+    rememberWheel(poll.address);
+    poll.remembered = true;
+  }
+  if (!status || status.sensorError || !physicalWheelCanAccept()) {
     poll.baseline = null;
     physicalWheelMoving = false;
-    physicalWheelNotice(disconnected ? 'Ingen kontakt med hjulet. Kontrollera Wi-Fi eller adressen under Inställningar.'
+    physicalWheelNotice(status?.sensorError ? wheelSensorMessage
+      : disconnected ? 'Ingen kontakt med hjulet. Kontrollera Wi-Fi eller adressen under Inställningar.'
       : 'Väntar på att spelet ska fortsätta …');
   } else {
     physicalWheelMoving = status.moving;
@@ -106,10 +184,68 @@ async function pollPhysicalWheel(poll) {
         : 'Snurra det fysiska Julhjulet!');
   }
   updateSkipButton();
-  poll.timer = setTimeout(() => pollPhysicalWheel(poll), disconnected ? 1200 : 300);
+  poll.timer = setTimeout(() => pollPhysicalWheel(poll), disconnected || status?.sensorError ? 1200 : 300);
 }
 
 function focusSpinControl() {
   if (physicalWheelAddress) syncPhysicalWheel();
   (physicalWheelAddress ? physicalWheelStatus : spin).focus({ preventScroll: true });
+}
+
+function physicalBuzzerAddress() {
+  if (!physicalWheelAddress || !game.initialized || game.finished || setupDraft || next.disabled
+    || document.querySelector('#play-screen').hidden) return null;
+  if (pendingEvent ? !pendingEvent.done || pendingEvent.waiting : !turnCompleted) return null;
+  return new URL('buzzer', physicalWheelAddress).href;
+}
+
+function requestPhysicalBuzzer(address, turn, ready) {
+  const url = new URL(address);
+  url.searchParams.set('turn', turn);
+  url.searchParams.set('ready', ready ? '1' : '0');
+  return fetch(url, { method: 'POST', credentials: 'omit', redirect: 'error',
+    signal: AbortSignal.timeout(1500) });
+}
+
+function releasePhysicalBuzzer(poll) {
+  const turn = poll.turn;
+  poll.turn = null;
+  if (turn) requestPhysicalBuzzer(poll.address, turn, false).catch(() => {});
+}
+
+function syncPhysicalBuzzer() {
+  const address = physicalBuzzerAddress();
+  if ((physicalBuzzerPoll?.address ?? null) === address) return;
+  if (physicalBuzzerPoll) {
+    clearTimeout(physicalBuzzerPoll.timer);
+    releasePhysicalBuzzer(physicalBuzzerPoll);
+  }
+  physicalBuzzerPoll = address ? { address, turn: null, timer: null } : null;
+  if (physicalBuzzerPoll) pollPhysicalBuzzer(physicalBuzzerPoll);
+}
+
+function physicalBuzzerCanAccept(poll) {
+  return physicalBuzzerAddress() === poll.address && !document.hidden && !document.querySelector('dialog[open]');
+}
+
+async function pollPhysicalBuzzer(poll) {
+  let interval = 300;
+  if (physicalBuzzerCanAccept(poll)) {
+    poll.turn ??= Array.from(crypto.getRandomValues(new Uint32Array(2)),
+      value => value.toString(16).padStart(8, '0')).join('');
+    let pressed = false;
+    try {
+      const response = await requestPhysicalBuzzer(poll.address, poll.turn, true);
+      if (response.status === 404) return; // Äldre firmware stöder endast hjulet.
+      if (response.ok) pressed = (await response.json())?.pressed === true;
+      else interval = 1200;
+    } catch { interval = 1200; }
+    if (poll !== physicalBuzzerPoll) return;
+    if (pressed && physicalBuzzerCanAccept(poll)) {
+      next.click();
+      return;
+    }
+  }
+  if (!physicalBuzzerCanAccept(poll)) releasePhysicalBuzzer(poll);
+  poll.timer = setTimeout(() => pollPhysicalBuzzer(poll), interval);
 }

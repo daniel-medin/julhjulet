@@ -306,6 +306,7 @@ function renderSetupSummary() {
 }
 
 function renderSetup() {
+  resetSetupWheelConnection();
   document.querySelector('#wrapped-screen').hidden = true;
   document.querySelector('#play-screen').hidden = true;
   document.querySelector('#end-screen').hidden = true;
@@ -324,7 +325,6 @@ function renderSetup() {
   intro.hidden = !intro.textContent;
   if (setupDraft.step === setupPhysicalStep) {
     document.querySelector('#setup-physical-address').value = setupDraft.physicalWheelInput ?? setupDraft.physicalWheelAddress ?? '';
-    document.querySelector('#setup-physical-feedback').textContent = '';
   }
   if (setupDraft.step === 1) renderSetupPlayers();
   const countControl = setupDraft.step === 2 ? packageCount : setupDraft.step === 3 ? roundCount : null;
@@ -370,33 +370,11 @@ document.querySelector('#setup-wheel-no').addEventListener('click', () => {
 });
 const setupPhysicalAddress = document.querySelector('#setup-physical-address');
 const setupPhysicalFeedback = document.querySelector('#setup-physical-feedback');
+const resetSetupWheelConnection = bindWheelConnection('setup-physical');
 document.querySelector('#setup-physical-back').addEventListener('click', () => setupStep(setupWheelChoiceStep));
 setupPhysicalAddress.addEventListener('input', () => {
-  setupPhysicalFeedback.textContent = '';
   setupDraft.physicalWheelInput = setupPhysicalAddress.value;
   saveSession();
-});
-document.querySelector('#setup-physical-test').addEventListener('click', async event => {
-  const value = setupPhysicalAddress.value;
-  const draft = setupDraft;
-  const button = event.currentTarget;
-  const address = readPhysicalWheelInput(setupPhysicalAddress, setupPhysicalFeedback);
-  if (!address) return;
-  button.disabled = true;
-  setupPhysicalFeedback.textContent = 'Testar anslutningen …';
-  let message;
-  try {
-    const status = await readPhysicalWheel(address);
-    message = status.moving ? 'Hjulet svarar och snurrar. Testa igen när det har stannat.'
-      : `Hjulet svarar. Fält ${status.field} står vid flärpen.`;
-  } catch {
-    message = 'Hjulet svarade inte. Kontrollera adressen och Wi-Fi, och tillåt lokal nätverksåtkomst om webbläsaren frågar.';
-  } finally {
-    button.disabled = false;
-  }
-  if (setupDraft === draft && setupDraft?.step === setupPhysicalStep && setupPhysicalAddress.value === value) {
-    setupPhysicalFeedback.textContent = message;
-  }
 });
 document.querySelector('#setup-physical-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -461,6 +439,7 @@ document.querySelector('#setup-start').addEventListener('click', () => {
   AudioManager.play('spinReady', { strength: 0.6 });
 });
 document.querySelector('#setup-cancel').addEventListener('click', () => {
+  resetSetupWheelConnection();
   setupDraft = null;
   if (game.finished) showGameResults();
   else showPlayScreen();

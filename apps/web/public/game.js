@@ -685,6 +685,7 @@ function saveSession() {
   if (RoomManager.enabled && !RoomManager.code) return;
   if (restoringSession) return;
   syncPhysicalWheel();
+  syncPhysicalBuzzer();
   GameStorage.save({
     version: 1, game, pendingEvent, lastEvent, nextStart, nextName, turnCompleted, wheelMode, resumePending, physicalWheelAddress,
     readingSecret: secretToReveal?.owner ?? null,
@@ -782,6 +783,9 @@ function rewardWheelFields(reward) {
   return reward.donors.map((name, index) => ({ id: 'reward', name, color: colors[index % colors.length] }));
 }
 
+const resetSettingsWheelConnection = bindWheelConnection('physical-settings');
+settingsDialog.addEventListener('close', resetSettingsWheelConnection);
+
 function openSettings() {
   document.querySelector('#settings-room').hidden = !RoomManager.code;
   document.querySelector('#settings-room').textContent = `Rumskod: ${RoomManager.code} · sparas i den här webbläsaren.`;
@@ -790,7 +794,7 @@ function openSettings() {
   document.querySelector('#spin-limit').setCustomValidity('');
   document.querySelector('#physical-settings').hidden = !physicalWheelAddress;
   document.querySelector('#physical-settings-address').value = physicalWheelAddress ?? '';
-  document.querySelector('#physical-settings-feedback').textContent = '';
+  resetSettingsWheelConnection();
   settingsDialog.showModal();
   AudioManager.play('modalOpen');
   document.querySelector('#new-game').disabled = Boolean(getWheelSnapshot().motion);

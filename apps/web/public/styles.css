@@ -178,6 +178,7 @@ h1 {
   border-radius: 12px;
 }
 #physical-wheel-status { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); }
+#physical-wheel-status:focus { outline: none; }
 
 #spin:disabled {
   --button-face: radial-gradient(ellipse at 34% 20%, #bf5348, #8b2725 55%, #541515);
@@ -648,7 +649,12 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 .physical-setup a { color: #e7c982; }
 .physical-connection { margin-block: 1rem; }
 .physical-connection label { display: block; margin-bottom: .35rem; }
-.physical-connection input { width: 100%; }
+.physical-connection input { width: 100%; font-size: 20px; }
+.physical-connection .wheel-search { width: 100%; margin-bottom: .6rem; }
+.physical-connection .wheel-search + p { margin-top: 0; }
+.physical-connection [role="status"] { color: #fff3d4; font-weight: bold; }
+.physical-connection button:disabled { opacity: .6; cursor: wait; }
+#physical-settings input { margin-bottom: .75rem; }
 .physical-connection .field-help:empty { display: none; }
 .setup-screen .physical-connection .screen-actions { justify-content: flex-start; }
 .experience-screen #setup-player-name { width: min(100%, 360px); font-size: 24px; }

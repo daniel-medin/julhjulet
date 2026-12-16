@@ -4,6 +4,8 @@ Tizen-appen paketerar [webbversionen](../web/README.md) och kör spelet lokalt p
 
 Använd fjärrkontrollens pilar och OK. Fokusmarkeringen är på som standard i TV-appen. **Tillbaka** stänger en vanlig dialog, går till föregående steg i spelguiden och går från Wrapped till resultatet. Utanför dialoger och guiden sparar **Tillbaka** och stänger appen.
 
+Välj **Ja, anslut mitt hjul → Sök Julhjul i närheten** på samma nätverk som hjulet. Om TV:n inte hittar `julhjulet.local` kan du ange hjulets lokala IP-adress och välja **Testa anslutning**. TV:n minns adressen separat från webbläsaren på datorn.
+
 ## Bygg och installera i utvecklarläge
 
 Kör från repots rot. Bygget använder Pythons standardbibliotek och skriver ett osignerat paket i `apps/tizen/dist/`.
@@ -17,7 +19,7 @@ Använd den lokala Apps2Samsung-installationen och TV-certifikatet från [Medins
 ```powershell
 $cli = 'C:\sökväg\till\apps2samsung-cli.exe'
 $tvIp = 'TV:ns IP-adress'
-$wgt = (Resolve-Path 'apps/tizen/dist/Julhjulet-0.1.5.wgt').Path
+$wgt = (Resolve-Path 'apps/tizen/dist/Julhjulet-0.1.6.wgt').Path
 & $cli install $wgt --tv $tvIp --launch
 ```
 

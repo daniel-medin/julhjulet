@@ -24,6 +24,8 @@ def main():
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as package:
         for file in sorted(WEB.rglob("*")):
             relative = file.relative_to(WEB)
+            if relative.is_relative_to("diy/julhjulet_diy/build"):
+                continue
             if file.is_file() and not any(part.startswith(".") for part in relative.parts):
                 if relative.as_posix() != "index.html":
                     package.write(file, relative.as_posix())
