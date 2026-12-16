@@ -80,7 +80,7 @@ int fieldAt(int angle) {
 
 bool allowGameOrigin() {
   const String origin = server.header("Origin");
-  if (origin.isEmpty()) return true;  // Direktbesök på /status från samma nätverk.
+  if (origin.isEmpty()) return true;  // Direktbesök och TV-appen på samma nätverk.
   if (origin != GAME_ORIGIN && origin != "http://localhost" && origin != "http://127.0.0.1"
       && !origin.startsWith("http://localhost:") && !origin.startsWith("http://127.0.0.1:")) return false;
   server.sendHeader("Access-Control-Allow-Origin", origin);
@@ -107,7 +107,8 @@ void sendStatus() {
 }
 
 void sendBuzzer() {
-  if (!server.header("Origin").length() || !allowGameOrigin()) {
+  // Tizen skickar ingen Origin. Kräv då TV-appens anpassade HTTP-huvud.
+  if (!allowGameOrigin() || (server.header("Origin").isEmpty() && server.header("X-Julhjulet-TV") != "1")) {
     server.send(403);
     return;
   }
@@ -194,8 +195,8 @@ void setup() {
   pinMode(BUZZER_LED, OUTPUT);
   digitalWrite(BUZZER_LED, LOW);
   Wire.begin(4, 5);
-  const char* headers[] = {"Origin"};
-  server.collectHeaders(headers, 1);
+  const char* headers[] = {"Origin", "X-Julhjulet-TV"};
+  server.collectHeaders(headers, 2);
   server.on("/status", HTTP_GET, sendStatus);
   server.on("/buzzer", HTTP_POST, sendBuzzer);
   const auto allowLocalRequest = []() {

@@ -19,6 +19,7 @@ async function main() {
     const url = new URL(request.url, 'http://localhost');
     if (url.pathname === '/buzzer') {
       assert.equal(request.method, 'POST');
+      assert.equal(request.headers['x-julhjulet-tv'], undefined);
       const { turn, ready } = Object.fromEntries(url.searchParams);
       assert.match(turn, /^[0-9a-f]{16}$/);
       assert.match(ready, /^[01]$/);
@@ -42,6 +43,17 @@ async function main() {
   try {
     await runInBrowser(async ({ evaluate, page }) => {
       const address = `127.0.0.1:${wheelServer.address().port}`;
+      assert.equal(await evaluate(`(async () => {
+        const original = window.fetch;
+        try {
+          document.documentElement.dataset.tv = 'tizen';
+          window.fetch = (url, options) => options.headers['X-Julhjulet-TV'];
+          return await requestPhysicalBuzzer('http://julhjulet.local/buzzer', '0000000000000000', false);
+        } finally {
+          window.fetch = original;
+          delete document.documentElement.dataset.tv;
+        }
+      })()`), '1');
       await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
       await evaluate("document.querySelector('#create-room').click()");
       await waitFor(evaluate, "typeof setupDraft !== 'undefined' && setupDraft?.step === 0");

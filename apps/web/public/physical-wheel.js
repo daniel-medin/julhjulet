@@ -204,6 +204,7 @@ function requestPhysicalBuzzer(address, turn, ready) {
   url.searchParams.set('turn', turn);
   url.searchParams.set('ready', ready ? '1' : '0');
   return fetch(url, { method: 'POST', credentials: 'omit', redirect: 'error',
+    headers: document.documentElement.dataset.tv === 'tizen' ? { 'X-Julhjulet-TV': '1' } : {},
     signal: AbortSignal.timeout(1500) });
 }
 
