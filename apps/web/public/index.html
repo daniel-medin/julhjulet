@@ -13,6 +13,7 @@
     <script src="storage.js" defer></script>
     <script src="rooms.js" defer></script>
     <script src="physical-wheel.js" defer></script>
+    <script src="wheel-calibration.js" defer></script>
     <script src="audio.js" defer></script>
     <script src="turn-lines.js" defer></script>
     <script src="turn-headings.js" defer></script>
@@ -33,6 +34,10 @@
         <h1 class="game-title"><img src="julhjulet-logo.webp" alt="Julhjulet" width="576" height="192"></h1>
         <div class="room-header-actions">
           <strong id="active-room-code" hidden></strong>
+          <div class="physical-game-counts" hidden>
+            <span id="physical-package-count"></span>
+            <span id="physical-spin-count"></span>
+          </div>
           <button id="header-menu-toggle" type="button" aria-label="Spelmeny" aria-controls="game-header-menu" aria-expanded="false"><span aria-hidden="true">☰</span></button>
           <div id="game-header-menu">
             <div class="header-actions">
@@ -86,18 +91,21 @@
         <div class="wheel" id="wheel-stage">
           <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
           <span class="pointer" aria-hidden="true"></span>
+          <p id="physical-wheel-status" role="status" tabindex="-1" hidden></p>
           <button id="spin" class="wheel-action" type="button" aria-label="Snurra julhjulet" data-remote-start>
             <span class="spin-label">Snurra</span>
             <span class="spin-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></span>
           </button>
           <button id="next" class="wheel-action" type="button" data-remote-start disabled>Nästa</button>
-          <p id="physical-wheel-status" role="status" tabindex="-1" hidden></p>
+          <p id="physical-buzzer-status" role="status" tabindex="-1" hidden></p>
         </div>
         <div class="game-task">
+        <p id="physical-spin-prompt" role="status" tabindex="-1" hidden>Snurra Julhjulet</p>
         <p id="spin-comment"></p>
         <div class="event-card" id="event-card" data-category="neutral" aria-live="polite">
           <span class="mission-santa"><img src="santa-sleigh.webp" width="900" height="300" alt="Tomten"></span>
           <div class="event-dialogue">
+            <p class="mission-player"><img class="player-avatar" id="mission-player-avatar" alt=""><span id="mission-player-name"></span></p>
             <p id="category">Dags för julklappsspel</p>
             <div class="event-copy">
               <p id="result" role="status">Klicka på Snurra för att ange antalet paket och börja.</p>
@@ -149,6 +157,9 @@
             <label for="setup-physical-address">Hjulets lokala adress</label>
             <input id="setup-physical-address" type="text" placeholder="Fylls i vid sökning" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="setup-physical-manual setup-physical-feedback">
             <p id="setup-physical-manual" class="field-help">Du kan också ange IP-adressen från seriell monitor i Arduino IDE (115200 baud).</p>
+            <button type="button" class="wheel-calibrate" id="setup-physical-calibrate">Kalibrera hjulet</button>
+            <p class="field-help">Om fältet som visas redan stämmer kan ni fortsätta direkt.</p>
+            <label class="physical-buzzer-option"><input id="setup-physical-buzzer" type="checkbox"> Jag har en röd Nästa-knapp på hjulet</label>
             <div class="screen-actions">
               <button id="setup-physical-back" type="button">Tillbaka</button>
               <button id="setup-physical-test" type="button">Testa anslutning</button>
@@ -279,8 +290,16 @@
           <p id="physical-settings-feedback" class="field-help" role="status"></p>
           <label for="physical-settings-address">Det fysiska hjulets adress</label>
           <input id="physical-settings-address" type="text" maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="physical-settings-feedback">
-          <button type="submit">Spara hjulets adress</button>
+          <button type="button" class="wheel-calibrate secondary-action" id="physical-settings-calibrate">Kalibrera hjulet</button>
+          <label class="physical-buzzer-option"><input id="physical-settings-buzzer" type="checkbox"> Jag har en röd Nästa-knapp på hjulet</label>
+          <button type="submit">Spara hjulinställningar</button>
         </form>
+        <fieldset id="physical-recovery" hidden>
+          <legend>Om hjulet eller knappen strular</legend>
+          <button id="abort-physical-spin" type="button" class="secondary-action">Avbryt snurret</button>
+          <button id="disable-physical-buzzer" type="button" class="secondary-action">Stäng av röda knappen</button>
+          <button id="use-web-wheel-for-turn" type="button" class="secondary-action">Använd webbhjulet för den här turen</button>
+        </fieldset>
         <div class="settings-game-actions"><button id="new-game" type="button">Nytt spel</button><button id="reset-game" type="button" class="secondary-action">Återställ spelet</button></div>
         <button id="leave-room" type="button" class="secondary-action" hidden>Till startskärmen / byt rum</button>
         <div id="reset-confirmation" hidden>
@@ -291,6 +310,17 @@
           </div>
         </div>
         <div class="dialog-actions"><button id="close-settings" type="button">Stäng</button></div>
+      </dialog>
+      <dialog id="wheel-calibration" aria-labelledby="wheel-calibration-title" aria-describedby="wheel-calibration-instruction">
+        <h2 id="wheel-calibration-title">Kalibrera hjulet</h2>
+        <p id="wheel-calibration-instruction" aria-live="polite"></p>
+        <canvas id="wheel-calibration-diagram" width="480" height="480" aria-hidden="true"></canvas>
+        <p id="wheel-calibration-feedback" class="field-help" role="status"></p>
+        <div class="dialog-actions">
+          <button id="wheel-calibration-cancel" class="secondary-action" type="button">Avbryt</button>
+          <button id="wheel-calibration-back" class="secondary-action" type="button" disabled>Tillbaka</button>
+          <button id="wheel-calibration-capture" type="button" autofocus data-remote-start>Läs av spiken</button>
+        </div>
       </dialog>
       <dialog id="final-opening" aria-labelledby="final-opening-title">
         <h2 id="final-opening-title">Öppna alla paket! 🎁</h2>

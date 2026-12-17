@@ -48,6 +48,8 @@ const GameStorage = {
   validSession(session) {
     if (!session || session.version !== 1 || !this.validGame(session.game)) return false;
     if (session.physicalWheelAddress != null && !validPhysicalWheelEndpoint(session.physicalWheelAddress)) return false;
+    if (session.physicalBuzzerEnabled != null && typeof session.physicalBuzzerEnabled !== 'boolean') return false;
+    if (session.webWheelForTurn != null && typeof session.webWheelForTurn !== 'boolean') return false;
     const { game, pendingEvent, lastEvent, wheel, ui } = session;
     if (lastEvent != null) {
       const { state, actor, description, log } = lastEvent;
@@ -61,6 +63,7 @@ const GameStorage = {
     if (ui?.wrappedPage != null && (!game.finished || !Number.isInteger(ui.wrappedPage) || ui.wrappedPage < 0 || ui.wrappedPage > 5)) return false;
     const setup = session.setup;
     if (setup?.physicalWheelAddress != null && !validPhysicalWheelEndpoint(setup.physicalWheelAddress)) return false;
+    if (setup?.physicalBuzzerEnabled != null && typeof setup.physicalBuzzerEnabled !== 'boolean') return false;
     if (setup?.physicalWheelInput != null && (typeof setup.physicalWheelInput !== 'string' || setup.physicalWheelInput.length > 160)) return false;
     if (setup != null && (setup.stepsVersion !== 3 || !Number.isInteger(setup.step) || setup.step < 0 || setup.step > 6
       || !Array.isArray(setup.players) || typeof setup.playerName !== 'string' || setup.playerName.length > 30 || !validAvatar(setup.avatar)

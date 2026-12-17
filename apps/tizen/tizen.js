@@ -16,7 +16,7 @@
     if (event.repeat) return;
 
     const active = document.activeElement;
-    if (active.matches('input:not([readonly]):not([type="range"]), textarea')) {
+    if (active.matches('input:not([readonly], [type="range"], [type="checkbox"]), textarea')) {
       active.blur();
       return;
     }

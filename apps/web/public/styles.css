@@ -160,11 +160,14 @@ h1 {
 }
 
 .wheel[data-source="physical"] {
-  display: grid;
-  place-items: center;
-  width: min(100%, var(--wheel-size));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px clamp(10px, 2vw, 28px);
+  width: 100%;
   height: auto;
-  min-height: 9rem;
+  min-height: 40px;
   margin: 0;
   text-align: center;
 }
@@ -174,11 +177,21 @@ h1 {
   position: static;
   width: auto;
   height: auto;
-  padding: .8em 2em;
+  padding: .5em 1.4em;
   border-radius: 12px;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
 }
-#physical-wheel-status { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); }
-#physical-wheel-status:focus { outline: none; }
+:is(#physical-wheel-status, #physical-buzzer-status) {
+  margin: 0;
+  max-width: 100%;
+  font: bold clamp(.9rem, 1.45vw, 1.2rem)/1.35 Arial, sans-serif;
+  text-wrap: balance;
+}
+:is(#physical-wheel-status, #physical-buzzer-status, #physical-spin-prompt):focus { outline: none; }
+#physical-wheel-status[data-field="neutral"] { color: #ffe085; }
+#physical-wheel-status[data-field="good"] { color: #a7e6ac; }
+#physical-wheel-status[data-field="bad"] { color: #ffaba2; }
+#physical-buzzer-status { color: #fff3d4; }
 
 #spin:disabled {
   --button-face: radial-gradient(ellipse at 34% 20%, #bf5348, #8b2725 55%, #541515);
@@ -254,7 +267,7 @@ h1 {
 .game-panel { display: contents; }
 .game-info { grid-area: info; }
 .game-task { grid-area: task; }
-.game-task:not(:has(#result:not(:empty), #spin-comment:not(:empty))),
+.game-task:not(:has(#result:not(:empty), #spin-comment:not(:empty), #physical-spin-prompt:not([hidden]))),
 #spin-comment:empty,
 .event-card:has(#result:empty) { display: none; }
 #spin-comment {
@@ -263,7 +276,7 @@ h1 {
   font: italic clamp(21px, 2.3vw, 36px)/1.2 Georgia, serif;
   text-wrap: balance;
 }
-.mission-santa { display: none; }
+.mission-santa, .mission-player { display: none; }
 .event-card[data-mission="true"]:has(#result:not(:empty)) {
   --mission-santa-size: clamp(68px, 7vw, 104px);
   display: grid;
@@ -505,6 +518,17 @@ dialog input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #e7c9
 .end-footer > p { margin: 0 0 18px; color: #e7c982; font-size: clamp(23px, 4vw, 30px); }
 .end-footer .screen-actions { justify-content: center; margin: 0; }
 .settings-game-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+#physical-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 12px;
+  border: 1px solid #e7c98270;
+  border-radius: 8px;
+}
+#physical-recovery legend { padding-inline: 5px; font: bold 16px Arial, sans-serif; }
 dialog button.secondary-action { background: transparent; color: #e7c982; }
 
 .wrapped-screen { display: flex; flex-direction: column; }
@@ -649,13 +673,38 @@ dialog button.secondary-action { background: transparent; color: #e7c982; }
 .physical-setup a { color: #e7c982; }
 .physical-connection { margin-block: 1rem; }
 .physical-connection label { display: block; margin-bottom: .35rem; }
-.physical-connection input { width: 100%; font-size: 20px; }
+.physical-connection input[type="text"] { width: 100%; font-size: 20px; }
+.physical-connection .physical-buzzer-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.physical-connection .physical-buzzer-option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: #e7c982;
+}
 .physical-connection .wheel-search { width: 100%; margin-bottom: .6rem; }
 .physical-connection .wheel-search + p { margin-top: 0; }
 .physical-connection [role="status"] { color: #fff3d4; font-weight: bold; }
 .physical-connection button:disabled { opacity: .6; cursor: wait; }
-#physical-settings input { margin-bottom: .75rem; }
+#physical-settings-address { margin-bottom: .75rem; }
 .physical-connection .field-help:empty { display: none; }
+.physical-connection .wheel-calibrate { margin-block: .35rem; }
+#wheel-calibration-diagram {
+  display: block;
+  width: min(100%, 18rem, 46vh);
+  height: auto;
+  margin-inline: auto;
+}
+#wheel-calibration-feedback { color: #fff3d4; }
+#wheel-calibration-feedback:empty { display: none; }
+#wheel-calibration-capture[aria-disabled="true"] { opacity: .6; cursor: wait; }
+#wheel-calibration .dialog-actions { margin-top: 12px; }
 .setup-screen .physical-connection .screen-actions { justify-content: flex-start; }
 .experience-screen #setup-player-name { width: min(100%, 360px); font-size: 24px; }
 .setup-avatar-field { min-width: 0; max-width: 600px; margin: 18px auto; padding: 0; border: 0; }
@@ -913,7 +962,9 @@ dialog button { min-width: 44px; }
 @media (max-width: 900px) {
   .welcome { --wheel-size: min(calc(100vw - 48px), 440px); }
   #play-screen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "wheel" "turns"; gap: 24px; padding-block-start: 24px; }
-  #play-screen:has(#result:not(:empty), #spin-comment:not(:empty)) { grid-template-areas: "info" "wheel" "task" "turns"; }
+  #play-screen:not([data-source="physical"]):has(#result:not(:empty), #spin-comment:not(:empty)) {
+    grid-template-areas: "info" "wheel" "task" "turns";
+  }
   .wheel { margin-top: 16px; }
   .turn-strip { position: sticky; bottom: 0; z-index: 2; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .room-screen, .results-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1040,4 +1091,134 @@ dialog button { min-width: 44px; }
   .welcome:has(> #play-screen:not([hidden])) .game-title img { width: 144px; }
   .welcome:has(> #play-screen:not([hidden])) :is(.room-header-actions, .header-actions, .header-switches) { gap: 8px; }
   .welcome:has(> #play-screen:not([hidden])) .header-actions button { padding-inline: 8px; font-size: 15px; }
+}
+
+.welcome:has(> #play-screen[data-source="physical"]:not([hidden])) .room-header {
+  min-height: 0;
+  padding-block: 12px;
+}
+.physical-game-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: #fff3d4;
+  font: bold clamp(.75rem, 1.15vw, .95rem)/1.35 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.physical-game-counts > span { white-space: nowrap; }
+
+#play-screen[data-source="physical"] {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr) auto auto;
+  grid-template-areas: "task" "wheel" "turns";
+  gap: clamp(8px, 1.8vh, 20px);
+  padding-block: clamp(12px, 3vh, 36px) clamp(12px, 3vh, 28px);
+}
+[data-source="physical"] .game-task {
+  display: grid;
+  justify-self: center;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 64rem);
+  padding: clamp(4px, 2vh, 24px) 0;
+  text-align: center;
+}
+[data-source="physical"] :is(#physical-spin-prompt, #spin-comment) {
+  margin: 0;
+  max-width: 22ch;
+  color: #fff3d4;
+  font: bold clamp(2.2rem, min(7vw, 11svh), 6.25rem)/1.08 Georgia, serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-source="physical"] #spin-comment { font-style: italic; }
+#play-screen[data-source="physical"]:has(#spin-comment:not(:empty)) .event-card { display: none; }
+[data-source="physical"] .event-card {
+  --result-accent: #eccd7b;
+  width: 100%;
+}
+[data-source="physical"] .event-card[data-category="good"] { --result-accent: #90d59d; }
+[data-source="physical"] .event-card[data-category="bad"] { --result-accent: #ec9b91; }
+[data-source="physical"] .event-card[data-category="secret"] { --result-accent: #d7bcf2; }
+[data-source="physical"] .event-card[data-mission="true"] {
+  --mission-santa-size: clamp(54px, 9.5svh, 110px);
+  position: relative;
+  padding-top: calc(var(--mission-santa-size) / 2);
+}
+[data-source="physical"] .event-card[data-mission="true"] .mission-santa {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  justify-self: center;
+  margin: 0;
+  border: 2px solid var(--result-accent);
+  animation: none;
+}
+[data-source="physical"] .event-card[data-mission="true"] .event-dialogue {
+  justify-self: stretch;
+  padding: calc(var(--mission-santa-size) / 2 + clamp(16px, 3vh, 34px)) clamp(15px, 5vw, 72px) clamp(20px, 5vh, 58px);
+  border: 2px solid var(--result-accent);
+  border-radius: clamp(16px, 2.4vw, 32px);
+  background: radial-gradient(ellipse at 50% 0, #fff8e4, #fff0c8 80%);
+  box-shadow: 0 18px 56px #06171170, inset 0 0 0 5px #8d5f2514;
+  text-align: center;
+}
+[data-source="physical"] .event-card[data-mission="true"] .event-dialogue::before { content: none; }
+[data-source="physical"] .event-card[data-mission="true"] .mission-player {
+  position: absolute;
+  inset-block-start: clamp(10px, 2.2vh, 24px);
+  inset-inline-start: clamp(12px, 2.5vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(50% - var(--mission-santa-size) / 2 - 24px);
+  margin: 0;
+  color: #23392d;
+  text-align: left;
+  font: bold clamp(.875rem, 1.55vw, 1.25rem)/1.2 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.mission-player .player-avatar {
+  width: clamp(30px, 3.4vw, 48px);
+  height: auto;
+  aspect-ratio: 1;
+}
+[data-source="physical"] #category {
+  margin: 0 0 clamp(6px, 1.6vh, 16px);
+  font-size: clamp(1.75rem, min(5.5vw, 7.5svh), 4.5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-source="physical"] :is(#result, #event-reveal) {
+  font-size: clamp(1.2rem, min(3.1vw, 4.9svh), 2.8rem);
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+[data-source="physical"] #event-choice-row {
+  margin: 0;
+  width: min(100%, 34rem);
+}
+
+[data-source="physical"] .game-info { display: none; }
+[data-source="physical"] .turn-strip {
+  position: static;
+  margin: 0;
+}
+[data-source="physical"] #turn-list {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: minmax(132px, clamp(132px, 17vw, 225px));
+  justify-content: safe center;
+}
+[data-source="physical"] #turn-scroll { height: 64px; overflow-x: auto; overflow-y: hidden; }
+
+@media (max-width: 600px) {
+  .physical-game-counts { margin-inline-start: auto; gap: 2px 8px; }
+  [data-source="physical"] .event-card[data-mission="true"] .mission-player {
+    position: static;
+    max-width: none;
+    margin-bottom: 12px;
+  }
 }

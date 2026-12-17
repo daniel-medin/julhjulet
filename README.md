@@ -10,6 +10,8 @@ Julhjulet är ett julklappsspel. Varje plattform får en egen appmapp, med egna 
 
 [Spellogiken](logik.md) beskriver reglerna som plattformarna ska kunna följa. Webbappens kod och resurser ligger i [`apps/web/public/`](apps/web/public/), med tester och rapporter bredvid.
 
+Anslut ett fysiskt Julhjul via Wi-Fi. Under anslutningen och i **Inställningar** kan du kalibrera hjulet genom att följa en bild och läsa av en klickpinne i taget.
+
 ## Kör webbversionen lokalt
 
 Kör från repots rot och öppna [Julhjulet lokalt](http://127.0.0.1:8765/).

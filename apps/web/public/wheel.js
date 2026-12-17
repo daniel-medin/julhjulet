@@ -199,7 +199,7 @@ function stepWheel(state, seconds, geometry) {
 }
 
 spin.addEventListener('click', () => {
-  if (spin.disabled || physicalWheelAddress) return;
+  if (spin.disabled || usesPhysicalWheel()) return;
   if (!game.initialized) {
     openPackages(true);
     return;
@@ -230,7 +230,7 @@ function applyPhysicalWheelResult(fieldNumber) {
     : wheelFields[fieldNumber - 1];
   startWheelTurn(true);
   handleWheelResult(field);
-  if (!next.disabled) (document.querySelector('#event-choice') ?? next).focus({ preventScroll: true });
+  if (!next.disabled) focusNextControl();
 }
 
 function spinWheel(resumed = null) {
@@ -267,9 +267,9 @@ function spinWheel(resumed = null) {
   const generation = ++spinGeneration;
   saveSession();
   const step = 1 / 240;
-  const commentInterval = 2366;
+  const spinCommentInterval = 2366;
   let previousTime = performance.now();
-  let nextCommentAt = previousTime + commentInterval;
+  let nextCommentAt = previousTime + spinCommentInterval;
   let accumulator = 0;
   let lastRelease = -Infinity;
   let lastSaveTime = previousTime;
@@ -301,7 +301,7 @@ function spinWheel(resumed = null) {
     if (!state.resting || (!reducedMotion && Math.abs(spring) > 0.1)) {
       if (now >= nextCommentAt) {
         showSpinComment();
-        nextCommentAt = now + commentInterval;
+        nextCommentAt = now + spinCommentInterval;
       }
       if (now - lastSaveTime >= 250) {
         saveSession();

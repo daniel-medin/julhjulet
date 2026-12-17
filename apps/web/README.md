@@ -25,7 +25,19 @@ Efter välkomstskärmen väljer ni **Ja, anslut mitt hjul → Sök Julhjul i nä
 
 Namnet `julhjulet.local` kräver att ESP32:n kör [sketchen med mDNS](public/diy/julhjulet_diy/julhjulet_diy.ino) och att nätverket stöder mDNS. Om sökningen misslyckas kan ni ange IP-adressen från seriell monitor i Arduino IDE (115200 baud). Tryck på Reset på kortet för att visa adressen igen. [Bygg ett fysiskt Julhjul och programmera ESP32:n](https://daniel-medin.github.io/julhjulet/diy/)
 
-När spelet väntar på ett snurr gäller nästa stopp från det fysiska hjulet. Belöningssnurr lottar mellan de spelare som kan ge ett paket när det fysiska hjulet stannar. Varje rum sparar sin egen valda adress. Under **Inställningar** kan ni söka igen och välja **Spara hjulets adress**.
+Om fältet som visas redan stämmer kan ni använda ESP32:ns befintliga kalibrering. Välj annars **Kalibrera hjulet** vid anslutningen eller under **Inställningar** mitt i ett spel. Bilden visar vilken klickpinne som ska stå mitt under flärpen, med början mellan svart fält 12 och gult fält 1. Läs av varje pinne när hjulet står stilla och välj **Spara kalibrering** efter den tolfte. Pinnarna blir fältgränser, så fälten kan vara olika breda. Värdena sparas per hjuladress på enheten. Du behöver kalibrera på varje enhet där du vill använda egna gränser.
+
+När spelet visar **Snurra Julhjulet** räknas nästa snurr. Om hjulet redan rör sig vid turbytet väntar spelet tills det stannat. Statusen visar gult, grönt, rött eller hemligt uppdrag när ett spelsnurr landar. Belöningssnurr lottar mellan de spelare som kan ge ett paket när det fysiska hjulet stannar. Under **Inställningar** kan ni söka igen och välja **Spara hjulinställningar**. Varje rum sparar hjulinställningarna separat.
+
+Med **Ljud** på tickar det snabbt i appen medan det fysiska hjulet snurrar. Om webbläsaren väntar på en interaktion kan du klicka på sidan för att aktivera tickljudet.
+
+Har hjulet en röd Nästa-knapp kan ni välja den vid anslutningen eller i **Inställningar**. Spelet talar då om när ni ska trycka på den röda knappen för att gå vidare. Gör eventuella spelarval på skärmen först. Om hjulet behöver hitta läget igen visar spelet att ni kan vrida det lite och låta det stanna.
+
+Under **Inställningar → Om hjulet eller knappen strular** finns tre val.
+
+- **Avbryt snurret** väntar in ett nytt stillastående läge. Samma spelare får snurra igen. Välj det innan ett uppdrag har visats.
+- **Stäng av röda knappen** visar **Nästa** på skärmen och behåller det uppdrag som redan visas. Slå på den fysiska knappen igen under hjulinställningarna.
+- **Använd webbhjulet för den här turen** låter samma spelare snurra på skärmen även utan kontakt med hjulet. Det fysiska hjulet används från nästa tur.
 
 Välj **Inställningar → Nytt spel** för att gå igenom välkomstskärmen, hjulvalet, spelarna i sittordning, antal paket i mitten, **Hur många rundor?** och en sammanfattning med **STARTA SPELET!**. I spelarsteget skriver ni ett namn, väljer en av 16 avatarer och trycker på **Lägg till spelare**. Ändra sittordningen med upp- och nedpilarna vid varje spelare. Sammanfattningen visar avatarerna medurs runt bordet, med paket och rundor i mitten. Avatarerna syns även vid den aktuella spelaren och i turordningen under spelet. [Critters av DiceBear, CC0 1.0](https://www.dicebear.com/styles/critters/)
 

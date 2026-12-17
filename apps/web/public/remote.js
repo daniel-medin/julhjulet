@@ -103,15 +103,19 @@
     }
 
     const range = current.matches('input[type="range"]');
+    const checkbox = current.matches('input[type="checkbox"]');
     const choice = current.matches('select');
-    const text = current.matches('input:not([type="range"], [readonly]), textarea, [contenteditable="true"]');
+    const text = current.matches('input:not([type="range"], [type="checkbox"], [readonly]), textarea, [contenteditable="true"]');
     if (text && (confirm || direction[0] || !current.matches('input'))) return;
     if ((range && direction?.[0]) || (choice && direction?.[1])) return;
 
     if (confirm) {
-      if (!current.matches('button, a[href], #event-choice')) return;
+      if (!checkbox && !current.matches('button, a[href], #event-choice')) return;
       event.preventDefault();
-      if (!event.repeat) (choice ? document.querySelector('#next') : current).click();
+      if (!event.repeat) {
+        const action = choice ? document.querySelector('#next') : current;
+        if (!action.hidden) action.click();
+      }
       return;
     }
     event.preventDefault();

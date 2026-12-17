@@ -325,6 +325,7 @@ function renderSetup() {
   intro.hidden = !intro.textContent;
   if (setupDraft.step === setupPhysicalStep) {
     document.querySelector('#setup-physical-address').value = setupDraft.physicalWheelInput ?? setupDraft.physicalWheelAddress ?? '';
+    setupPhysicalBuzzer.checked = setupDraft.physicalBuzzerEnabled === true;
   }
   if (setupDraft.step === 1) renderSetupPlayers();
   const countControl = setupDraft.step === 2 ? packageCount : setupDraft.step === 3 ? roundCount : null;
@@ -345,7 +346,7 @@ function startNewGameWizard() {
   settingsDialog.close();
   const players = game.initialized ? game.players.map(name => ({ name, avatar: playerAvatar(game, name) })) : [];
   setupDraft = { stepsVersion: 3, step: 0, players, playerName: '', avatar: 1,
-    packageCount: game.initialized ? String(game.total) : '', roundCount: '100', spinLimit: 100 };
+    packageCount: game.initialized ? String(game.total) : '', roundCount: '100', spinLimit: 100, physicalBuzzerEnabled };
   AudioManager.play('newGameSetup');
   renderSetup();
   saveSession();
@@ -370,10 +371,15 @@ document.querySelector('#setup-wheel-no').addEventListener('click', () => {
 });
 const setupPhysicalAddress = document.querySelector('#setup-physical-address');
 const setupPhysicalFeedback = document.querySelector('#setup-physical-feedback');
+const setupPhysicalBuzzer = document.querySelector('#setup-physical-buzzer');
 const resetSetupWheelConnection = bindWheelConnection('setup-physical');
 document.querySelector('#setup-physical-back').addEventListener('click', () => setupStep(setupWheelChoiceStep));
 setupPhysicalAddress.addEventListener('input', () => {
   setupDraft.physicalWheelInput = setupPhysicalAddress.value;
+  saveSession();
+});
+setupPhysicalBuzzer.addEventListener('change', () => {
+  setupDraft.physicalBuzzerEnabled = setupPhysicalBuzzer.checked;
   saveSession();
 });
 document.querySelector('#setup-physical-form').addEventListener('submit', event => {
@@ -382,6 +388,7 @@ document.querySelector('#setup-physical-form').addEventListener('submit', event 
   if (address) {
     setupDraft.physicalWheelAddress = address;
     setupDraft.physicalWheelInput = setupPhysicalAddress.value;
+    setupDraft.physicalBuzzerEnabled = setupPhysicalBuzzer.checked;
     setupStep(1);
   }
 });
@@ -433,7 +440,8 @@ document.querySelector('#setup-start').addEventListener('click', () => {
   if (setupDraft?.step !== 4) return;
   const names = setupDraft.players.map(player => player.name);
   const avatars = Object.fromEntries(setupDraft.players.map(({ name, avatar }) => [name, avatar]));
-  resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars, setupDraft.physicalWheelAddress);
+  resetGameSession(names, Number(setupDraft.packageCount), setupDraft.spinLimit, avatars,
+    setupDraft.physicalWheelAddress, setupDraft.physicalBuzzerEnabled);
   focusSpinControl();
   AudioManager.play('newGameStarted');
   AudioManager.play('spinReady', { strength: 0.6 });

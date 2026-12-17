@@ -166,15 +166,14 @@
         <ol>
           <li><strong>Programmera ESP32:n.</strong> Installera <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32-stödet i Arduino IDE</a> (guiden använder version 3.3.13). Välj <em>ESP32C3 Dev Module</em>, rätt USB-port och <em>USB CDC On Boot → Enabled</em>. Spara <code>julhjulet_diy.ino</code> i en mapp med namnet <code>julhjulet_diy</code>, öppna filen och fyll i namn och lösenord för ditt 2,4 GHz-Wi-Fi innan du laddar upp.</li>
           <li><strong>Öppna adressen.</strong> Öppna seriell monitor på 115200 baud. Tryck på Reset om du missade uppstarten. Öppna adressen som skrivs ut, antingen på datorn eller mobilen på samma Wi-Fi. Sidan visar JSON med aktuell vinkel, råvärde och den senaste avlästa slutrutan. Den blå lysdioden på ESP32-C3 Super Mini lyser när givaren kan läsa av magnetens vinkel.</li>
-          <li><strong>Kalibrera fält 1.</strong> Ställ mitten av fält 1 vid flärpen och kopiera värdet <code>raw</code> till <code>FIELD_ONE_CENTER</code> i sketchen. Ladda upp igen. Vrid tills fält 2 kommer under flärpen. Visar <code>field</code> 12, byt värdet för <code>REVERSE</code> och ladda upp på nytt.</li>
-          <li><strong>Testa flera stopp.</strong> Snurra för hand. När hjulet stått stilla en kort stund ska <code>spin</code> öka med ett och <code>landedField</code> matcha fältet vid flärpen. Ladda om testsidan för att hämta senaste värdet. Visar sidan ett sensorfel, kontrollera kablarna och justera magnetens centrering och avstånd.</li>
+          <li><strong>Testa flera stopp.</strong> Snurra för hand. När hjulet stått stilla en kort stund ska <code>spin</code> öka med ett och <code>landedRaw</code> visa givarens värde vid stoppet. Ladda om testsidan för att hämta senaste värdet. Visar sidan ett sensorfel, kontrollera kablarna och justera magnetens centrering och avstånd.</li>
         </ol>
         <p><strong>Valfritt.</strong> Den gröna och gula lysdioden kan ge återkoppling vid hjulet. Den röda buzzerknappen lyser när det är dags att trycka Nästa. <a href="steg/#valfria-tillbehor">Se stegen för valfria tillbehör →</a></p>
       </section>
 
       <section class="after-test" aria-labelledby="spel-rubrik">
         <h2 id="spel-rubrik">Koppla det till spelet</h2>
-        <p>Skapa ett rum i webbspelet och tryck <strong>OK, nu kör vi!</strong>. Välj <strong>Ja, anslut mitt hjul</strong> och sedan <strong>Sök Julhjul i närheten</strong>. Ge Chrome åtkomst till det lokala nätverket om webbläsaren frågar. Kontrollera att spelet visar samma fält som står vid flärpen.</p>
+        <p>Skapa ett rum i webbspelet och tryck <strong>OK, nu kör vi!</strong>. Välj <strong>Ja, anslut mitt hjul</strong> och sedan <strong>Sök Julhjul i närheten</strong>. Tillåt lokal nätverksåtkomst om webbläsaren frågar. Välj <strong>Kalibrera hjulet</strong> och följ bilden som visar vilken klickpinne som ska stå under flärpen. Spara när alla tolv är avlästa.</p>
         <p>Sketchen ger hjulet namnet <code>julhjulet.local</code>. Om sökningen misslyckas kan du ange IP-adressen från seriell monitor och välja <strong>Testa anslutning</strong>. Webbläsaren kommer ihåg den senaste adressen som svarade. Du kan söka igen under <strong>Inställningar</strong>.</p>
         <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Så fungerar lokal nätverksåtkomst i Chrome ↗</a>
         <h2>Uppdatera hjulet via Wi-Fi</h2>

@@ -35,6 +35,7 @@ int raw = -1;
 int restingAngle = -1;
 int stableAngle = -1;
 int landedField = 0;
+int landedRaw = -1;
 unsigned int spin = 0;
 uint32_t bootId = 0;
 unsigned long stableSince = 0;
@@ -100,8 +101,8 @@ void sendStatus() {
     return;
   }
   snprintf(json, sizeof(json),
-           "{\"raw\":%d,\"angle\":%.1f,\"field\":%d,\"moving\":%s,\"landedField\":%d,\"spin\":%u,\"boot\":%lu}",
-           raw, raw * 360.0 / STEPS, fieldAt(raw), moving ? "true" : "false", landedField, spin,
+           "{\"raw\":%d,\"angle\":%.1f,\"field\":%d,\"moving\":%s,\"landedField\":%d,\"landedRaw\":%d,\"spin\":%u,\"boot\":%lu}",
+           raw, raw * 360.0 / STEPS, fieldAt(raw), moving ? "true" : "false", landedField, landedRaw, spin,
            static_cast<unsigned long>(bootId));
   server.send(200, "application/json", json);
 }
@@ -271,6 +272,7 @@ void loop() {
   if (now - stableSince >= 800) {
     restingAngle = raw;
     landedField = fieldAt(raw);
+    landedRaw = raw;
     moving = false;
     ++spin;
     stopBlinkStarted = now;
